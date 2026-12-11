@@ -1393,6 +1393,18 @@
       return `D+${Math.abs(diff)}`;
     }
 
+    function hasValidStudentName(rawVal) {
+      if (rawVal === null || rawVal === undefined) return false;
+      const cleaned = String(rawVal)
+        .replace(/[\u200B-\u200D\uFEFF\s]+/g, " ")
+        .trim();
+      if (!cleaned) return false;
+      if (["-", "--", "—", "없음", "미정", "미입력", "공란", "null", "undefined", "학생명"].includes(cleaned)) {
+        return false;
+      }
+      return true;
+    }
+
     function normalizeDateString(rawVal, fallbackYear) {
       if (rawVal === null || rawVal === undefined) return "";
       if (typeof rawVal === "number" && rawVal > 20000 && rawVal < 80000) {
@@ -2018,7 +2030,7 @@
 
       if (btn.key === "counsel") {
         document.getElementById("csvTrayGuide").textContent =
-          "'학생명'이 입력된 행만 실제 신청으로 반영됩니다. (열: 신청날짜|상담시간|학년|클래스명|번호|학반(태그)|신청자명|학생명|전화번호|신청일시|상담방법)";
+          "H열(학생명)에 학생 이름이 있는 행만 실제 신청으로 반영됩니다. (A:신청날짜 | B:상담시간 | C:학년 | D:클래스명 | E:번호 | F:학반(태그) | G:신청자명 | H:학생명 | I:전화번호 | J:신청일시 | K:상담방법)";
         document.getElementById("csvPasteArea").value =
           `26.04.08\t16:00~16:20\t3학년\t3-1\t5\t3학년 1반\t김보호자\t김은호\t010-1234-5678\t26.04.07 09:30\t대면상담`;
       } else if (btn.key === "attendance") {
@@ -2117,26 +2129,22 @@
       XLSX.writeFile(wb, `${key || "schedule"}_입력양식.xlsx`);
     }
 
-    function buildCounselRecordFromRow(r, headerRow = []) {
-      const findCol = (keywords, fallbackIdx) => {
-        const idx = headerRow.findIndex((h) => keywords.some((k) => h.includes(k)));
-        return idx !== -1 ? idx : fallbackIdx;
-      };
+    function buildCounselRecordFromRow(r, headerRow = [], strictHColumn = true) {
+      const colDate = 0;
+      const colTime = 1;
+      const colGrade = 2;
+      const colClassName = 3;
+      const colNo = 4;
+      const colClassTag = 5;
+      const colApplicant = 6;
+      const colStudent = strictHColumn ? 7 : 7;
+      const colPhone = 8;
+      const colRequestedAt = 9;
+      const colMode = 10;
 
-      const colDate = findCol(["신청날짜", "상담날짜", "날짜", "상담일", "희망일", "일자"], 0);
-      const colTime = findCol(["상담시간", "시간"], 1);
-      const colGrade = findCol(["학년"], 2);
-      const colClassName = findCol(["클래스명", "학급명", "반명"], 3);
-      const colNo = findCol(["번호", "출석번호"], 4);
-      const colClassTag = findCol(["학반(태그)", "학반", "태그"], 5);
-      const colApplicant = findCol(["신청자명", "신청자", "보호자"], 6);
-      const colStudent = findCol(["학생명", "학생", "이름", "성명"], 7);
-      const colPhone = findCol(["전화번호", "연락처", "휴대폰"], 8);
-      const colRequestedAt = findCol(["신청일시", "타임스탬프", "접수일시"], 9);
-      const colMode = findCol(["상담방법", "상담방식", "방법", "방식", "구분"], 10);
-
-      const studentVal = String(r[colStudent] ?? "").trim();
-      if (!studentVal) return null;
+      const rawStudentCell = r[colStudent];
+      if (!hasValidStudentName(rawStudentCell)) return null;
+      const studentVal = String(rawStudentCell).replace(/[\u200B-\u200D\uFEFF\s]+/g, " ").trim();
 
       const rawDateCell = r[colDate];
       const parsedDate = normalizeDateString(rawDateCell, state.viewYear);
@@ -2180,22 +2188,24 @@
       };
     }
 
+    function isCounselHeaderRow(row) {
+      if (!Array.isArray(row)) return false;
+      const h7 = String(row[7] ?? "").trim();
+      const h0 = String(row[0] ?? "").trim();
+      return h7 === "학생명" || (h0.includes("신청날짜") && row.some((c) => String(c || "").trim() === "학생명"));
+    }
+
     function parseCounselWorkbook(wb) {
       const firstSheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+      const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
       if (!rows || rows.length === 0) return [];
 
-      const headerRow = (rows[0] || []).map((h) => String(h || "").trim());
-      const isHeader = headerRow.some((h) =>
-        COUNSEL_HEADERS.some((kh) => h.includes(kh.replace(/\(태그\)/, ""))) ||
-        h.includes("학생") || h.includes("상담") || h.includes("날짜")
-      );
-
+      const startIdx = isCounselHeaderRow(rows[0]) ? 1 : 0;
       const items = [];
-      for (let i = isHeader ? 1 : 0; i < rows.length; i++) {
+      for (let i = startIdx; i < rows.length; i++) {
         const r = rows[i];
-        if (!r || r.every((c) => String(c ?? "").trim() === "")) continue;
-        const rec = buildCounselRecordFromRow(r, isHeader ? headerRow : COUNSEL_HEADERS);
+        if (!r || r.every((c) => !hasValidStudentName(c))) continue;
+        const rec = buildCounselRecordFromRow(r, COUNSEL_HEADERS, true);
         if (rec) items.push(rec);
       }
       return items;
@@ -2336,7 +2346,7 @@
       const shortMode = modeLabel === "전화상담" ? "전화" : "대면";
       const icon = modeLabel === "전화상담" ? "📞" : "🏫";
       const timeStr = cn.time || "시간미정";
-      const studentStr = cn.student || "";
+      const studentStr = String(cn.student || "").trim();
       const extraTag = cn.classTag || cn.className || "";
       return {
         modeLabel,
@@ -2456,7 +2466,7 @@
       });
 
       (data.counselings || []).forEach((cn) => {
-        if (cn.date !== iso || !String(cn.student || "").trim()) return;
+        if (cn.date !== iso || !hasValidStudentName(cn.student)) return;
         if (filterOn && !activeKeys.includes("counsel")) return;
         const prefix = cn.important ? "🚨 " : "";
         const disp = formatCounselDisplay(cn);
@@ -2901,7 +2911,7 @@
       const cnList = document.getElementById("dayCounselList");
       cnList.innerHTML = "";
       (data.counselings || [])
-        .filter((c) => c.date === d && String(c.student || "").trim())
+        .filter((c) => c.date === d && hasValidStudentName(c.student))
         .forEach((c) => {
           const disp = formatCounselDisplay(c);
           const row = document.createElement("div");
@@ -3238,10 +3248,10 @@
 
           if (trayKey === "counsel") {
             const items = parseCounselWorkbook(wb);
-            showImportPreview("학부모 상담 엑셀 인식 (학생명 입력 건)", items, (chosen) => {
+            showImportPreview("학부모 상담 엑셀 인식 (H열 학생명 입력 건)", items, (chosen) => {
               const data = activeData();
               chosen.forEach((c, idx) => {
-                if (!String(c.student || "").trim()) return;
+                if (!hasValidStudentName(c.student)) return;
                 data.counselings.push({
                   id: "cn-file-" + Date.now() + "-" + idx,
                   date: c.date,
@@ -3251,7 +3261,7 @@
                   studentNo: c.studentNo || "",
                   classTag: c.classTag || "",
                   applicant: c.applicant || "",
-                  student: c.student,
+                  student: String(c.student).trim(),
                   phone: c.phone || "",
                   requestedAt: c.requestedAt || "",
                   mode: c.mode || "대면상담",
@@ -3685,39 +3695,25 @@
         }
 
         if (state.activeTrayKey === "counsel") {
-          if (cols.length >= 2) {
-            if (headerCols || cols.length >= 8) {
-              const rec = buildCounselRecordFromRow(cols, headerCols || COUNSEL_HEADERS);
-              if (!rec || !String(rec.student || "").trim()) return;
-              data.counselings.push({
-                id: "cn-" + Date.now() + "-" + idx,
-                date: rec.date,
-                time: rec.time,
-                grade: rec.grade,
-                className: rec.className,
-                studentNo: rec.studentNo,
-                classTag: rec.classTag,
-                applicant: rec.applicant,
-                student: rec.student,
-                phone: rec.phone,
-                requestedAt: rec.requestedAt,
-                mode: rec.mode,
-                note: rec.detail,
-                important: false
-              });
-            } else {
-              const stName = String(cols[2] || cols[0] || "").trim();
-              if (!stName) return;
-              data.counselings.push({
-                id: "cn-" + Date.now() + "-" + idx,
-                date: normalizeDateString(cols[0], state.viewYear) || state.selectedDate,
-                time: cols[1] || "시간미정",
-                student: stName,
-                mode: normalizeCounselMode(cols.join(" ")),
-                note: cols.slice(3).join(" "),
-                important: false
-              });
-            }
+          if (cols.length >= 8) {
+            const rec = buildCounselRecordFromRow(cols, headerCols || COUNSEL_HEADERS, true);
+            if (!rec || !hasValidStudentName(rec.student)) return;
+            data.counselings.push({
+              id: "cn-" + Date.now() + "-" + idx,
+              date: rec.date,
+              time: rec.time,
+              grade: rec.grade,
+              className: rec.className,
+              studentNo: rec.studentNo,
+              classTag: rec.classTag,
+              applicant: rec.applicant,
+              student: rec.student,
+              phone: rec.phone,
+              requestedAt: rec.requestedAt,
+              mode: rec.mode,
+              note: rec.detail,
+              important: false
+            });
           }
         } else if (state.activeTrayKey === "attendance") {
           if (cols.length >= 2) {
@@ -3938,12 +3934,12 @@
     document.getElementById("btnAddCounsel").addEventListener("click", () => {
       if (!ensureEditable()) return;
       const student = document.getElementById("counselStudentInput").value.trim();
+      if (!hasValidStudentName(student)) return alert("학생명을 입력해 주세요.");
       const mode = document.getElementById("counselModeSelect").value || "대면상담";
       const date = document.getElementById("counselDateInput").value || state.selectedDate;
       const time = document.getElementById("counselTimeInput").value.trim() || "시간미정";
       const classTag = document.getElementById("counselClassTagInput").value.trim();
       const applicantAndPhone = document.getElementById("counselApplicantInput").value.trim();
-      if (!student) return;
       pushUndo();
       activeData().counselings.push({
         id: "cn-" + Date.now(),
