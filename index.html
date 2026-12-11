@@ -409,9 +409,22 @@
       margin-bottom: 8px;
     }
 
+    .cal-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .cal-title {
       font-size: 18px;
       font-weight: 800;
+    }
+
+    .cal-month-btn {
+      padding: 3px 8px;
+      font-size: 12px;
+      line-height: 1.2;
+      border-radius: 7px;
     }
 
     .cal-dday-strip {
@@ -498,7 +511,7 @@
     }
 
     .day-cell {
-      min-height: 102px;
+      min-height: 104px;
       padding: 5px 6px;
       border-right: 1px solid var(--border-soft);
       border-bottom: 1px solid var(--border-soft);
@@ -507,6 +520,10 @@
       display: flex;
       flex-direction: column;
       gap: 3px;
+    }
+
+    .day-cell.has-dday-cell {
+      background: #fffaf5;
     }
 
     .day-cell.other-month {
@@ -559,6 +576,14 @@
       overflow: hidden;
       text-overflow: ellipsis;
       cursor: pointer;
+    }
+
+    .cal-item.dday-item {
+      background: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fb923c;
+      border-left: 4px solid #ea580c;
+      font-weight: 800;
     }
 
     .cal-item.meeting { background: #eef2ff; border-left-color: #4f46e5; }
@@ -982,6 +1007,14 @@
               <button id="btnCancelImportPreview" type="button">취소</button>
             </div>
           </div>
+
+          <div class="flex-row" style="margin-top:8px;">
+            <span class="muted">누락 항목 직접 추가:</span>
+            <input id="manualPreviewDate" type="date" />
+            <input id="manualPreviewTitle" type="text" placeholder="예: 종업식, 졸업식" style="flex:1; min-width:150px;" />
+            <button id="btnAddManualPreviewItem" type="button">미리보기에 추가</button>
+          </div>
+
           <div id="importPreviewList" class="preview-list"></div>
         </div>
       </div>
@@ -990,7 +1023,11 @@
     <div class="hero-grid">
       <div class="card">
         <div class="cal-header">
-          <div class="cal-title" id="calendarMonthTitle">2026년 12월</div>
+          <div class="cal-title-wrap">
+            <button id="btnInlinePrevMonth" type="button" class="cal-month-btn" title="이전 달">◀</button>
+            <div class="cal-title" id="calendarMonthTitle">2026년 12월</div>
+            <button id="btnInlineNextMonth" type="button" class="cal-month-btn" title="다음 달">▶</button>
+          </div>
           <span class="muted" id="selectedDateLabel">선택 날짜: 2026-12-11</span>
         </div>
 
@@ -1036,7 +1073,7 @@
             <h3>🎯 D-day</h3>
           </div>
           <div class="flex-row" style="margin-bottom:8px;">
-            <input id="ddayTitleInput" type="text" placeholder="일정명 (예: 여름방학식)" style="flex:1; min-width:110px;" />
+            <input id="ddayTitleInput" type="text" placeholder="일정명 (예: 여름방학식, 종업식)" style="flex:1; min-width:110px;" />
             <input id="ddayDateInput" type="date" />
             <button id="btnAddDday" type="button" class="primary">등록</button>
           </div>
@@ -1135,7 +1172,10 @@
               <input id="meetingWeeklyCheck" type="checkbox" />
               <span>매주 같은 요일·시간 반복</span>
             </label>
-            <input id="meetingWeeksInput" type="number" min="1" max="20" value="4" style="width:72px;" title="반복 주 수" />
+            <label class="flex-row" style="font-size:12.5px;">
+              <span>반복주수</span>
+              <input id="meetingWeeksInput" type="number" min="1" max="20" value="4" style="width:72px;" title="반복주수" />
+            </label>
             <button id="btnAddMeeting" type="button" class="primary">회의 등록</button>
           </div>
           <div id="dayMeetingList" class="today-list"></div>
@@ -1258,7 +1298,6 @@
     const PERIODS_LIST = ["1교시", "2교시", "3교시", "4교시", "5교시", "6교시"];
     const STICKER_IMAGE_SRC = "./그림 1.png";
 
-    // ./그림 1.png 내 이모티콘 영역 좌표(필요 시 x, y, w, h를 미세 조정하세요)
     const EMOJI_SPRITES = [
       { id: "s1", label: "하트", insertText: "💖", x: 18, y: 310, w: 64, h: 64 },
       { id: "s2", label: "별빛", insertText: "✨", x: 88, y: 310, w: 64, h: 64 },
@@ -1894,7 +1933,7 @@
         document.getElementById("csvPasteArea").value = `김은호,결석,${state.selectedDate},${state.selectedDate},종일`;
       } else if (btn.key === "event") {
         document.getElementById("csvTrayGuide").textContent =
-          "행사 PDF(1학기/2학기 내용 자동 판별 · 학년 구분 지원) 또는 CSV(날짜,제목,상세내용)를 업로드하세요.";
+          "행사 PDF(1학기/2학기 내용 자동 판별 · 학년 구분 지원) 또는 CSV(날짜,제목,상세내용)를 업로드하세요. 누락된 항목은 미리보기에서 바로 추가할 수 있습니다.";
         document.getElementById("csvPasteArea").value = `${state.selectedDate},(3학년) 학급 행사 예시,세부 내용 입력`;
       } else {
         document.getElementById("csvTrayGuide").textContent =
@@ -1950,13 +1989,14 @@
       const rows = [];
 
       getDdaysForDate(iso).forEach((dd) => {
+        const diff = diffDaysISO(todayISO(), dd.targetDate);
         rows.push({
           kind: "dday",
           refId: dd.id,
-          cssClass: "event",
-          important: true,
-          label: `🎯 [D-Day] ${dd.title}`,
-          fullText: `🎯 D-day 일정\n일정명: ${dd.title}\n목표일: ${dd.targetDate}`
+          cssClass: "dday-item",
+          important: false,
+          label: `🎯 [D-day · ${formatDdayBadge(diff)}] ${dd.title}`,
+          fullText: `🎯 D-day 일정\n일정명: ${dd.title}\n목표일: ${dd.targetDate}\n남은/지난 일수: ${formatDdayBadge(diff)}`
         });
       });
 
@@ -2068,6 +2108,28 @@
       document.getElementById("detailModal").classList.add("open");
     }
 
+    function goPrevMonth() {
+      if (state.viewMonth === 0) {
+        state.viewYear -= 1;
+        state.viewMonth = 11;
+      } else {
+        state.viewMonth -= 1;
+      }
+      saveState();
+      renderCalendar();
+    }
+
+    function goNextMonth() {
+      if (state.viewMonth === 11) {
+        state.viewYear += 1;
+        state.viewMonth = 0;
+      } else {
+        state.viewMonth += 1;
+      }
+      saveState();
+      renderCalendar();
+    }
+
     function renderCalendarDdayAndOngoing() {
       const t = todayISO();
       const strip = document.getElementById("calDdayStrip");
@@ -2142,9 +2204,11 @@
         const isToday = iso === today;
         const isSelected = iso === state.selectedDate;
         const dow = d.getDay();
+        const dayDdays = getDdaysForDate(iso);
 
         const cell = document.createElement("div");
         cell.className = "day-cell";
+        if (dayDdays.length > 0) cell.classList.add("has-dday-cell");
         if (!isCurrentMonth) cell.classList.add("other-month");
         if (isToday) cell.classList.add("is-today");
         if (isSelected) cell.classList.add("selected");
@@ -2159,11 +2223,11 @@
         numSpan.textContent = isToday ? `${d.getDate()}일 · 오늘` : `${d.getDate()}일`;
         top.appendChild(numSpan);
 
-        const dayDdays = getDdaysForDate(iso);
         if (dayDdays.length > 0) {
           const ddBadge = document.createElement("span");
           ddBadge.className = "day-dday-tag";
-          ddBadge.textContent = `🎯 ${formatDdayBadge(diffDaysISO(today, iso))}`;
+          ddBadge.textContent = `🎯 ${dayDdays[0].title}`;
+          ddBadge.title = dayDdays.map((x) => `🎯 ${x.title} (${formatDdayBadge(diffDaysISO(today, iso))})`).join(", ");
           top.appendChild(ddBadge);
         }
 
@@ -2593,7 +2657,7 @@
     function detectSemesterAndYear(pageText, fallbackYear) {
       const yrMatch = pageText.match(/(202\d)/);
       const baseYear = yrMatch ? Number(yrMatch[1]) : fallbackYear;
-      const hasSecond = pageText.includes("2학기") || pageText.includes("겨울방학") || pageText.includes("개천절") || pageText.includes("추석") || pageText.includes("성탄절");
+      const hasSecond = pageText.includes("2학기") || pageText.includes("겨울방학") || pageText.includes("종업식") || pageText.includes("졸업식") || pageText.includes("개천절") || pageText.includes("추석") || pageText.includes("성탄절");
       const hasFirst = pageText.includes("1학기") || pageText.includes("여름방학") || pageText.includes("어린이날") || pageText.includes("현충일");
       if (hasSecond && !hasFirst) {
         return { semester: 2, year: baseYear, months: [9, 10, 11, 12, 1, 2] };
@@ -2607,6 +2671,68 @@
 
       pages.forEach((pg) => {
         const { semester, year, months } = detectSemesterAndYear(pg.rawText, state.viewYear);
+        const monthHeaders = (pg.items || [])
+          .filter((it) => /^(3|4|5|6|7|8|9|10|11|12|1|2)월$/.test(it.str))
+          .map((it) => ({ month: Number(it.str.replace("월", "")), x: it.x }))
+          .filter((m) => months.includes(m.month))
+          .sort((a, b) => a.x - b.x);
+
+        if (monthHeaders.length >= 2 && Array.isArray(pg.items) && pg.items.length > 0) {
+          const dayItems = pg.items.filter((it) => /^([1-9]|[12]\d|3[01])$/.test(it.str));
+          const eventItems = pg.items.filter((it) => {
+            if (/^(3|4|5|6|7|8|9|10|11|12|1|2)월$/.test(it.str)) return false;
+            if (/^([1-9]|[12]\d|3[01])$/.test(it.str)) return false;
+            if (/^(일|월|화|수|목|금|토|수업일)$/.test(it.str)) return false;
+            return it.str.length >= 2;
+          });
+
+          const getMonthAtX = (xVal) => {
+            let chosen = monthHeaders[0].month;
+            for (let i = 0; i < monthHeaders.length; i++) {
+              const cur = monthHeaders[i];
+              const next = monthHeaders[i + 1];
+              if (xVal >= cur.x - 28 && (!next || xVal < next.x - 28)) {
+                chosen = cur.month;
+                break;
+              }
+            }
+            return chosen;
+          };
+
+          eventItems.forEach((evItem) => {
+            const mNum = getMonthAtX(evItem.x);
+            let bestDay = 1;
+            let bestDist = Infinity;
+            dayItems.forEach((dIt) => {
+              const dMonth = getMonthAtX(dIt.x);
+              if (dMonth === mNum) {
+                const dist = Math.abs(dIt.y - evItem.y);
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestDay = Number(dIt.str);
+                }
+              }
+            });
+
+            const gradeTag = detectGradeLabel(evItem.str);
+            if (gradeFilter === "3학년" && gradeTag !== "3학년" && gradeTag !== "전학년" && gradeTag !== "공통") return;
+            if (gradeFilter === "전학년" && gradeTag !== "전학년") return;
+
+            const resolvedYear = (semester === 2 && (mNum === 1 || mNum === 2)) ? year + 1 : year;
+            const dateStr = `${resolvedYear}-${String(mNum).padStart(2, "0")}-${String(bestDay).padStart(2, "0")}`;
+
+            extracted.push({
+              selected: true,
+              date: dateStr,
+              title: evItem.str,
+              detail: `${semester}학기 · ${gradeTag} (${pg.pageNum}쪽)`,
+              gradeTag,
+              semester
+            });
+          });
+          return;
+        }
+
         const tokens = pg.rawText.split(/\s{2,}|\n/).map((s) => s.trim()).filter(Boolean);
         let currentMonth = months[0];
         let currentDay = null;
@@ -2651,7 +2777,7 @@
         });
       });
 
-      return extracted.slice(0, 80);
+      return extracted.slice(0, 120);
     }
 
     function parseRosterFromTextOrRows(rows) {
@@ -2668,14 +2794,14 @@
       return Array.from(new Set(names));
     }
 
-    function showImportPreview(title, items, applyFn) {
-      pendingImportItems = { items, applyFn };
-      const box = document.getElementById("importPreviewBox");
+    function renderPreviewRows() {
+      if (!pendingImportItems) return;
       const listEl = document.getElementById("importPreviewList");
-      document.getElementById("importPreviewTitle").textContent = `${title} (${items.length}건 인식됨)`;
+      document.getElementById("importPreviewTitle").textContent =
+        `${pendingImportItems.baseTitle} (${pendingImportItems.items.length}건 인식됨)`;
       listEl.innerHTML = "";
 
-      items.forEach((it) => {
+      pendingImportItems.items.forEach((it) => {
         const row = document.createElement("label");
         row.className = "preview-row";
 
@@ -2699,9 +2825,32 @@
         row.appendChild(txt);
         listEl.appendChild(row);
       });
-
-      box.classList.add("open");
     }
+
+    function showImportPreview(title, items, applyFn) {
+      pendingImportItems = { baseTitle: title, items, applyFn };
+      document.getElementById("manualPreviewDate").value = state.selectedDate;
+      document.getElementById("manualPreviewTitle").value = "";
+      renderPreviewRows();
+      document.getElementById("importPreviewBox").classList.add("open");
+    }
+
+    document.getElementById("btnAddManualPreviewItem").addEventListener("click", () => {
+      if (!pendingImportItems) return;
+      const dateVal = document.getElementById("manualPreviewDate").value || state.selectedDate;
+      const titleVal = document.getElementById("manualPreviewTitle").value.trim();
+      if (!titleVal) return alert("추가할 일정 제목을 입력하세요.");
+      pendingImportItems.items.unshift({
+        selected: true,
+        date: dateVal,
+        title: titleVal,
+        name: titleVal,
+        detail: "직접 추가",
+        gradeTag: detectGradeLabel(titleVal)
+      });
+      document.getElementById("manualPreviewTitle").value = "";
+      renderPreviewRows();
+    });
 
     document.getElementById("btnUploadTrayFile").addEventListener("click", () => {
       if (!ensureEditable()) return;
@@ -3073,27 +3222,10 @@
       renderAll();
     });
 
-    document.getElementById("btnPrevMonth").addEventListener("click", () => {
-      if (state.viewMonth === 0) {
-        state.viewYear -= 1;
-        state.viewMonth = 11;
-      } else {
-        state.viewMonth -= 1;
-      }
-      saveState();
-      renderCalendar();
-    });
-
-    document.getElementById("btnNextMonth").addEventListener("click", () => {
-      if (state.viewMonth === 11) {
-        state.viewYear += 1;
-        state.viewMonth = 0;
-      } else {
-        state.viewMonth += 1;
-      }
-      saveState();
-      renderCalendar();
-    });
+    document.getElementById("btnPrevMonth").addEventListener("click", goPrevMonth);
+    document.getElementById("btnNextMonth").addEventListener("click", goNextMonth);
+    document.getElementById("btnInlinePrevMonth").addEventListener("click", goPrevMonth);
+    document.getElementById("btnInlineNextMonth").addEventListener("click", goNextMonth);
 
     document.getElementById("btnToday").addEventListener("click", () => {
       const now = new Date();
