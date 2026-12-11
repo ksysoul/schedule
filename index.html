@@ -355,7 +355,7 @@
     .preview-box.open { display: block; }
 
     .preview-list {
-      max-height: 170px;
+      max-height: 190px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -389,6 +389,16 @@
       color: #1d4ed8;
     }
 
+    .grade-tag.mode-face {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .grade-tag.mode-phone {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
     .hero-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr);
@@ -411,6 +421,7 @@
 
     .cal-title-wrap {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
     }
@@ -590,6 +601,7 @@
     .cal-item.change { background: #fef9c3; border-left-color: #ca8a04; }
     .cal-item.attendance { background: #fce7f3; border-left-color: #db2777; }
     .cal-item.counsel { background: #ecfdf5; border-left-color: #059669; }
+    .cal-item.counsel-phone { background: #fef3c7; border-left-color: #d97706; }
     .cal-item.event { background: #f3e8ff; border-left-color: #9333ea; }
     .cal-item.ongoing-rule { background: #fef3c7; border-left: 3px dashed #d97706; color: #78350f; font-weight: 700; }
 
@@ -747,7 +759,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -950,7 +962,7 @@
         <button id="btnClearAllData" type="button" class="danger">🧹 모든 내용 삭제</button>
         <button id="btnCollapseAll" type="button">🔽 모두 접기</button>
       </div>
-      <span class="muted">왼쪽 2/3: 자주 쓰는 버튼 · 오른쪽 1/3: 가끔 쓰는 버튼 · 버튼 옆 <code>양식▼</code>으로 PDF/엑셀/양식 활용</span>
+      <span class="muted">왼쪽 2/3: 자주 쓰는 버튼 · 오른쪽 1/3: 가끔 쓰는 버튼 · 버튼 옆 <code>양식▼</code>으로 전용 엑셀 양식 다운/업로드</span>
     </div>
 
     <div id="stickerPalette" class="sticker-palette">
@@ -975,8 +987,8 @@
         <div class="flex-row" style="justify-content:space-between; margin-bottom:8px;">
           <strong id="csvTrayTitle" style="font-size:13.5px;">선택 버튼 양식·파일 일괄 등록</strong>
           <div class="flex-row">
-            <button id="btnDownloadTemplate" type="button">📥 양식 CSV 다운로드</button>
-            <button id="btnUploadTrayFile" type="button" class="primary">📄 파일 업로드 (PDF·엑셀·CSV)</button>
+            <button id="btnDownloadTemplate" type="button">📥 전용 엑셀 양식 다운로드</button>
+            <button id="btnUploadTrayFile" type="button" class="primary">📄 파일 업로드 (엑셀·PDF·CSV)</button>
             <input id="trayFileInput" type="file" accept=".pdf,.xlsx,.xls,.csv,application/pdf" hidden />
             <button id="btnCloseCsvTray" type="button">접기 ▲</button>
           </div>
@@ -994,7 +1006,7 @@
           </label>
         </div>
 
-        <textarea id="csvPasteArea" rows="4" style="width:100%;" placeholder="양식을 내려받아 붙여넣거나, 위 '파일 업로드'로 PDF·엑셀·CSV를 선택하세요..."></textarea>
+        <textarea id="csvPasteArea" rows="4" style="width:100%;" placeholder="전용 엑셀 양식을 내려받아 채워 업로드하거나, 엑셀 표 내용을 복사해 여기에 바로 붙여넣으세요..."></textarea>
         <div class="flex-row" style="margin-top:6px;">
           <button id="btnApplyCsv" type="button" class="primary">붙여넣기 일괄 반영</button>
         </div>
@@ -1003,7 +1015,7 @@
           <div class="flex-row" style="justify-content:space-between;">
             <strong id="importPreviewTitle">인식된 항목 미리보기</strong>
             <div class="flex-row">
-              <button id="btnConfirmImportPreview" type="button" class="primary">선택 항목 달력·명렬표 반영</button>
+              <button id="btnConfirmImportPreview" type="button" class="primary">선택 항목 달력 반영</button>
               <button id="btnCancelImportPreview" type="button">취소</button>
             </div>
           </div>
@@ -1027,6 +1039,8 @@
             <button id="btnInlinePrevMonth" type="button" class="cal-month-btn" title="이전 달">◀</button>
             <div class="cal-title" id="calendarMonthTitle">2026년 12월</div>
             <button id="btnInlineNextMonth" type="button" class="cal-month-btn" title="다음 달">▶</button>
+            <button id="btnClearCurrentMonth" type="button" class="danger cal-month-btn" title="현재 화면에 표시된 달의 일정·행사·상담 등을 모두 삭제">🗑 이 달 내용 삭제</button>
+            <button id="btnMonthUndo" type="button" class="cal-month-btn" title="방금 삭제하거나 수정한 작업 되돌리기" disabled>↩ 되돌리기</button>
           </div>
           <span class="muted" id="selectedDateLabel">선택 날짜: 2026-12-11</span>
         </div>
@@ -1184,9 +1198,13 @@
         <div id="tab-counsel" class="tab-panel" style="display:none;">
           <div class="form-grid">
             <input id="counselStudentInput" type="text" placeholder="학생 이름 (예: 김은호)" />
+            <select id="counselModeSelect" title="상담 방식">
+              <option value="대면상담">🏫 대면상담</option>
+              <option value="전화상담">📞 전화상담</option>
+            </select>
             <input id="counselDateInput" type="date" />
             <input id="counselTimeInput" type="text" placeholder="상담 시간 (예: 16:00~16:30)" />
-            <input id="counselMemoInput" type="text" placeholder="상담 내용/방법 (전화·대면)" />
+            <input id="counselMemoInput" type="text" placeholder="상담 희망 내용 / 비고" />
             <button id="btnAddCounsel" type="button" class="primary">상담 등록</button>
           </div>
           <div id="dayCounselList" class="today-list"></div>
@@ -1295,6 +1313,7 @@
     const DEFAULT_SPOUSE_PIN = "1101";
     const BASE_SUBJECTS = ["국어", "수학", "사회", "과학", "영어", "음악", "미술", "체육", "실과"];
     const DAYS_KR = ["월", "화", "수", "목", "금"];
+    const DAYS_FULL = ["일", "월", "화", "수", "목", "금", "토"];
     const PERIODS_LIST = ["1교시", "2교시", "3교시", "4교시", "5교시", "6교시"];
     const STICKER_IMAGE_SRC = "./그림 1.png";
 
@@ -1349,6 +1368,32 @@
       return `D+${Math.abs(diff)}`;
     }
 
+    function normalizeDateString(rawVal, fallbackYear) {
+      if (rawVal === null || rawVal === undefined) return "";
+      if (typeof rawVal === "number" && rawVal > 20000 && rawVal < 80000) {
+        const utcDays = Math.floor(rawVal - 25569);
+        const dt = new Date(utcDays * 86400000);
+        return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+      }
+      const s = String(rawVal).trim();
+      const isoMatch = s.match(/(20\d{2})[-./년\s]+(\d{1,2})[-./월\s]+(\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${String(Number(isoMatch[2])).padStart(2, "0")}-${String(Number(isoMatch[3])).padStart(2, "0")}`;
+      }
+      const mdMatch = s.match(/^(\d{1,2})[-./월\s]+(\d{1,2})일?$/);
+      if (mdMatch) {
+        const yr = fallbackYear || new Date().getFullYear();
+        return `${yr}-${String(Number(mdMatch[1])).padStart(2, "0")}-${String(Number(mdMatch[2])).padStart(2, "0")}`;
+      }
+      return "";
+    }
+
+    function normalizeCounselMode(rawText) {
+      const s = String(rawText || "");
+      if (s.includes("전화") || s.includes("유선") || s.includes("통화")) return "전화상담";
+      return "대면상담";
+    }
+
     function detectGradeLabel(text) {
       const t = String(text || "");
       if (t.includes("전학년")) return "전학년";
@@ -1395,7 +1440,7 @@
           { id: "at-1", student: "김은호", status: "교외체험", startDate: t, endDate: t, timeRange: "종일", important: false }
         ],
         counselings: [
-          { id: "cn-1", student: "박지민", date: t, time: "16:10~16:30", note: "학습 상담 (전화)", important: false }
+          { id: "cn-1", student: "박지민", mode: "전화상담", date: t, time: "16:10~16:30", note: "학습 상담", important: false }
         ],
         ongoingRules: [],
         daySlots: {
@@ -1782,7 +1827,10 @@
           badge.className = "space-badge readonly";
         }
       }
-      document.getElementById("btnUndo").disabled = state.undoStack.length === 0 || !canEditCurrentSpace();
+      const undoDisabled = state.undoStack.length === 0 || !canEditCurrentSpace();
+      document.getElementById("btnUndo").disabled = undoDisabled;
+      const monthUndoBtn = document.getElementById("btnMonthUndo");
+      if (monthUndoBtn) monthUndoBtn.disabled = undoDisabled;
       document.getElementById("btnToggleDeleteMode").classList.toggle("active-mode", state.deleteMode);
     }
 
@@ -1818,7 +1866,7 @@
         trayToggle.type = "button";
         trayToggle.className = "tray-caret";
         trayToggle.textContent = "양식▼";
-        trayToggle.title = "양식 다운로드 및 PDF·엑셀·CSV 업로드";
+        trayToggle.title = "전용 엑셀 양식 다운로드 및 업로드";
         trayToggle.addEventListener("click", (ev) => {
           ev.stopPropagation();
           toggleCsvTray(btn);
@@ -1921,25 +1969,257 @@
       }
       state.activeTrayKey = btn.key;
       tray.classList.add("open");
-      document.getElementById("csvTrayTitle").textContent = `[${btn.label}] 양식 다운 및 PDF·엑셀·CSV 일괄 업로드`;
+      document.getElementById("csvTrayTitle").textContent = `[${btn.label}] 전용 엑셀 양식 다운 및 일괄 업로드`;
 
       if (btn.key === "counsel") {
         document.getElementById("csvTrayGuide").textContent =
-          "양식: 학생이름,상담일(YYYY-MM-DD),상담시간,상담내용 · PDF/엑셀/CSV 파일 업로드 지원";
-        document.getElementById("csvPasteArea").value = `김은호,${state.selectedDate},16:00~16:20,학교생활 및 독서 상담`;
+          "구글 설문 '응답 내용.xlsx' 그대로 업로드하거나, 전용 양식(학생이름,상담방식[대면상담/전화상담],상담일,상담시간,상담내용)을 내려받아 채워 올리세요.";
+        document.getElementById("csvPasteArea").value = `김은호\t대면상담\t${state.selectedDate}\t16:00~16:20\t학교생활 및 독서 상담`;
       } else if (btn.key === "attendance") {
         document.getElementById("csvTrayGuide").textContent =
-          "명렬표(엑셀/PDF/CSV)를 올리면 학생 명단에 반영되고, 출결 CSV(이름,구분,시작일,종료일,시간)도 반영됩니다.";
-        document.getElementById("csvPasteArea").value = `김은호,결석,${state.selectedDate},${state.selectedDate},종일`;
+          "명렬표 엑셀을 올리면 학생 명단에 반영되고, 출결(이름,구분,시작일,종료일,시간) 붙여넣기도 지원합니다.";
+        document.getElementById("csvPasteArea").value = `김은호\t결석\t${state.selectedDate}\t${state.selectedDate}\t종일`;
       } else if (btn.key === "event") {
         document.getElementById("csvTrayGuide").textContent =
-          "행사 PDF(1학기/2학기 내용 자동 판별 · 학년 구분 지원) 또는 CSV(날짜,제목,상세내용)를 업로드하세요. 누락된 항목은 미리보기에서 바로 추가할 수 있습니다.";
-        document.getElementById("csvPasteArea").value = `${state.selectedDate},(3학년) 학급 행사 예시,세부 내용 입력`;
+          "전용 양식 다운로드 시 [3월 ~ 다음 해 2월] 월별 12개 시트(날짜 | 요일 | 내용, 주말 포함) 엑셀이 생성됩니다. 각 시트 '내용' 칸에 복사해 올리세요.";
+        document.getElementById("csvPasteArea").value = `${state.selectedDate}\t(3학년) 학급 행사 예시\t세부 내용 입력`;
       } else {
         document.getElementById("csvTrayGuide").textContent =
-          "양식: 날짜(YYYY-MM-DD),제목,상세내용 · PDF/엑셀/CSV 파일 업로드 지원";
-        document.getElementById("csvPasteArea").value = `${state.selectedDate},${btn.label} 예시,세부 내용 입력`;
+          "전용 엑셀 양식(날짜,제목,상세내용) 다운로드 또는 엑셀 표 복사·붙여넣기를 지원합니다.";
+        document.getElementById("csvPasteArea").value = `${state.selectedDate}\t${btn.label} 예시\t세부 내용 입력`;
       }
+    }
+
+    function downloadSchoolYearEventWorkbook() {
+      const startYear = state.viewMonth >= 2 ? state.viewYear : state.viewYear - 1;
+      const wb = XLSX.utils.book_new();
+      const monthOrder = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2];
+
+      monthOrder.forEach((m) => {
+        const y = m >= 3 ? startYear : startYear + 1;
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const sheetRows = [["날짜", "요일", "내용"]];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(y, m - 1, d);
+          const dateStr = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+          const dowStr = DAYS_FULL[dt.getDay()];
+          sheetRows.push([dateStr, dowStr, ""]);
+        }
+        const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+        ws["!cols"] = [{ wch: 14 }, { wch: 8 }, { wch: 46 }];
+        XLSX.utils.book_append_sheet(wb, ws, `${m}월`);
+      });
+
+      XLSX.writeFile(wb, `${startYear}학년도_학교행사_월별양식(3월~2월).xlsx`);
+    }
+
+    function downloadCounselWorkbook() {
+      const wb = XLSX.utils.book_new();
+      const rows = [
+        ["학생 이름", "상담 방식(대면상담/전화상담)", "희망 상담 날짜", "희망 상담 시간", "상담 희망 내용"],
+        ["김은호", "대면상담", state.selectedDate, "16:00~16:20", "학교생활 및 교우관계 상담"],
+        ["박지민", "전화상담", state.selectedDate, "16:30~16:50", "학습 습관 상담"]
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws["!cols"] = [{ wch: 14 }, { wch: 24 }, { wch: 16 }, { wch: 18 }, { wch: 38 }];
+      XLSX.utils.book_append_sheet(wb, ws, "학부모상담");
+      XLSX.writeFile(wb, `학부모상담_입력양식_${state.selectedDate}.xlsx`);
+    }
+
+    function downloadGenericWorkbook(key) {
+      const wb = XLSX.utils.book_new();
+      const rows =
+        key === "attendance"
+          ? [
+              ["학생이름", "구분(결석/조퇴/지각/교외체험)", "시작일", "종료일", "시간"],
+              ["김은호", "결석", state.selectedDate, state.selectedDate, "종일"]
+            ]
+          : [
+              ["날짜", "제목", "상세내용"],
+              [state.selectedDate, "일정 제목 예시", "상세 내용"]
+            ];
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws["!cols"] = [{ wch: 16 }, { wch: 26 }, { wch: 32 }, { wch: 16 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, ws, "일정입력");
+      XLSX.writeFile(wb, `${key || "schedule"}_입력양식.xlsx`);
+    }
+
+    function parseCounselWorkbook(wb) {
+      const firstSheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+      if (!rows || rows.length === 0) return [];
+
+      const headerRow = (rows[0] || []).map((h) => String(h || "").trim());
+      const findCol = (keywords, fallbackIdx) => {
+        const found = headerRow.findIndex((h) => keywords.some((k) => h.includes(k)));
+        return found !== -1 ? found : fallbackIdx;
+      };
+
+      const hasHeader = headerRow.some((h) =>
+        ["타임스탬프", "학생", "이름", "성명", "날짜", "일시", "시간", "방식", "유형", "상담"].some((k) => h.includes(k))
+      );
+
+      let colStudent = findCol(["학생", "이름", "성명", "자녀"], -1);
+      let colMode = findCol(["방식", "유형", "방법", "대면", "전화", "구분"], -1);
+      let colDate = findCol(["날짜", "상담일", "희망일", "일자"], -1);
+      let colTime = findCol(["시간", "교시"], -1);
+      let colMemo = findCol(["내용", "메모", "비고", "문의", "주제"], -1);
+
+      if (colStudent === -1) {
+        const startsWithTimestamp = headerRow[0] && (headerRow[0].includes("타임") || headerRow[0].includes("응답"));
+        colStudent = startsWithTimestamp ? 1 : 0;
+      }
+
+      const items = [];
+      const startIdx = hasHeader ? 1 : 0;
+
+      for (let i = startIdx; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length === 0) continue;
+
+        let student = String(r[colStudent] ?? "").trim();
+        if (!student) {
+          const foundName = r.find((cell) => /^[가-힣]{2,4}$/.test(String(cell || "").trim()));
+          student = foundName ? String(foundName).trim() : "";
+        }
+        if (!student) continue;
+
+        let rawDate = colDate !== -1 ? r[colDate] : "";
+        let parsedDate = normalizeDateString(rawDate, state.viewYear);
+        if (!parsedDate) {
+          for (let c = 0; c < r.length; c++) {
+            if (c === 0 && headerRow[0]?.includes("타임")) continue;
+            const candidate = normalizeDateString(r[c], state.viewYear);
+            if (candidate) {
+              parsedDate = candidate;
+              break;
+            }
+          }
+        }
+        if (!parsedDate) parsedDate = state.selectedDate;
+
+        const rowJoined = r.map((x) => String(x || "")).join(" ");
+        const modeSource = colMode !== -1 ? String(r[colMode] || "") : rowJoined;
+        const mode = normalizeCounselMode(modeSource);
+
+        let timeVal = colTime !== -1 ? String(r[colTime] || "").trim() : "";
+        if (!timeVal) {
+          const tCell = r.find((cell) => /\d{1,2}\s*:\s*\d{2}|\d{1,2}시/.test(String(cell || "")) && !String(cell).includes("202"));
+          timeVal = tCell ? String(tCell).trim() : "16:00";
+        }
+
+        let memoVal = colMemo !== -1 ? String(r[colMemo] || "").trim() : "";
+        if (!memoVal) {
+          const extras = r
+            .map((x) => String(x || "").trim())
+            .filter((txt) => txt && txt !== student && txt !== timeVal && !txt.includes("202"));
+          memoVal = extras.slice(-1)[0] || "";
+        }
+
+        items.push({
+          selected: true,
+          student,
+          mode,
+          date: parsedDate,
+          time: timeVal,
+          title: `${student} (${mode} · ${timeVal})`,
+          detail: memoVal,
+          gradeTag: mode
+        });
+      }
+      return items;
+    }
+
+    function parseEventWorkbook(wb) {
+      const gradeFilter = document.getElementById("eventGradeFilterSelect").value;
+      const items = [];
+      const startYear = state.viewMonth >= 2 ? state.viewYear : state.viewYear - 1;
+
+      wb.SheetNames.forEach((sheetName) => {
+        const ws = wb.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+        const mMatch = sheetName.match(/(\d{1,2})\s*월/);
+        const sheetMonth = mMatch ? Number(mMatch[1]) : null;
+        const fallbackYear = sheetMonth ? (sheetMonth >= 3 ? startYear : startYear + 1) : state.viewYear;
+
+        rows.forEach((r, idx) => {
+          if (!r || r.length === 0) return;
+          const c0 = String(r[0] ?? "").trim();
+          const c1 = String(r[1] ?? "").trim();
+          const c2 = String(r[2] ?? "").trim();
+          if (idx === 0 && (c0.includes("날짜") || c2.includes("내용") || c1.includes("제목"))) return;
+
+          if (sheetMonth && (/^\d{1,2}$/.test(c0) || /^\d{4}-\d{2}-\d{2}$/.test(c0) || normalizeDateString(r[0], fallbackYear))) {
+            const content = c2 || (DAYS_FULL.includes(c1) ? "" : c1);
+            if (!content) return;
+            const dateStr = normalizeDateString(r[0], fallbackYear) ||
+              `${fallbackYear}-${String(sheetMonth).padStart(2, "0")}-${String(Number(c0)).padStart(2, "0")}`;
+            const gradeTag = detectGradeLabel(content);
+            if (gradeFilter === "3학년" && gradeTag !== "3학년" && gradeTag !== "전학년" && gradeTag !== "공통") return;
+            if (gradeFilter === "전학년" && gradeTag !== "전학년") return;
+
+            items.push({
+              selected: true,
+              date: dateStr,
+              title: content,
+              detail: `${sheetName} · ${gradeTag}`,
+              gradeTag
+            });
+            return;
+          }
+
+          const dateVal = normalizeDateString(r[0], fallbackYear);
+          const titleVal = dateVal ? (c2 || c1) : c0;
+          const detailVal = dateVal && c2 ? c1 : c2;
+          if (!titleVal || DAYS_FULL.includes(titleVal)) return;
+
+          const gradeTag = detectGradeLabel(titleVal + " " + detailVal);
+          if (gradeFilter === "3학년" && gradeTag !== "3학년" && gradeTag !== "전학년" && gradeTag !== "공통") return;
+          if (gradeFilter === "전학년" && gradeTag !== "전학년") return;
+
+          items.push({
+            selected: true,
+            date: dateVal || state.selectedDate,
+            title: titleVal,
+            detail: detailVal,
+            gradeTag
+          });
+        });
+      });
+
+      return items;
+    }
+
+    function clearCurrentViewMonthData() {
+      if (!ensureEditable()) return;
+      const year = state.viewYear;
+      const month = state.viewMonth + 1;
+      const prefix = `${year}-${String(month).padStart(2, "0")}-`;
+
+      if (!confirm(`${year}년 ${month}월(${prefix}*)에 등록된 일정·회의·일과변동·출결·학부모상담 내용을 모두 삭제할까요?\n(삭제 후 바로 옆 '↩ 되돌리기' 버튼으로 복구할 수 있습니다)`)) {
+        return;
+      }
+
+      pushUndo();
+      const data = activeData();
+      data.events = (data.events || []).filter((x) => !String(x.date || "").startsWith(prefix));
+      data.meetings = (data.meetings || []).filter((x) => !String(x.date || "").startsWith(prefix));
+      data.variations = (data.variations || []).filter((x) => !String(x.date || "").startsWith(prefix));
+      data.counselings = (data.counselings || []).filter((x) => !String(x.date || "").startsWith(prefix));
+      data.attendances = (data.attendances || []).filter((x) => {
+        const s = String(x.startDate || "");
+        const e = String(x.endDate || s);
+        return !(s.startsWith(prefix) && e.startsWith(prefix));
+      });
+
+      Object.keys(data.daySlots || {}).forEach((dKey) => {
+        if (dKey.startsWith(prefix)) {
+          delete data.daySlots[dKey];
+        }
+      });
+
+      saveState(state.currentSpace);
+      renderAll();
     }
 
     function toggleItemImportant(item) {
@@ -2083,13 +2363,15 @@
         if (cn.date !== iso) return;
         if (filterOn && !activeKeys.includes("counsel")) return;
         const prefix = cn.important ? "🚨 " : "";
+        const modeLabel = cn.mode || normalizeCounselMode(cn.note);
+        const modeIcon = modeLabel === "전화상담" ? "📞" : "🏫";
         rows.push({
           kind: "counsel",
           refId: cn.id,
-          cssClass: "counsel",
+          cssClass: modeLabel === "전화상담" ? "counsel-phone" : "counsel",
           important: !!cn.important,
-          label: `${prefix}📞 [상담 ${cn.time}] ${cn.student} (${cn.note || ""})`,
-          fullText: `학생: ${cn.student}\n중요도: ${cn.important ? "중요 일정" : "일반"}\n상담일: ${cn.date}\n시간: ${cn.time}\n내용: ${cn.note || "-"}`
+          label: `${prefix}${modeIcon} [${modeLabel === "전화상담" ? "전화" : "대면"} ${cn.time}] ${cn.student}`,
+          fullText: `학생: ${cn.student}\n상담 방식: ${modeLabel}\n중요도: ${cn.important ? "중요 일정" : "일반"}\n상담일: ${cn.date}\n시간: ${cn.time}\n내용: ${cn.note || "-"}`
         });
       });
 
@@ -2526,9 +2808,11 @@
       (data.counselings || [])
         .filter((c) => c.date === d)
         .forEach((c) => {
+          const modeLabel = c.mode || normalizeCounselMode(c.note);
+          const icon = modeLabel === "전화상담" ? "📞" : "🏫";
           const row = document.createElement("div");
           row.className = "today-row";
-          row.textContent = `${c.student} · ${c.date} · ${c.time} (${c.note || ""})`;
+          row.textContent = `${icon} [${modeLabel}] ${c.student} · ${c.date} · ${c.time} (${c.note || ""})`;
           cnList.appendChild(row);
         });
 
@@ -2730,54 +3014,10 @@
               semester
             });
           });
-          return;
         }
-
-        const tokens = pg.rawText.split(/\s{2,}|\n/).map((s) => s.trim()).filter(Boolean);
-        let currentMonth = months[0];
-        let currentDay = null;
-
-        tokens.forEach((tok) => {
-          const mExact = tok.match(/^(3|4|5|6|7|8|9|10|11|12|1|2)월$/);
-          if (mExact) {
-            const mNum = Number(mExact[1]);
-            if (months.includes(mNum)) currentMonth = mNum;
-            return;
-          }
-
-          const dMatch = tok.match(/^([1-9]|[12]\d|3[01])일?$/);
-          if (dMatch) {
-            currentDay = Number(dMatch[1]);
-            return;
-          }
-
-          if (/^(일|월|화|수|목|금|토|\d+|수업일)$/.test(tok)) return;
-          if (tok.length < 2) return;
-
-          const gradeTag = detectGradeLabel(tok);
-          if (gradeFilter === "3학년" && gradeTag !== "3학년" && gradeTag !== "전학년" && gradeTag !== "공통") {
-            return;
-          }
-          if (gradeFilter === "전학년" && gradeTag !== "전학년") {
-            return;
-          }
-
-          const resolvedYear = (semester === 2 && (currentMonth === 1 || currentMonth === 2)) ? year + 1 : year;
-          const dayNum = currentDay || 1;
-          const dateStr = `${resolvedYear}-${String(currentMonth).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
-
-          extracted.push({
-            selected: true,
-            date: dateStr,
-            title: tok,
-            detail: `${semester}학기 · ${gradeTag} (${pg.pageNum}쪽)`,
-            gradeTag,
-            semester
-          });
-        });
       });
 
-      return extracted.slice(0, 120);
+      return extracted.slice(0, 150);
     }
 
     function parseRosterFromTextOrRows(rows) {
@@ -2813,9 +3053,12 @@
         });
 
         const gTag = document.createElement("span");
-        const is3 = (it.gradeTag || "").includes("3");
-        gTag.className = `grade-tag ${is3 ? "my-grade" : ""}`;
-        gTag.textContent = it.gradeTag || "일반";
+        const tagLabel = it.gradeTag || "일반";
+        const is3 = tagLabel.includes("3");
+        const isPhone = tagLabel === "전화상담";
+        const isFace = tagLabel === "대면상담";
+        gTag.className = `grade-tag ${is3 ? "my-grade" : isPhone ? "mode-phone" : isFace ? "mode-face" : ""}`;
+        gTag.textContent = tagLabel;
 
         const txt = document.createElement("span");
         txt.textContent = `${it.date || ""} · ${it.title || it.name || ""} ${it.detail ? "(" + it.detail + ")" : ""}`;
@@ -2898,10 +3141,26 @@
         } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv")) {
           const buf = await file.arrayBuffer();
           const wb = XLSX.read(buf, { type: "array" });
-          const firstSheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
 
-          if (trayKey === "attendance") {
+          if (trayKey === "counsel") {
+            const items = parseCounselWorkbook(wb);
+            showImportPreview("학부모 상담 엑셀 인식", items, (chosen) => {
+              const data = activeData();
+              chosen.forEach((c, idx) => {
+                data.counselings.push({
+                  id: "cn-file-" + Date.now() + "-" + idx,
+                  student: c.student,
+                  mode: c.mode || "대면상담",
+                  date: c.date,
+                  time: c.time || "16:00",
+                  note: c.detail || "",
+                  important: false
+                });
+              });
+            });
+          } else if (trayKey === "attendance") {
+            const firstSheet = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
             const names = parseRosterFromTextOrRows(rows);
             const items = names.map((n) => ({ selected: true, date: state.selectedDate, title: n, name: n, gradeTag: "명렬표" }));
             showImportPreview("명렬표 엑셀/CSV 인식", items, (chosen) => {
@@ -2911,33 +3170,15 @@
               });
             });
           } else {
-            const items = [];
-            rows.forEach((r, idx) => {
-              if (!r || r.length === 0) return;
-              const c0 = String(r[0] || "").trim();
-              const c1 = String(r[1] || "").trim();
-              const c2 = String(r[2] || "").trim();
-              if (idx === 0 && (c0.includes("날짜") || c0.includes("학생이름"))) return;
-              if (c0 || c1) {
-                const dateVal = /^\d{4}-\d{2}-\d{2}$/.test(c0) ? c0 : state.selectedDate;
-                const titleVal = /^\d{4}-\d{2}-\d{2}$/.test(c0) ? (c1 || "일정") : (c0 || "일정");
-                items.push({
-                  selected: true,
-                  date: dateVal,
-                  title: titleVal,
-                  detail: c2,
-                  gradeTag: detectGradeLabel(titleVal + " " + c2)
-                });
-              }
-            });
-            showImportPreview(`${btnObj ? btnObj.label : "일정"} 파일 인식`, items, (chosen) => {
+            const items = parseEventWorkbook(wb);
+            showImportPreview(`${btnObj ? btnObj.label : "학교 행사"} 엑셀 인식`, items, (chosen) => {
               const data = activeData();
               chosen.forEach((c, idx) => {
                 data.events.push({
                   id: "ev-file-" + Date.now() + "-" + idx,
                   date: c.date,
-                  category: btnObj ? btnObj.label : "개인 일정",
-                  categoryKey: btnObj ? btnObj.key : "personal",
+                  category: btnObj ? btnObj.label : "학교 행사",
+                  categoryKey: btnObj ? btnObj.key : "event",
                   title: c.title,
                   detail: c.detail || "",
                   important: false
@@ -2947,7 +3188,7 @@
           }
         }
       } catch (err) {
-        alert("파일을 읽는 중 오류가 발생했습니다. 양식 다운로드 후 붙여넣기도 이용해 보세요.");
+        alert("파일을 읽는 중 오류가 발생했습니다. 전용 양식 다운로드 후 붙여넣기도 이용해 보세요.");
       }
     });
 
@@ -3226,6 +3467,8 @@
     document.getElementById("btnNextMonth").addEventListener("click", goNextMonth);
     document.getElementById("btnInlinePrevMonth").addEventListener("click", goPrevMonth);
     document.getElementById("btnInlineNextMonth").addEventListener("click", goNextMonth);
+    document.getElementById("btnClearCurrentMonth").addEventListener("click", clearCurrentViewMonthData);
+    document.getElementById("btnMonthUndo").addEventListener("click", undoLast);
 
     document.getElementById("btnToday").addEventListener("click", () => {
       const now = new Date();
@@ -3313,19 +3556,13 @@
 
     document.getElementById("btnDownloadTemplate").addEventListener("click", () => {
       const key = state.activeTrayKey;
-      const csvContent =
-        key === "counsel"
-          ? `\uFEFF학생이름,상담일,상담시간,상담내용\n김은호,${state.selectedDate},16:00~16:20,학습 상담`
-          : key === "attendance"
-          ? `\uFEFF학생이름,구분,시작일,종료일,시간\n김은호,결석,${state.selectedDate},${state.selectedDate},종일`
-          : `\uFEFF날짜,제목,상세내용\n${state.selectedDate},(3학년) 예시 일정,세부 내용`;
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${key || "schedule"}_양식.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      if (key === "event") {
+        downloadSchoolYearEventWorkbook();
+      } else if (key === "counsel") {
+        downloadCounselWorkbook();
+      } else {
+        downloadGenericWorkbook(key);
+      }
     });
 
     document.getElementById("btnApplyCsv").addEventListener("click", () => {
@@ -3338,18 +3575,34 @@
       const btnObj = state.buttons.find((b) => b.key === state.activeTrayKey);
 
       lines.forEach((line, idx) => {
-        if (idx === 0 && (line.includes("학생이름") || line.includes("날짜"))) return;
-        const cols = line.split(",").map((c) => c.trim());
+        if (idx === 0 && (line.includes("학생이름") || line.includes("학생 이름") || line.includes("날짜") || line.includes("타임스탬프"))) return;
+        const cols = (line.includes("\t") ? line.split("\t") : line.split(",")).map((c) => c.trim());
+
         if (state.activeTrayKey === "counsel") {
-          if (cols.length >= 3) {
-            data.counselings.push({
-              id: "cn-" + Date.now() + "-" + idx,
-              student: cols[0],
-              date: cols[1] || state.selectedDate,
-              time: cols[2] || "16:00",
-              note: cols[3] || "",
-              important: false
-            });
+          if (cols.length >= 2) {
+            const hasExplicitMode = cols[1] && (cols[1].includes("대면") || cols[1].includes("전화"));
+            if (hasExplicitMode) {
+              data.counselings.push({
+                id: "cn-" + Date.now() + "-" + idx,
+                student: cols[0],
+                mode: normalizeCounselMode(cols[1]),
+                date: normalizeDateString(cols[2], state.viewYear) || state.selectedDate,
+                time: cols[3] || "16:00",
+                note: cols[4] || "",
+                important: false
+              });
+            } else {
+              const joined = cols.join(" ");
+              data.counselings.push({
+                id: "cn-" + Date.now() + "-" + idx,
+                student: cols[0],
+                mode: normalizeCounselMode(joined),
+                date: normalizeDateString(cols[1], state.viewYear) || state.selectedDate,
+                time: cols[2] || "16:00",
+                note: cols[3] || "",
+                important: false
+              });
+            }
           }
         } else if (state.activeTrayKey === "attendance") {
           if (cols.length >= 2) {
@@ -3359,22 +3612,28 @@
               id: "at-" + Date.now() + "-" + idx,
               student: stName || "미지정",
               status: cols[1] || "결석",
-              startDate: cols[2] || state.selectedDate,
-              endDate: cols[3] || cols[2] || state.selectedDate,
+              startDate: normalizeDateString(cols[2], state.viewYear) || state.selectedDate,
+              endDate: normalizeDateString(cols[3] || cols[2], state.viewYear) || state.selectedDate,
               timeRange: cols[4] || "",
               important: false
             });
           }
         } else if (cols.length >= 2) {
-          data.events.push({
-            id: "ev-" + Date.now() + "-" + idx,
-            date: cols[0] || state.selectedDate,
-            category: btnObj ? btnObj.label : "개인 일정",
-            categoryKey: btnObj ? btnObj.key : "personal",
-            title: cols[1],
-            detail: cols[2] || "",
-            important: false
-          });
+          const parsedDate = normalizeDateString(cols[0], state.viewYear);
+          const hasDayCol = cols.length >= 3 && DAYS_FULL.includes(cols[1]);
+          const titleVal = hasDayCol ? cols[2] : cols[1];
+          const detailVal = hasDayCol ? (cols[3] || "") : (cols[2] || "");
+          if (titleVal) {
+            data.events.push({
+              id: "ev-" + Date.now() + "-" + idx,
+              date: parsedDate || state.selectedDate,
+              category: btnObj ? btnObj.label : "학교 행사",
+              categoryKey: btnObj ? btnObj.key : "event",
+              title: titleVal,
+              detail: detailVal,
+              important: false
+            });
+          }
         }
       });
 
@@ -3564,6 +3823,7 @@
     document.getElementById("btnAddCounsel").addEventListener("click", () => {
       if (!ensureEditable()) return;
       const student = document.getElementById("counselStudentInput").value.trim();
+      const mode = document.getElementById("counselModeSelect").value || "대면상담";
       const date = document.getElementById("counselDateInput").value || state.selectedDate;
       const time = document.getElementById("counselTimeInput").value.trim() || "16:00";
       const note = document.getElementById("counselMemoInput").value.trim();
@@ -3572,6 +3832,7 @@
       activeData().counselings.push({
         id: "cn-" + Date.now(),
         student,
+        mode,
         date,
         time,
         note,
