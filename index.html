@@ -871,17 +871,17 @@
             <button class="sm" onclick="pushUndoSnapshot(); state.counsel.records.push({date:selectedDate,student:'',parent:'',time:'',phone:'',method:'방문',memo:'',done:false}); persistState(); renderCounselTab();">+ 행 추가</button>
           </div>
           <div style="overflow-x:auto;">
-            <table class="grid">
+            <table class="grid" style="min-width:860px; table-layout:auto;">
               <thead>
                 <tr>
                   <th style="width:44px;">완료</th>
-                  <th style="width:116px;">상담일</th>
-                  <th style="min-width:70px;">학생명</th>
-                  <th style="min-width:70px;">학부모</th>
-                  <th style="width:112px;">시간</th>
-                  <th style="width:120px;">연락처</th>
-                  <th style="width:74px;">방법</th>
-                  <th style="min-width:150px;">비고(상담내용)</th>
+                  <th style="width:70px;">상담일</th>
+                  <th style="width:74px;">학생명</th>
+                  <th style="width:74px;">학부모</th>
+                  <th style="width:122px;">시간</th>
+                  <th style="width:122px;">연락처</th>
+                  <th style="width:68px;">방법</th>
+                  <th style="min-width:140px;">비고(상담내용)</th>
                   <th style="width:120px;">삭제·미루기</th>
                 </tr>
               </thead>
@@ -3463,6 +3463,10 @@ function batchDeleteCounsel(){
   state.counsel.records = [];
   persistState(); renderCounselTab();
 }
+function counselShortDate(ymd){
+  const d = parseYMD(ymd); if(!d) return '-';
+  return `${d.getMonth()+1}/${d.getDate()}(${DAYS_KO[d.getDay()]})`;
+}
 function renderCounselTab(){
   const list = state.counsel.records || [];
   const doneCnt = list.filter(x=>x.done).length;
@@ -3473,12 +3477,12 @@ function renderCounselTab(){
   const F = (i,k)=>`state.counsel.records[${i}].${k}=this.value; persistState();`;
   tbody.innerHTML = list.map((r,i)=>`<tr>
     <td><input type="checkbox" ${r.done?'checked':''} onchange="pushUndoSnapshot(); state.counsel.records[${i}].done=this.checked; persistState(); renderCounselTab();" /></td>
-    <td><input type="date" value="${escapeHtml(r.date||'')}" onchange="${F(i,'date')}" /></td>
+    <td><div style="position:relative; font-weight:700; font-size:12.5px; text-align:center; cursor:pointer; white-space:nowrap;" title="눌러서 날짜 변경">${escapeHtml(counselShortDate(r.date))}<input type="date" value="${escapeHtml(r.date||'')}" style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;" onchange="state.counsel.records[${i}].date=this.value; persistState(); renderCounselTab();" /></div></td>
     <td><input type="text" class="${r.done?'counsel-done-txt':''}" value="${escapeHtml(r.student||'')}" placeholder="학생명" onchange="${F(i,'student')}" /></td>
     <td><input type="text" class="${r.done?'counsel-done-txt':''}" value="${escapeHtml(r.parent||'')}" placeholder="학부모" onchange="${F(i,'parent')}" /></td>
-    <td><input type="text" value="${escapeHtml(r.time||'')}" placeholder="14:30 ~ 14:50" onchange="${F(i,'time')}" /></td>
-    <td><input type="text" value="${escapeHtml(r.phone||'')}" placeholder="010-..." onchange="${F(i,'phone')}" /></td>
-    <td><select onchange="${F(i,'method')}"><option value="" ${!r.method?'selected':''}>-</option><option value="방문" ${r.method==='방문'?'selected':''}>방문</option><option value="전화" ${r.method==='전화'?'selected':''}>전화</option></select></td>
+    <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.time||'')}" placeholder="14:30~14:50" onchange="${F(i,'time')}" /></td>
+    <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.phone||'')}" placeholder="010-0000-0000" onchange="${F(i,'phone')}" /></td>
+    <td><select style="width:100%; min-width:58px;" onchange="${F(i,'method')}"><option value="" ${!r.method?'selected':''}>-</option><option value="방문" ${r.method==='방문'?'selected':''}>방문</option><option value="전화" ${r.method==='전화'?'selected':''}>전화</option></select></td>
     <td><input class="left-align" type="text" value="${escapeHtml(r.memo||'')}" placeholder="상담내용 간단히" onchange="${F(i,'memo')}" /></td>
     <td>
       <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
@@ -3547,7 +3551,7 @@ async function handleCounselExcel(ev){
       date: normCounselDate(cell(r,'date')) || selectedDate,
       student,
       parent: String(cell(r,'parent')||'').replace(/\s*학부모\s*$/,'').trim(),
-      time: String(cell(r,'time')||'').trim(),
+      time: String(cell(r,'time')||'').replace(/\s*~\s*/g,'~').trim(),
       phone: String(cell(r,'phone')||'').trim(),
       method, memo:String(cell(r,'memo')||'').trim(), done:false
     });
@@ -4191,8 +4195,22 @@ function parseGradePagesItems(pages){
   const DK=['월','화','수','목','금'], KEYS=['mon','tue','wed','thu','fri'], TOL=4;
   const out=[];
   (pages||[]).forEach(items=>{
-    const heads=items.filter(it=>/(\d+)\s*반\s*$/.test(it.s) && (/학년/.test(it.s) || /^\d+\s*반$/.test(it.s)))
-      .sort((a,b)=>(Math.abs(a.y-b.y)<TOL ? a.x-b.x : a.y-b.y));
+    /* 제목 찾기: pdf.js가 "( 3 )학년 1반"을 조각으로 나눠도, 합쳐진 한 덩어리여도 인식 */
+    const heads=[];
+    items.forEach((it,i)=>{
+      let n=null;
+      const m=it.s.match(/(\d+)\s*반\s*$/);
+      if(m && (/학년/.test(it.s) || /^\d+\s*반$/.test(it.s))) n=Number(m[1]);
+      else if(/^반$/.test(it.s)){
+        const prev=items.filter(p=>Math.abs(p.y-it.y)<TOL && p.x<it.x && /^\d+$/.test(p.s)).sort((a,b)=>b.x-a.x)[0];
+        if(prev && it.x-prev.x<30) n=Number(prev.s);
+      }
+      if(n!==null){
+        const line=items.filter(p=>Math.abs(p.y-it.y)<TOL).map(p=>p.s).join('');
+        if(/학년/.test(line)) heads.push({n, x:it.x, y:it.y, s:it.s});
+      }
+    });
+    heads.sort((a,b)=>(Math.abs(a.y-b.y)<TOL ? a.x-b.x : a.y-b.y));
     if(!heads.length) return;
     const rowYs=[]; heads.forEach(h=>{ if(!rowYs.some(y=>Math.abs(y-h.y)<TOL)) rowYs.push(h.y); });
     rowYs.sort((a,b)=>a-b);
@@ -4222,7 +4240,7 @@ function parseGradePagesItems(pages){
           if(!pr || pd>12) return;
           rows[pr.p-1][dayKey] = it.s;
         });
-        const n = Number((h.s.match(/(\d+)\s*반\s*$/)||[])[1]);
+        const n = h.n;
         out.push({n, className:`${grade}학년 ${n}반`, rows, specMarks:{}, instMarks:{}});
       });
     });
@@ -4233,17 +4251,17 @@ function parseGradePagesItems(pages){
 
 async function handleGradePDF(ev){
   const f = ev.target.files[0]; if(!f) return;
-  try{
-    const parsed = parseGradePagesItems(await readPDFPages(f));
-    if(parsed.length){
-      pushUndoSnapshot();
-      state.grade.classes = parsed;
-      applySelectedSpecSubjectsToClasses();
-      persistState(); renderGradeTab(); ev.target.value = '';
-      alert(`${parsed.length}개 반 시간표를 불러왔습니다. 전담과목을 선택해 일괄 반영하거나 칸을 클릭해 수정하세요.`);
-      return;
-    }
-  }catch(e){ console.warn('PDF 좌표 해석 실패', e); }
+  let parsed = [];
+  try{ parsed = parseGradePagesItems(await readPDFPages(f)); }
+  catch(e){ console.warn('PDF 좌표 해석 실패', e); }
+  if(parsed.length){
+    pushUndoSnapshot();
+    state.grade.classes = parsed;
+    applySelectedSpecSubjectsToClasses();
+    persistState(); renderGradeTab(); ev.target.value = '';
+    alert(`${parsed.length}개 반 시간표를 불러왔습니다. 전담과목을 선택해 일괄 반영하거나 칸을 클릭해 수정하세요.`);
+    return;
+  }
   const txt = await readPDFText(f);
   const subjects = ['국어','수학','사회','과학','영어','도덕','음악','미술','체육','창체'];
   const classMatches = [...txt.matchAll(/(?:\(?\s*\d+\s*\)?\s*학년\s*\d+\s*반)/g)];
