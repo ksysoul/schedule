@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky"}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky";document.documentElement.dataset.font=localStorage.getItem("cal_font")||"clear"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>교무·학급·가족 통합 캘린더</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -12,7 +12,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:#f8fafc; --card:#ffffff; --surface:#f1f5f9; --border:#cbd5e1; --border-strong:#94a3b8;
@@ -188,14 +188,16 @@
   :root[data-theme="pink"] { --primary:#ee7aa8;--grad1:#ffa3c8;--deep:#d6548a;--soft:#ffe4f0;--line2:#ffc4dd;--line3:#ffd6e7;--tint:#fff0f7;--tint2:#fff7fb;--tint3:#fdf9fc;--head:#fdeaf4;--th-text:#8a5a7a;--border:#f5d9e8;--border-strong:#e9b8d0;--surface:#fdeef6;--bg1:#fff1f7;--bg2:#f5f1ff;--bg3:#eefcf7;--chip:#f6f0ff;--text:#4a3b52;--muted:#8e7d99;--primary-soft:#ffe4f0; }
   :root[data-theme="peach"] { --primary:#f39a72;--grad1:#ffbf9f;--deep:#d0623a;--soft:#ffe6da;--line2:#ffd0bb;--line3:#ffdccc;--tint:#fff1ea;--tint2:#fff8f4;--tint3:#fffcfa;--head:#ffeadf;--th-text:#9b6a55;--border:#f7dccf;--border-strong:#eebfa9;--surface:#fff2ec;--bg1:#fff3ec;--bg2:#fff8ee;--bg3:#f1fbf4;--chip:#ffeee4;--text:#533f38;--muted:#99806f;--primary-soft:#ffe6da; }
   :root[data-theme="butter"] { --primary:#e8a32c;--grad1:#ffd777;--deep:#b9801a;--soft:#fff2c9;--line2:#ffe39a;--line3:#ffedb8;--tint:#fff8e1;--tint2:#fffcf0;--tint3:#fffef8;--head:#fff3cf;--th-text:#98763a;--border:#f5e6bd;--border-strong:#e8cf8a;--surface:#fff8e6;--bg1:#fffbe9;--bg2:#fff5ee;--bg3:#f0fbf3;--chip:#fff4d4;--text:#54472f;--muted:#968766;--primary-soft:#fff2c9; }
-  :root { --font-cute:'Jua','Gowun Dodum',sans-serif; --font-body:'Gowun Dodum','Pretendard','Malgun Gothic',sans-serif; --sat:#5b8def; --sun:#ef6b8a; --card:#ffffff; }
+  :root { --font-head:'Jua','Noto Sans KR',sans-serif; --font-body:'Noto Sans KR','Pretendard','Malgun Gothic',sans-serif; --sat:#5b8def; --sun:#ef6b8a; --card:#ffffff; }
+  :root[data-font="cute"] { --font-head:'Jua','Gowun Dodum',sans-serif; --font-body:'Gowun Dodum','Noto Sans KR',sans-serif; }
+  :root[data-font="round"] { --font-head:'Gowun Dodum','Noto Sans KR',sans-serif; --font-body:'Gowun Dodum','Noto Sans KR',sans-serif; }
   .theme-dots { display:inline-flex; gap:5px; align-items:center; padding:3px 8px; background:#fff; border:2px solid var(--line3); border-radius:999px; }
   .theme-dot { width:18px; height:18px; padding:0; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1.5px var(--border-strong); }
   .theme-dot.active { box-shadow:0 0 0 2.5px var(--text); transform:scale(1.12); }
   /* ===== 🌸 귀여운 파스텔 테마 (이 블록을 통째로 지우면 원래 모양으로 돌아가요) ===== */
-  body { font-family:var(--font-body); font-size:14.5px; background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%) fixed; }
-  button, .app-title, .badge, .sync-badge, .cal-dow, .cal-date-row, .box-head strong, .modal-head strong, .full-row-head,
-  .sub-tab, .nav-tab-btn, th, label, strong, summary, .dday-chip, .stat-item strong { font-family:var(--font-cute); font-weight:400 !important; letter-spacing:0.01em; }
+  body { font-family:var(--font-body); font-size:15px; background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%) fixed; }
+  .app-title, .nav-tab-btn, .box-head strong, .modal-head strong, .full-row-head, .sub-tab { font-family:var(--font-head); font-weight:400; letter-spacing:0.01em; }
+  button, .badge, .sync-badge, .dday-chip, th, label, strong, summary, .cal-dow, .stat-item strong { font-family:var(--font-body); font-weight:700; }
   input, select, textarea { font-family:var(--font-body); border-radius:12px; border-color:var(--border); }
   input:focus, select:focus, textarea:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,transparent); }
 
@@ -257,9 +259,9 @@
   .memo-card.pinned { border-color:var(--line2); background:var(--tint2); }
   .card, .stat-item { border-radius:16px; }
   .stat-item { background:var(--tint2); }
-  .student-pill { border-radius:999px; font-family:var(--font-cute); }
+  .student-pill { border-radius:999px; font-family:var(--font-body); }
   details.fold-box { border-color:#ffe08a; background:#fffbe8; border-radius:18px; }
-  details.fold-box > summary { color:#a8741a; font-family:var(--font-cute); }
+  details.fold-box > summary { color:#a8741a; font-family:var(--font-body); }
   table.grid th { background:var(--head); color:var(--th-text); }
   table.grid th, table.grid td { border-color:var(--border); }
   table.grid input:focus, table.grid select:focus, table.grid textarea:focus { background:#fff; }
@@ -274,6 +276,22 @@
   ::-webkit-scrollbar { height:9px; width:9px; }
   ::-webkit-scrollbar-thumb { background:var(--line2); border-radius:999px; }
   ::-webkit-scrollbar-track { background:transparent; }
+
+  /* ----- 가독성 보정: 작은 글씨 키우고 진하게 ----- */
+  :root, :root[data-theme] { --muted:color-mix(in srgb,var(--text) 72%,#fff); }
+  .app-title { font-size:20px; } .nav-tab-btn { font-size:15px; }
+  .cal-kw { font-size:calc(var(--cal-kw-fs) + 1px); font-weight:500; }
+  .cal-date-row { font-size:calc(var(--cal-date-fs) + 1px); }
+  .cal-dow { font-size:13px; color:var(--text); }
+  .cal-holiday-lbl, .cal-dday { font-size:11px; }
+  table.grid { font-size:13.5px; }
+  table.grid th { color:var(--text); }
+  .sched-detail, .split-lines { font-size:13.5px; color:var(--text); }
+  .field label { font-size:13px; color:var(--text); }
+  button.sm { font-size:13px; }
+  input, select, textarea { font-size:14px; }
+  .empty { font-size:13.5px; }
+  #font-btn { white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -295,6 +313,7 @@
   <div class="row">
     <input type="text" id="global-search" placeholder="일정·업무·중요메모 검색..." style="width:190px;" oninput="renderSearch()" />
     <span class="theme-dots" id="theme-dots" title="색상 테마"></span>
+    <button class="sm" id="font-btn" onclick="cycleFont()" title="글꼴 바꾸기"></button>
     <button class="sm" id="btn-undo" onclick="undoLastChange()" disabled title="직전 작업 되돌리기">↩ 되돌리기</button>
     <button class="sm" onclick="openModal('modal-guide')">📖 설명서</button>
     <button class="sm" onclick="openModal('modal-settings')">⚙️ 설정</button>
@@ -3322,6 +3341,24 @@ document.addEventListener('click', e=>{
   if(!e.target.closest('#search-box') && !e.target.closest('#global-search')) document.getElementById('search-box').style.display='none';
 });
 
+/* 글꼴 모드: 또렷함 / 귀여움 / 둥근 고딕 (기기별 저장) */
+const FONT_MODES = [{id:'clear',name:'또렷함'},{id:'cute',name:'귀여움'},{id:'round',name:'둥근 고딕'}];
+function currentFont(){ return document.documentElement.dataset.font || 'clear'; }
+function setFont(id){
+  document.documentElement.dataset.font = id;
+  try { localStorage.setItem('cal_font', id); } catch(e){}
+  renderFontBtn();
+}
+function cycleFont(){
+  const i = FONT_MODES.findIndex(f=>f.id===currentFont());
+  setFont(FONT_MODES[(i+1) % FONT_MODES.length].id);
+}
+function renderFontBtn(){
+  const b = document.getElementById('font-btn');
+  const m = FONT_MODES.find(f=>f.id===currentFont()) || FONT_MODES[0];
+  if(b) b.textContent = 'Aa ' + m.name;
+}
+
 /* 색상 테마 (기기별로 저장, 다른 기기에는 영향 없음) */
 const THEMES = [
   {id:'sky',name:'하늘',color:'#6fa8f5'},{id:'mint',name:'민트',color:'#4fc3a1'},{id:'lavender',name:'라벤더',color:'#a58cf0'},
@@ -3340,6 +3377,7 @@ function renderThemeDots(){
 }
 
 renderThemeDots();
+renderFontBtn();
 checkYearEndBackupBanner();
 renderAll();
 startFirebase();
