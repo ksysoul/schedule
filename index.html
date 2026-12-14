@@ -3015,10 +3015,6 @@ async function handleRosterExcel(ev){
   const f = ev.target.files[0]; if(!f) return;
   const rows = await readSpreadsheetRows(f);
   // 헤더에 성명/이름 열이 있으면 해당 열만 우선 추출
-  let nameColIdx =
-    async function handleRosterExcel(ev){
-  const f = ev.target.files[0]; if(!f) return;
-  const rows = await readSpreadsheetRows(f);
   let nameColIdx = -1;
   for(const r of rows){
     for(let c=0;c<r.length;c++){
