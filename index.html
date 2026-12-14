@@ -304,6 +304,7 @@
   input, select, textarea { font-size:14px; }
   .empty { font-size:13.5px; }
   #font-btn { white-space:nowrap; }
+  .cal-cell{ user-select:none; -webkit-user-select:none; }
 </style>
 </head>
 <body>
@@ -754,13 +755,13 @@
               <span>▼ 접기/펼치기</span>
             </summary>
             <div class="fold-content" style="padding:8px; overflow-x:auto;">
-              <table class="grid">
+              <table class="grid" style="min-width:640px;">
                 <thead>
                   <tr>
                     <th style="width:132px;">시작<br>종료</th>
-                    <th style="width:120px;">사유</th>
-                    <th style="width:118px;">교시</th>
-                    <th style="width:100px;">대상</th>
+                    <th style="width:110px;">사유</th>
+                    <th style="width:140px;">교시</th>
+                    <th style="width:96px;">대상</th>
                     <th style="min-width:200px;">내용</th>
                     <th style="width:44px;">삭제</th>
                   </tr>
@@ -1240,6 +1241,28 @@
 </div>
 
 <!-- 모달 3: 선택일 전체 보기 -->
+<div class="modal-bg" id="modal-day-detail">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head">
+      <strong id="dd-title">하루 일정</strong>
+      <button class="sm" onclick="closeModal('modal-day-detail')">✕</button>
+    </div>
+    <div id="dd-body" style="display:flex; flex-direction:column; gap:10px; max-height:62vh; overflow-y:auto;"></div>
+    <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:6px;">
+      <strong style="font-size:12.5px;">➕ 이 날 일정 추가</strong>
+      <div class="row" style="gap:6px;">
+        <input type="text" id="dd-new-title" placeholder="일정 내용" style="flex:1; min-width:140px;" onkeydown="if(event.key==='Enter') addDayDetailEvent()" />
+        <input type="text" id="dd-new-time" placeholder="시간 (예: 15:30~16:20)" style="width:150px;" onkeydown="if(event.key==='Enter') addDayDetailEvent()" />
+        <button class="sm primary" onclick="addDayDetailEvent()">추가</button>
+      </div>
+      <div class="row" style="gap:6px;">
+        <button class="sm" onclick="closeModal('modal-day-detail'); switchNavTab('sub');">🔄 일정변동으로 추가</button>
+        <button class="sm" onclick="closeModal('modal-day-detail'); openModal('modal-event');">📝 상세 일정 등록</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-bg" id="modal-fullday">
   <div class="modal">
     <div class="modal-head">
@@ -2139,9 +2162,12 @@ function getVacationInfoOnDate(ymd){
   const activeCuts = cutRanges.filter(r=>isInRange(ymd, r.start, r.end));
   const isCut = activeCuts.length > 0;
 
-  const activeSpecFinishes = (ac.specialFinishList||[]).filter(item=>
-    item.subject && item.endDate && isInRange(ymd, item.startDate || item.endDate, item.endDate)
-  );
+  const dowKoSF = getDowKo(ymd);
+  const activeSpecFinishes = (ac.specialFinishList||[]).filter(item=>{
+    if(!(item.subject && item.endDate && isInRange(ymd, item.startDate || item.endDate, item.endDate))) return false;
+    if(!item.repeatMode || item.repeatMode==='daily') return true;          // 매일(또는 예전 데이터): 기간 내내
+    return Array.isArray(item.days) && item.days.includes(dowKoSF);          // 매주: 체크한 요일만
+  });
 
   return {
     schoolSummer, schoolWinter, childSummer, childWinter, wifeSummer, wifeWinter,
@@ -2310,7 +2336,16 @@ function goToday(){
   selectedDate = toYMD(now);
   renderCalendar(); renderDayPanel(); renderTodos(); renderActivePanel();
 }
+let _lastCalClick = {ymd:'', t:0};
 function handleCalCellClick(ymd){
+  /* 같은 날짜를 0.45초 안에 두 번 누르면(더블클릭/두 번 탭) 그날 상세 보기 */
+  const nowT = Date.now();
+  if(!multiSelectMode && _lastCalClick.ymd===ymd && nowT-_lastCalClick.t<450){
+    _lastCalClick = {ymd:'', t:0};
+    openDayDetail(ymd);
+    return;
+  }
+  _lastCalClick = {ymd, t:nowT};
   if(multiSelectMode){
     const idx = multiSelectedDates.indexOf(ymd);
     if(idx>=0) multiSelectedDates.splice(idx,1);
@@ -3140,7 +3175,7 @@ function batchDeleteSubstitutes(){
 function subPeriodSelectHtml(idx, val){
   const base=['1교시','2교시','3교시','4교시','5교시','6교시'];
   const isCustom = val && !base.includes(val);
-  return `<select style="width:100%;" onchange="onSubRowPeriodChange(${idx},this)">${base.map(p=>`<option ${p===val?'selected':''}>${p}</option>`).join('')}${isCustom?`<option selected value="${escapeHtml(val)}">${escapeHtml(val)}</option>`:''}<option value="직접입력">직접입력</option></select>`;
+  return `<select style="width:100%; min-width:108px; padding:4px 2px 4px 6px; font-size:12.5px; text-align:left;" onchange="onSubRowPeriodChange(${idx},this)">${base.map(p=>`<option ${p===val?'selected':''}>${p}</option>`).join('')}${isCustom?`<option selected value="${escapeHtml(val)}">${escapeHtml(val)}</option>`:''}<option value="직접입력">직접입력</option></select>`;
 }
 function onSubRowPeriodChange(idx, sel){
   let v = sel.value;
@@ -3182,8 +3217,8 @@ function renderSubTab(){
       <td colspan="6" style="background:#f8fafc; border-bottom:2px solid var(--border-strong,#cbd5e1); padding:4px 8px;">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:11.5px;">
           <span style="color:var(--muted); font-weight:700;">반복</span>
-          <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;"><input type="checkbox" ${mode==='daily'?'checked':''} onchange="toggleSubDaily(${idx},this.checked)" />매일</label>
-          <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;"><input type="checkbox" ${mode==='weekly'?'checked':''} onchange="toggleSubWeekly(${idx},this.checked)" />매주</label>
+          <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap;word-break:keep-all;"><input type="checkbox" ${mode==='daily'?'checked':''} onchange="toggleSubDaily(${idx},this.checked)" />매일</label>
+          <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap;word-break:keep-all;"><input type="checkbox" ${mode==='weekly'?'checked':''} onchange="toggleSubWeekly(${idx},this.checked)" />매주</label>
           <span style="color:var(--border-strong,#cbd5e1);">|</span>
           ${dayChecks}
         </div>
@@ -3303,11 +3338,53 @@ function onCutStartChange(season){
   }
   updateCutSettings();
 }
+const SF_SUBJECTS = ['영어','과학','체육'];
+const SF_DAYS = ['월','화','수','목','금'];
+/* 종료일 기본값: 시작일 이후 가장 가까운 방학 시작 전날 */
+function defaultSpecFinishEnd(startYmd){
+  const ac = state.academic;
+  const cands = [ac.summerStart, ac.winterStart].filter(d=>d && d>startYmd).sort();
+  return cands.length ? addDaysYMD(cands[0], -1) : startYmd;
+}
 function addSpecialFinishRow(){
   pushUndoSnapshot();
+  const st = selectedDate;
+  const dk = getDowKo(st);
   state.academic.specialFinishList.push({
-    id:'sf_'+Date.now(), subject:'체육', startDate:selectedDate, endDate:addDaysYMD(selectedDate, 5)
+    id:'sf_'+Date.now(), subject:'영어', startDate:st, endDate:defaultSpecFinishEnd(st),
+    repeatMode:'weekly', days: SF_DAYS.includes(dk) ? [dk] : []
   });
+  persistState(); renderAcadTab(); renderCalendar();
+}
+function sfUpdate(i, key, val){
+  const it = state.academic.specialFinishList[i]; if(!it) return;
+  it[key] = val;
+  if(key==='startDate' && val && (!it.endDate || it.endDate < val)) it.endDate = defaultSpecFinishEnd(val);
+  persistState(); renderAcadTab(); renderCalendar();
+}
+function sfSubjectSelect(i, sel){
+  const it = state.academic.specialFinishList[i]; if(!it) return;
+  it.subject = sel.value==='직접적기' ? '' : sel.value;
+  persistState(); renderAcadTab(); renderCalendar();
+}
+function sfDaily(i, checked){
+  const it = state.academic.specialFinishList[i]; if(!it) return;
+  it.repeatMode = checked ? 'daily' : 'weekly';
+  it.days = checked ? [...SF_DAYS] : [];
+  persistState(); renderAcadTab(); renderCalendar();
+}
+function sfWeekly(i, checked){
+  const it = state.academic.specialFinishList[i]; if(!it) return;
+  it.repeatMode = checked ? 'weekly' : 'daily';
+  if(checked && !(it.days||[]).length){ const dk=getDowKo(it.startDate); it.days = SF_DAYS.includes(dk) ? [dk] : []; }
+  persistState(); renderAcadTab(); renderCalendar();
+}
+function sfToggleDay(i, d, checked){
+  const it = state.academic.specialFinishList[i]; if(!it) return;
+  const set = new Set(it.days||[]);
+  if(checked) set.add(d); else set.delete(d);
+  it.days = SF_DAYS.filter(x=>set.has(x));
+  it.repeatMode = 'weekly';
   persistState(); renderAcadTab(); renderCalendar();
 }
 function batchDeleteAcademic(){
@@ -3353,14 +3430,32 @@ function renderAcadTab(){
 
   const sfWrap = document.getElementById('special-finish-list');
   const sfList = ac.specialFinishList || [];
-  sfWrap.innerHTML = `<datalist id="spec-subj-list">${(state.grade.specSubjects||[]).map(x=>`<option value="${escapeHtml(x)}"></option>`).join('')}</datalist>` + (sfList.length ? sfList.map((sf,i)=>`<div class="row" style="background:#fff; padding:6px 8px; border-radius:8px; border:1px solid #99f6e4;">
-    <input type="text" list="spec-subj-list" value="${escapeHtml(sf.subject||'')}" placeholder="전담과목" style="width:90px; padding:3px 6px; font-size:12px;" onchange="state.academic.specialFinishList[${i}].subject=this.value; persistState(); renderCalendar();" />
-    <span style="font-size:11.5px;">시작</span>
-    <input type="date" value="${escapeHtml(sf.startDate||'')}" style="padding:3px 6px; font-size:12px;" onchange="state.academic.specialFinishList[${i}].startDate=this.value; persistState(); renderCalendar();" />
-    <span style="font-size:11.5px;">종료</span>
-    <input type="date" value="${escapeHtml(sf.endDate||'')}" style="padding:3px 6px; font-size:12px;" onchange="state.academic.specialFinishList[${i}].endDate=this.value; persistState(); renderCalendar();" />
-    <button class="sm danger" onclick="pushUndoSnapshot(); state.academic.specialFinishList.splice(${i},1); persistState(); renderAcadTab(); renderCalendar();">×</button>
-  </div>`).join('') : '<div style="font-size:12px; color:#0f766e;">등록된 전담수업 마무리가 없습니다. (+ 과목 추가를 눌러 종료일을 지정하세요)</div>');
+  sfWrap.innerHTML = sfList.length ? sfList.map((sf,i)=>{
+    const isPreset = SF_SUBJECTS.includes(sf.subject);
+    const mode = sf.repeatMode || 'daily';
+    const dayChecks = SF_DAYS.map(d=>`<label style="display:inline-flex;align-items:center;gap:2px;font-size:11.5px;cursor:pointer;white-space:nowrap;word-break:keep-all;"><input type="checkbox" ${(sf.days||[]).includes(d)?'checked':''} onchange="sfToggleDay(${i},'${d}',this.checked)" />${d}</label>`).join('');
+    return `<div style="background:#fff; padding:7px 9px; border-radius:8px; border:1px solid #99f6e4; display:flex; flex-direction:column; gap:6px;">
+      <div class="row" style="gap:6px;">
+        <select style="padding:3px 4px; font-size:12px; min-width:84px;" onchange="sfSubjectSelect(${i},this)">
+          ${SF_SUBJECTS.map(x=>`<option ${sf.subject===x?'selected':''}>${x}</option>`).join('')}
+          <option value="직접적기" ${isPreset?'':'selected'}>직접적기</option>
+        </select>
+        ${isPreset ? '' : `<input type="text" value="${escapeHtml(sf.subject||'')}" placeholder="과목 입력" style="width:90px; padding:3px 6px; font-size:12px;" onchange="sfUpdate(${i},'subject',this.value.trim())" />`}
+        <span style="font-size:11.5px;">시작</span>
+        <input type="date" value="${escapeHtml(sf.startDate||'')}" style="padding:3px 6px; font-size:12px;" onchange="sfUpdate(${i},'startDate',this.value)" />
+        <span style="font-size:11.5px;">종료</span>
+        <input type="date" value="${escapeHtml(sf.endDate||'')}" style="padding:3px 6px; font-size:12px;" onchange="sfUpdate(${i},'endDate',this.value)" />
+        <button class="sm danger" onclick="pushUndoSnapshot(); state.academic.specialFinishList.splice(${i},1); persistState(); renderAcadTab(); renderCalendar();">×</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:9px; font-size:11.5px; padding-top:4px; border-top:1px dashed #99f6e4;">
+        <span style="color:var(--muted); font-weight:700;">반복</span>
+        <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap;word-break:keep-all;"><input type="checkbox" ${mode==='daily'?'checked':''} onchange="sfDaily(${i},this.checked)" />매일</label>
+        <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap;word-break:keep-all;"><input type="checkbox" ${mode==='weekly'?'checked':''} onchange="sfWeekly(${i},this.checked)" />매주</label>
+        <span style="color:#99f6e4;">|</span>
+        ${dayChecks}
+      </div>
+    </div>`;
+  }).join('') : '<div style="font-size:12px; color:#0f766e;">등록된 전담수업 마무리가 없습니다. 달력에서 시작할 날짜를 누른 뒤 + 과목 추가를 눌러 주세요. (종료일은 방학 전날로 자동 설정)</div>';
 
   syncCutFoldIcon();
 }
@@ -4303,6 +4398,71 @@ async function handleChildPDF(ev){ const f=ev.target.files[0]; if(f){ const txt=
 async function handleWifePDF(ev){ const f=ev.target.files[0]; if(f){ const txt=await readPDFText(f); alert('PDF 텍스트 추출 완료:\n' + txt.slice(0,200)); } ev.target.value=''; }
 
 /* 전체 보기 · 검색 · 설정 · 백업 */
+let dayDetailYmd = '';
+function openDayDetail(ymd){
+  dayDetailYmd = ymd;
+  selectDate(ymd);
+  renderDayDetail();
+  openModal('modal-day-detail');
+}
+function renderDayDetail(){
+  const ymd = dayDetailYmd || selectedDate;
+  const hol = KOREAN_HOLIDAYS[ymd];
+  document.getElementById('dd-title').textContent = `${ymd} (${getDowKo(ymd)}) ${hol ? '· '+hol : ''} 일정`;
+  const evs = getEventsOnDate(ymd);
+  const todos = getTodosForDate(ymd);
+  const atts = (state.attendance||[]).filter(r=>ymd>=r.startDate && ymd<=(r.endDate||r.startDate));
+  const card = (color, inner, btns)=>`<div class="sched-item" style="border-left-color:${color}; margin:0;"><div class="row" style="justify-content:space-between; gap:6px;"><div style="min-width:0;">${inner}</div><div class="row" style="gap:4px; flex-shrink:0;">${btns}</div></div></div>`;
+  let html = '';
+  html += `<div><strong style="font-size:12.5px;">📌 일정 (${evs.length}건)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">` +
+    (evs.length ? evs.map(ev=>{
+      const meta = [ev.time, ev.place].filter(Boolean).join(' · ');
+      const inner = `<strong>${escapeHtml(ev.title)}</strong>${meta?`<div style="font-size:11.5px; color:var(--muted);">${escapeHtml(meta)}</div>`:''}${ev.memo?`<div style="font-size:12px; color:var(--muted);">${escapeHtml(ev.memo)}</div>`:''}`;
+      let btns;
+      if(ev.isSub) btns = `<button class="sm danger" onclick="deleteDayDetailItem('sub','${ev.id.replace('sub_cal_','')}')">삭제</button>`;
+      else if(ev.isWorkMeeting) btns = `<button class="sm danger" onclick="deleteDayDetailItem('wm','${ev._wmId}')">삭제</button>`;
+      else btns = `<button class="sm" onclick="closeModal('modal-day-detail'); openEditEvent('${ev.id}')">수정</button><button class="sm danger" onclick="deleteDayDetailItem('ev','${ev.id}')">삭제</button>`;
+      return card(ev.color||'#2563eb', inner, btns);
+    }).join('') : '<div class="empty">등록된 일정이 없습니다.</div>') + '</div></div>';
+  if(todos.length){
+    html += `<div><strong style="font-size:12.5px;">✅ 할 일 (${todos.length}건)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">` +
+      todos.map(t=>card('#64748b', `<span style="${t.done?'text-decoration:line-through; color:var(--muted);':''}">${t.done?'☑':'☐'} ${escapeHtml(t.text)}</span>`,
+        `<button class="sm" onclick="toggleTodo('${t.id}'); renderDayDetail();">${t.done?'해제':'완료'}</button><button class="sm danger" onclick="deleteTodo('${t.id}'); renderDayDetail();">삭제</button>`)).join('') + '</div></div>';
+  }
+  if(atts.length){
+    html += `<div><strong style="font-size:12.5px;">📋 출결 (${atts.length}건)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">` +
+      atts.map(a=>card('#16a34a', `<strong>${escapeHtml(a.student)}</strong> · ${escapeHtml(a.type)}${a.reason?' · '+escapeHtml(a.reason):''}`,
+        `<button class="sm danger" onclick="deleteDayDetailItem('att','${a.id}')">삭제</button>`)).join('') + '</div></div>';
+  }
+  document.getElementById('dd-body').innerHTML = html;
+}
+function deleteDayDetailItem(kind, id){
+  if(kind==='sub'){
+    const sub = (state.substitutes||[]).find(x=>x.id===id);
+    const repeated = sub && ((sub.endDate||sub.startDate) !== sub.startDate);
+    if(!confirm(repeated ? '이 일정변동은 여러 날에 걸친 반복 일정입니다. 반복 전체가 삭제됩니다. 삭제할까요?' : '이 일정변동을 삭제할까요?')) return;
+    pushUndoSnapshot(); state.substitutes = state.substitutes.filter(x=>x.id!==id);
+  } else if(kind==='wm'){
+    if(!confirm('이 업무·회의를 삭제할까요?')) return;
+    pushUndoSnapshot(); state.workMeetings = (state.workMeetings||[]).filter(x=>x.id!==id);
+  } else if(kind==='att'){
+    pushUndoSnapshot(); state.attendance = state.attendance.filter(x=>x.id!==id);
+  } else {
+    pushUndoSnapshot(); state.events = state.events.filter(x=>x.id!==id);
+  }
+  persistState(); renderCalendar(); renderDayPanel(); renderDayDetail();
+  if(activeNavTab==='sub') renderSubTab();
+  if(activeNavTab==='att') renderAttendanceTab();
+  if(activeNavTab==='work') renderWorkMeetingsTab();
+}
+function addDayDetailEvent(){
+  const t = document.getElementById('dd-new-title'), tm = document.getElementById('dd-new-time');
+  const title = t.value.trim(); if(!title) return t.focus();
+  pushUndoSnapshot();
+  state.events.push({id:'ev_'+Date.now(), startDate:dayDetailYmd, endDate:dayDetailYmd, title, category:'행사', color:'#2563eb', time:tm.value.trim(), place:'', memo:'', repeat:'none', repeatUntil:''});
+  t.value=''; tm.value='';
+  persistState(); renderCalendar(); renderDayPanel(); renderDayDetail();
+}
 function openFullDayPopup(){
   document.getElementById('fullday-title').textContent = `${selectedDate} (${getDowKo(selectedDate)}) 전체 일정 보기`;
   const evs = getEventsOnDate(selectedDate);
