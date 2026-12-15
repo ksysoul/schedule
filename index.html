@@ -404,6 +404,23 @@
   .list-search input[type=search] { flex:1; min-width:180px; padding:7px 10px; font-size:13.5px; }
   .list-search label { font-size:12px; display:inline-flex; gap:4px; align-items:center; cursor:pointer; white-space:nowrap; }
   .list-search input[type=checkbox] { width:auto; }
+  /* ===== 학부모 상담: 방문 = 붉게 ===== */
+  tr.counsel-visit td { background:#fef2f2 !important; }
+  tr.counsel-visit td:nth-child(2) div { color:#b91c1c; font-weight:800; }
+  tr.counsel-visit.counsel-done td { opacity:.55; }
+  select.visit-sel { background:#dc2626 !important; color:#fff !important; font-weight:800; border:1px solid #b91c1c !important; border-radius:6px; }
+
+  /* ===== 전담과목 칩 삭제 / 강사 배정 ===== */
+  .chip-wrap { display:inline-flex; align-items:stretch; }
+  .chip-wrap > button.chip-btn { border-top-right-radius:0; border-bottom-right-radius:0; }
+  .chip-wrap > button.chip-x { padding:0 7px; font-size:11px; border-top-left-radius:0; border-bottom-left-radius:0; border-left:0; color:#b91c1c; }
+  table.inst-sum { width:100%; border-collapse:collapse; font-size:12px; background:#fff; }
+  table.inst-sum th, table.inst-sum td { border:1px solid var(--border); padding:4px 6px; text-align:center; vertical-align:middle; }
+  table.inst-sum th { background:var(--surface); font-weight:700; }
+  table.inst-sum td.left { text-align:left; }
+  table.inst-sum input[type=text] { width:100%; min-width:70px; padding:2px 5px; font-size:12px; }
+  .inst-who-row label, #inst-ex-blk-wrap label { display:inline-flex; align-items:center; gap:3px; cursor:pointer; white-space:nowrap; }
+  .inst-who-row input, #inst-ex-blk-wrap input { width:auto; }
 </style>
 </head>
 <body>
@@ -1155,6 +1172,26 @@
             </div>
           </div>
 
+          <div class="card" style="padding:10px; background:var(--surface);">
+            <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+              <strong style="font-size:12.5px;">전담과목 선택 (일괄 반영 · 칸 클릭 시 개별 토글/수정)</strong>
+              <div class="row" style="font-size:11.5px;">
+                <span>칸 클릭 동작:</span>
+                <label><input type="radio" name="wife-click-mode" value="spec" checked /> 전담토글</label>
+                <label><input type="radio" name="wife-click-mode" value="edit" /> 과목수정</label>
+              </div>
+            </div>
+            <div class="row" id="wife-spec-subject-chips" style="gap:5px;"></div>
+            <div class="row" style="margin-top:6px;">
+              <input type="text" id="wife-custom-spec-subj" placeholder="전담과목 추가 (예: 전담, 과학, 영어)" style="width:185px; padding:3px 8px; font-size:12px;" />
+              <button type="button" class="sm" onclick="wifeAddCustomSpecSubject()">+ 과목추가</button>
+              <button type="button" class="sm" onclick="wifeClearSpecMarks()">전담표시 초기화</button>
+              <span style="font-size:11px; color:var(--muted);">칩 옆 × 로 과목 삭제</span>
+            </div>
+            <div id="wife-mini-grid" style="margin-top:8px; overflow-x:auto;"></div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">노란 칸 = 전담 시간 → ‘오늘 일정’에는 노란 칸만 아내 전담으로 표시됩니다. (표시가 하나도 없으면 시간표 전체를 표시)</div>
+          </div>
+
           <strong>📅 아내 전담 시간표 & 시정표</strong>
           <table class="grid">
             <thead>
@@ -1217,19 +1254,30 @@
               <input type="text" id="grade-custom-spec-subj" placeholder="전담과목 추가 (예: 전담, 과학, 영어)" style="width:185px; padding:3px 8px; font-size:12px;" />
               <button type="button" class="sm" onclick="addCustomSpecSubject()">+ 과목추가</button>
               <button type="button" class="sm" onclick="clearAllSpecMarks()">전담표시 초기화</button>
+              <span style="font-size:11px; color:var(--muted);">칩 옆 × 로 과목 삭제</span>
             </div>
           </div>
 
           <!-- 강사 시간 넣기 & 전담 피해 자동 배정 -->
           <div class="card" style="padding:10px; background:#eff6ff; border-color:#bfdbfe;">
-            <strong style="display:block; font-size:12.5px; color:#1e40af; margin-bottom:6px;">2) 강사 시간 넣기 · 전담 피해 자동 배정</strong>
+            <strong style="display:block; font-size:12.5px; color:#1e40af; margin-bottom:6px;">2) 강사 시간 넣기 · 전담 피해 자동 배정 (강사 수 · 시수 · 블록 설정)</strong>
             <div class="fgrid">
               <div class="field"><label>강사/수업명</label><input type="text" id="inst-title" value="국악/외부강사" /></div>
-              <div class="field"><label>배정 방식</label>
+              <div class="field"><label>강사 수 (1~20명) — 같은 시간에 최대 이 수만큼 반을 동시에 배정</label>
+                <input type="number" id="inst-count" min="1" max="20" value="1" onchange="onInstCfgChange()" />
+              </div>
+              <div class="field"><label>반별 배정 시수</label>
                 <select id="inst-assign-mode">
                   <option value="avoid1">전담 피해 1시간 배정 (반별 1시간)</option>
                   <option value="avoid2">전담 피해 2시간 배정 (반별 2시간)</option>
-                  <option value="manual">현재 파란색 강사칸 직접 반영</option>
+                  <option value="manual">현재 파란색 강사칸 직접 반영 (강사 번호만 자동)</option>
+                </select>
+              </div>
+              <div class="field"><label>2시간일 때 배치 방식</label>
+                <select id="inst-place-mode" onchange="onInstCfgChange()">
+                  <option value="block">연속 블록만 (같은 날 이어서 2시간)</option>
+                  <option value="split">따로 배치 (서로 다른 요일 우선)</option>
+                  <option value="any">상관없음 (가능하면 연속, 안 되면 따로)</option>
                 </select>
               </div>
               <div class="field"><label>적용 시작일</label><input type="date" id="inst-start" /></div>
@@ -1244,7 +1292,7 @@
                 <label><input type="checkbox" class="inst-ex-dow" value="목" />목</label>
                 <label><input type="checkbox" class="inst-ex-dow" value="금" />금</label>
               </div>
-              <div class="row">
+              <div class="row" style="margin-bottom:4px;">
                 <strong>제외 교시:</strong>
                 <label><input type="checkbox" class="inst-ex-per" value="1" />1교시</label>
                 <label><input type="checkbox" class="inst-ex-per" value="2" />2교시</label>
@@ -1253,15 +1301,43 @@
                 <label><input type="checkbox" class="inst-ex-per" value="5" />5교시</label>
                 <label><input type="checkbox" class="inst-ex-per" value="6" />6교시</label>
               </div>
-            </div>
-            <div class="row" style="justify-content:space-between; margin-top:8px;">
-              <label style="font-size:12px; font-weight:700;"><input type="checkbox" id="inst-sync-sub" checked /> 일정변동·달력에도 함께 반영</label>
               <div class="row">
-                <button type="button" class="sm" onclick="clearInstructorMarks()">강사칸 비우기</button>
-                <button type="button" class="sm primary" onclick="runInstructorSchedule()">⚡ 전담피해 자동배정 및 적용</button>
+                <strong>블록 제외 (이 두 교시는 이어서 배정 안 함):</strong>
+                <span id="inst-ex-blk-wrap" class="row" style="gap:10px;"></span>
+              </div>
+              <div id="inst-lunch-hint" style="font-size:11.5px; color:#1e3a8a; margin-top:3px;"></div>
+            </div>
+            <div style="margin-top:8px; padding-top:7px; border-top:1px dashed #bfdbfe; font-size:12px;">
+              <div class="row">
+                <label style="font-weight:700;"><input type="checkbox" id="inst-sync-sub" onchange="renderInstConfigUI()" /> 📅 달력·일정변동에 반영 (선택한 강사만)</label>
+                <span class="inst-who-row row" id="inst-sync-who" style="gap:10px;"></span>
+              </div>
+              <div class="row" style="margin-top:6px;">
+                <button type="button" class="sm" onclick="syncInstructorNow()">📅 지금 달력에 반영/갱신</button>
+                <button type="button" class="sm" onclick="removeInstructorCalendar()">달력 반영 삭제</button>
+                <span style="color:var(--muted);">(위 반영 체크 없이도 이 버튼으로 원할 때만 반영할 수 있어요)</span>
               </div>
             </div>
+            <div class="row" style="justify-content:space-between; margin-top:8px;">
+              <div class="row">
+                <button type="button" class="sm" onclick="clearInstructorMarks()">강사칸 비우기</button>
+                <button type="button" class="sm" onclick="rerunInstructorOther()" title="같은 조건에서 다른 배치 조합으로 다시 배정">🔀 다른 조합으로</button>
+              </div>
+              <button type="button" class="sm primary" onclick="runInstructorSchedule()">⚡ 전담피해 자동배정 및 적용</button>
+            </div>
             <div id="inst-result-preview" style="margin-top:6px; font-size:12px; color:#1e3a8a;"></div>
+
+            <div style="margin-top:8px; padding-top:7px; border-top:1px dashed #bfdbfe;">
+              <strong style="font-size:12.5px; color:#1e40af;">👥 강사별 총 시수 (강사1, 강사2 … · 이름 입력 가능)</strong>
+              <div id="inst-summary" style="margin-top:5px; overflow-x:auto;"></div>
+              <div class="row" style="margin-top:7px;">
+                <strong style="font-size:12px;">📤 선생님 배포용:</strong>
+                <button type="button" class="sm" onclick="downloadInstExcel()">📥 엑셀</button>
+                <button type="button" class="sm" onclick="downloadInstDoc()" title="한글·워드에서 열 수 있는 문서(.doc)">📄 한글·워드용 문서</button>
+                <button type="button" class="sm" onclick="copyInstDist()" title="표를 복사해서 한글/워드/카톡에 붙여넣기">📋 표 복사</button>
+                <button type="button" class="sm" onclick="openInstPrint()">🖨️ 인쇄 / PDF</button>
+              </div>
+            </div>
           </div>
 
           <!-- 여러 반 한눈에 보기 그리드 -->
@@ -1490,7 +1566,7 @@
       <p><strong>1. 달력 표시 및 삭제·되돌리기:</strong> 달력에는 탭 이름 없이 핵심 내용만 간결하게 표기되며, <code>이번 달 모든 일정 삭제</code> 옆 <code>↩ 되돌리기</code> 및 각 탭의 <code>일괄삭제</code>를 지원합니다.</p>
       <p><strong>2. 출결 및 오늘 일정 요약:</strong> 명렬표 업로드 시 항목명·성별은 자동 제외되며 개별 이름 추가·삭제가 가능합니다. 오늘 일정에는 학생 출결 요약, 자녀 체육·방과후·학원, 아내 전담 시간만 깔끔하게 요약됩니다.</p>
       <p><strong>3. 학사일정 감축기·전담 마무리:</strong> 여름·겨울 감축 시작일을 입력하면 각 방학 시작 전날까지 자동 세팅되며, 전담수업 마무리는 과목별로 종료일을 정해 달력 투명줄로 표시합니다.</p>
-      <p><strong>4. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러와 전담과목을 일괄 선택하고 개별 칸 클릭으로 예외를 수정한 뒤, 제외 요일·교시를 피해 강사 시간을 1~2시간 자동 배정할 수 있습니다.</p>
+      <p><strong>4. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러와 전담과목을 일괄 선택하고 개별 칸 클릭으로 예외를 수정한 뒤, 제외 요일·교시·블록(점심 등)을 피해 강사 수만큼 동시 배정하며 강사별 시수를 계산하고, 엑셀·한글용 문서·인쇄로 배포할 수 있습니다. 아내 시간표에서도 전담 시간을 같은 방식으로 표시합니다.</p>
     </div>
   </div>
 </div>
@@ -1708,7 +1784,10 @@ function defaultState(){
     wife:{
       summerStart:'', summerEnd:'', winterStart:'', winterEnd:'',
       workDays:[],
-      timetable:defaultTimetableRows('wife')
+      timetable:defaultTimetableRows('wife'),
+      specSubjects:['체육','영어','음악','미술','과학','도덕'],
+      selectedSpecSubjects:[],
+      specMarks:{}
     },
     grade:{
       timetable:defaultTimetableRows('grade'),
@@ -1716,7 +1795,8 @@ function defaultState(){
       bellSchedule:defaultBellSchedule(),
       specSubjects:['체육','영어','음악','미술','과학','도덕'],
       selectedSpecSubjects:[],
-      zoomPct:100
+      zoomPct:100,
+      instCfg:{count:1, place:'any', exBlocks:[], names:[], syncWho:null, seed:0}
     }
   };
 }
@@ -1745,6 +1825,13 @@ function normalizeState(p){
   if(!Array.isArray(mergedGrade.bellSchedule) || !mergedGrade.bellSchedule.length) mergedGrade.bellSchedule = defaultBellSchedule();
   if(!Array.isArray(mergedGrade.specSubjects)) mergedGrade.specSubjects = base.grade.specSubjects;
   if(!Array.isArray(mergedGrade.selectedSpecSubjects)) mergedGrade.selectedSpecSubjects = [];
+  mergedGrade.instCfg = {...base.grade.instCfg, ...(mergedGrade.instCfg||{})};
+  if(!Array.isArray(mergedGrade.instCfg.exBlocks)) mergedGrade.instCfg.exBlocks = [];
+  if(!Array.isArray(mergedGrade.instCfg.names)) mergedGrade.instCfg.names = [];
+  const mergedWife = {...base.wife, ...(p.wife||{})};
+  if(!Array.isArray(mergedWife.specSubjects)) mergedWife.specSubjects = base.wife.specSubjects;
+  if(!Array.isArray(mergedWife.selectedSpecSubjects)) mergedWife.selectedSpecSubjects = [];
+  if(!mergedWife.specMarks || typeof mergedWife.specMarks !== 'object') mergedWife.specMarks = {};
 
   const mergedAcad = {...base.academic, ...(p.academic||{})};
   if(!Array.isArray(mergedAcad.specialFinishList)) mergedAcad.specialFinishList = [];
@@ -1758,7 +1845,7 @@ function normalizeState(p){
     academic:mergedAcad,
     counsel:{...base.counsel, ...(p.counsel||{})},
     child:{...base.child, ...(p.child||{})},
-    wife:{...base.wife, ...(p.wife||{})},
+    wife:mergedWife,
     grade:mergedGrade,
     workMeetings:Array.isArray(p.workMeetings)?p.workMeetings:base.workMeetings,
     memos:Array.isArray(p.memos)?p.memos:base.memos
@@ -2291,8 +2378,8 @@ function getAttendanceItemsOnDate(ymd){
 }
 function getCounselItemsOnDate(ymd){
   return ((state.counsel && state.counsel.records) || []).filter(r=>r.date === ymd).map((r,i)=>({
-    id:'cou_cal_'+(r.id || (ymd+'_'+i)), important:!!r.important, startDate:ymd, endDate:ymd,
-    title:'상담 '+(r.student||'')+(r.done ? ' (완료)' : ''),
+    id:'cou_cal_'+(r.id || (ymd+'_'+i)), important:(!!r.important || (/방문/.test(r.method||'') && !r.done)), startDate:ymd, endDate:ymd,
+    title:(/방문/.test(r.method||'') ? '🏫 방문상담 ' : '상담 ')+(r.student||'')+(r.done ? ' (완료)' : ''),
     category:'상담', color:'#7c3aed', time:r.time||'', place:r.method||'',
     memo:[r.parent, r.phone].filter(Boolean).join(' '), repeat:'none', isCounsel:true
   }));
@@ -2728,8 +2815,10 @@ function renderDayPanel(){
   if(vac.wifeWinter) wLines.push('• 아내 겨울방학 기간');
   if(vac.wifeWork) wLines.push(`• 방학 중 출근: ${vac.wifeWork.note||'출근'}`);
   if(colKey){
+    const wMarks = state.wife.specMarks || {};
+    const wHasMarks = Object.values(wMarks).some(Boolean);
     const wClasses = (state.wife.timetable||[])
-      .filter(r=>(r[colKey]||'').trim())
+      .filter(r=>(r[colKey]||'').trim() && (!wHasMarks || wMarks[`${r.period}_${colKey}`]))
       .map(r=>`${r.period}교시 ${r[colKey]}`);
     if(wClasses.length) wLines.push(`• ${dowKo} 전담: ${wClasses.join(' · ')}`);
   }
@@ -4031,14 +4120,14 @@ function renderCounselTab(){
   const tbody = document.getElementById('counsel-list-body');
   if(!list.length){ tbody.innerHTML='<tr><td colspan="9" class="empty">등록된 학부모 상담이 없습니다.</td></tr>'; return; }
   const F = (i,k)=>`state.counsel.records[${i}].${k}=this.value; persistState();`;
-  tbody.innerHTML = list.map((r,i)=>`<tr>
+  tbody.innerHTML = list.map((r,i)=>`<tr class="${/방문/.test(r.method||'') ? 'counsel-visit' : ''} ${r.done ? 'counsel-done' : ''}">
     <td><input type="checkbox" ${r.done?'checked':''} onchange="pushUndoSnapshot(); state.counsel.records[${i}].done=this.checked; persistState(); renderCounselTab();" /></td>
     <td><div style="position:relative; font-weight:700; font-size:12.5px; text-align:center; cursor:pointer; white-space:nowrap;" title="눌러서 날짜 변경">${escapeHtml(counselShortDate(r.date))}<input type="date" value="${escapeHtml(r.date||'')}" style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;" onchange="state.counsel.records[${i}].date=this.value; persistState(); renderCounselTab();" /></div></td>
     <td><input type="text" class="${r.done?'counsel-done-txt':''}" value="${escapeHtml(r.student||'')}" placeholder="학생명" onchange="${F(i,'student')}" /></td>
     <td><input type="text" class="${r.done?'counsel-done-txt':''}" value="${escapeHtml(r.parent||'')}" placeholder="학부모" onchange="${F(i,'parent')}" /></td>
     <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.time||'')}" placeholder="14:30~14:50" onchange="${F(i,'time')}" /></td>
     <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.phone||'')}" placeholder="010-0000-0000" onchange="${F(i,'phone')}" /></td>
-    <td><select style="width:100%; min-width:58px;" onchange="${F(i,'method')}"><option value="" ${!r.method?'selected':''}>-</option><option value="방문" ${r.method==='방문'?'selected':''}>방문</option><option value="전화" ${r.method==='전화'?'selected':''}>전화</option></select></td>
+    <td><select class="${/방문/.test(r.method||'') ? 'visit-sel' : ''}" style="width:100%; min-width:58px;" onchange="${F(i,'method')} renderCounselTab(); renderCalendar(); renderDayPanel();"><option value="" ${!r.method?'selected':''}>-</option><option value="방문" ${r.method==='방문'?'selected':''}>방문</option><option value="전화" ${r.method==='전화'?'selected':''}>전화</option></select></td>
     <td><input class="left-align" type="text" value="${escapeHtml(r.memo||'')}" placeholder="상담내용 간단히" onchange="${F(i,'memo')}" /></td>
     <td>
       <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
@@ -4210,8 +4299,10 @@ async function handleTripPDF(ev){
 
 /* ===== 자녀 시간표 & 방과후·학원 (요일 다중선택 + 반복 체크) ===== */
 function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
+  const wifeMarks = stateKey === 'wife' ? (state.wife.specMarks || {}) : {};
   return (arr||[]).map((r,i)=>{
     const pVal = r.period || (i+1);
+    const spec = dk => wifeMarks[`${pVal}_${dk}`] ? ' style="background:#fef08a; font-weight:800; box-shadow:inset 0 0 0 1.5px #eab308;"' : '';
     return `<tr>
       <td>
         <button type="button" class="sm" title="위로" onclick="moveTimetableRow(state.${stateKey}.timetable,${i},-1); ${onAfterChangeFn}()">▲</button>
@@ -4219,11 +4310,11 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
       </td>
       <td><input type="number" min="1" max="12" value="${pVal}" style="width:52px;" onchange="onPeriodInputChange(state.${stateKey}.timetable,${i},this.value); ${onAfterChangeFn}()" /></td>
       <td><input type="text" value="${escapeHtml(r.time||'')}" placeholder="09:00~09:40" onchange="state.${stateKey}.timetable[${i}].time=this.value; persistState();" /></td>
-      <td><input type="text" value="${escapeHtml(r.mon||'')}" onchange="state.${stateKey}.timetable[${i}].mon=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" value="${escapeHtml(r.tue||'')}" onchange="state.${stateKey}.timetable[${i}].tue=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" value="${escapeHtml(r.wed||'')}" onchange="state.${stateKey}.timetable[${i}].wed=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" value="${escapeHtml(r.thu||'')}" onchange="state.${stateKey}.timetable[${i}].thu=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" value="${escapeHtml(r.fri||'')}" onchange="state.${stateKey}.timetable[${i}].fri=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text"${spec('mon')} value="${escapeHtml(r.mon||'')}" onchange="state.${stateKey}.timetable[${i}].mon=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text"${spec('tue')} value="${escapeHtml(r.tue||'')}" onchange="state.${stateKey}.timetable[${i}].tue=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text"${spec('wed')} value="${escapeHtml(r.wed||'')}" onchange="state.${stateKey}.timetable[${i}].wed=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text"${spec('thu')} value="${escapeHtml(r.thu||'')}" onchange="state.${stateKey}.timetable[${i}].thu=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text"${spec('fri')} value="${escapeHtml(r.fri||'')}" onchange="state.${stateKey}.timetable[${i}].fri=this.value; persistState(); renderDayPanel();" /></td>
       <td><button type="button" class="sm danger" onclick="pushUndoSnapshot(); state.${stateKey}.timetable.splice(${i},1); renumberPeriods(state.${stateKey}.timetable); persistState(); ${onAfterChangeFn}(); renderDayPanel();">×</button></td>
     </tr>`;
   }).join('');
@@ -4331,6 +4422,7 @@ function renderWifeTab(){
   </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">방학 중 아내 출근일이 없습니다.</div>';
 
   document.getElementById('wife-tt-body').innerHTML = buildTimetableRowsHtml(state.wife.timetable, 'wife', 'renderWifeTab');
+  renderWifeSpecUI();
 }
 function batchDeleteWife(){
   if(!confirm('아내 방학 중 출근일 목록을 일괄삭제할까요?')) return;
@@ -4363,6 +4455,80 @@ function addWifePeriodRow(){
   persistState(); renderWifeTab();
 }
 function saveWife(){ pushUndoSnapshot(); persistState(); renderWifeTab(); renderDayPanel(); alert('아내 전담 시간표·시정표·방학이 저장되었습니다.'); }
+
+/* ===== 아내 시간표 : 전담 토글 (학년 시간표와 동일 방식) ===== */
+function wifeApplySelectedSpec(){
+  const w = state.wife, sel = new Set(w.selectedSpecSubjects || []);
+  w.specMarks = w.specMarks || {};
+  (w.timetable||[]).forEach((r,i)=>{
+    const p = r.period || (i+1);
+    INST_DOWS.forEach(d=>{ const v = String(r[d.key]||'').trim(); if(v && sel.has(v)) w.specMarks[`${p}_${d.key}`] = true; });
+  });
+}
+function wifeToggleSelectSpecSubject(idx){
+  const w = state.wife, subj = (w.specSubjects||[])[idx]; if(subj === undefined) return;
+  pushUndoSnapshot();
+  const sel = w.selectedSpecSubjects || [];
+  w.selectedSpecSubjects = sel.includes(subj) ? sel.filter(x=>x!==subj) : [...sel, subj];
+  wifeApplySelectedSpec();
+  persistState(); renderWifeTab(); renderDayPanel();
+}
+function wifeAddCustomSpecSubject(){
+  const inp = document.getElementById('wife-custom-spec-subj');
+  const subj = (inp?.value || '').trim(); if(!subj) return;
+  pushUndoSnapshot();
+  const w = state.wife;
+  if(!w.specSubjects.includes(subj)) w.specSubjects.push(subj);
+  if(!w.selectedSpecSubjects.includes(subj)) w.selectedSpecSubjects.push(subj);
+  inp.value = '';
+  wifeApplySelectedSpec();
+  persistState(); renderWifeTab(); renderDayPanel();
+}
+function wifeClearSpecMarks(){
+  pushUndoSnapshot();
+  state.wife.selectedSpecSubjects = [];
+  state.wife.specMarks = {};
+  persistState(); renderWifeTab(); renderDayPanel();
+}
+function onWifeCellClick(p, dk){
+  const mode = document.querySelector('input[name="wife-click-mode"]:checked')?.value || 'spec';
+  const w = state.wife, key = `${p}_${dk}`;
+  const row = (w.timetable||[]).find((r,i)=>(r.period||(i+1)) === p);
+  if(!row) return;
+  if(mode === 'edit'){
+    const nextVal = prompt(`${p}교시(${dk.toUpperCase()}) 과목 입력:`, row[dk] || '');
+    if(nextVal === null) return;
+    pushUndoSnapshot(); row[dk] = nextVal.trim();
+  } else {
+    pushUndoSnapshot();
+    w.specMarks = w.specMarks || {};
+    w.specMarks[key] = !w.specMarks[key];
+    if(!w.specMarks[key]) delete w.specMarks[key];
+  }
+  persistState(); renderWifeTab(); renderDayPanel();
+}
+function renderWifeSpecUI(){
+  const w = state.wife;
+  const chips = document.getElementById('wife-spec-subject-chips');
+  if(chips){
+    const sel = new Set(w.selectedSpecSubjects || []);
+    chips.innerHTML = (w.specSubjects||[]).map((subj,i)=>`<span class="chip-wrap"><button type="button" class="sm chip-btn ${sel.has(subj)?'active':''}" onclick="wifeToggleSelectSpecSubject(${i})">${escapeHtml(subj)}</button><button type="button" class="sm chip-x" title="'${escapeHtml(subj)}' 과목 삭제" onclick="deleteSpecSubjectAt('wife', ${i})">×</button></span>`).join('');
+  }
+  const grid = document.getElementById('wife-mini-grid');
+  if(grid){
+    const marks = w.specMarks || {};
+    const rows = (w.timetable||[]).map((r,i)=>{
+      const p = r.period || (i+1);
+      const tds = INST_DOWS.map(d=>{
+        const v = r[d.key] || '';
+        return `<td class="mini-cell ${marks[`${p}_${d.key}`] ? 'is-spec' : ''}" title="${p}교시 ${d.ko}: ${escapeHtml(v)}" onclick="onWifeCellClick(${p},'${d.key}')">${escapeHtml(v)}</td>`;
+      }).join('');
+      return `<tr><td style="font-weight:700;background:var(--tint3);">${p}</td>${tds}</tr>`;
+    }).join('');
+    grid.innerHTML = rows ? `<table class="mini-tt" style="max-width:560px;"><thead><tr><th style="width:26px;"></th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead><tbody>${rows}</tbody></table>` : '<div style="font-size:12px; color:var(--muted);">시간표가 비어 있습니다. 엑셀을 업로드하거나 교시를 추가해 주세요.</div>';
+  }
+}
+
 
 /* ===== 학년 전담 시간표 (여러 반 · 전담과목 선택·일괄반영·개별수정 · 강사배정) & 시정표 (점심시간 포함) ===== */
 function switchGradeSubTab(sub){
@@ -4439,7 +4605,7 @@ function clearAllSpecMarks(){
 }
 function clearInstructorMarks(){
   pushUndoSnapshot();
-  (state.grade.classes||[]).forEach(cls=>{ cls.instMarks = {}; });
+  (state.grade.classes||[]).forEach(cls=>{ cls.instMarks = {}; cls.instNo = {}; });
   persistState(); renderGradeTab();
 }
 function onGradeCellClick(clsIdx, p, dk, currentVal){
@@ -4457,7 +4623,9 @@ function onGradeCellClick(clsIdx, p, dk, currentVal){
   } else if(mode === 'inst'){
     pushUndoSnapshot();
     cls.instMarks = cls.instMarks || {};
+    cls.instNo = cls.instNo || {};
     cls.instMarks[key] = !cls.instMarks[key];
+    if(!cls.instMarks[key]){ delete cls.instMarks[key]; delete cls.instNo[key]; }
     persistState(); renderGradeTab();
   } else {
     pushUndoSnapshot();
@@ -4467,83 +4635,503 @@ function onGradeCellClick(clsIdx, p, dk, currentVal){
   }
 }
 
+/* 전담과목 칩 삭제 (학년 / 아내 공통) */
+function deleteSpecSubjectAt(scope, idx){
+  const obj = scope === 'wife' ? state.wife : state.grade;
+  const subj = (obj.specSubjects||[])[idx];
+  if(subj === undefined) return;
+  if(!confirm(`전담과목 '${subj}'을(를) 목록에서 삭제할까요?\n(그 과목으로 표시된 전담 칸도 함께 해제됩니다)`)) return;
+  pushUndoSnapshot();
+  obj.specSubjects.splice(idx, 1);
+  obj.selectedSpecSubjects = (obj.selectedSpecSubjects||[]).filter(x=>x !== subj);
+  if(scope === 'wife'){
+    obj.specMarks = obj.specMarks || {};
+    (obj.timetable||[]).forEach((r,i)=>{ const p = r.period || (i+1); INST_DOWS.forEach(d=>{ if(String(r[d.key]||'').trim() === subj) delete obj.specMarks[`${p}_${d.key}`]; }); });
+    persistState(); renderWifeTab(); renderDayPanel();
+  } else {
+    (obj.classes||[]).forEach(cls=>{ cls.specMarks = cls.specMarks || {}; (cls.rows||[]).forEach((r,i)=>{ const p = r.period || (i+1); INST_DOWS.forEach(d=>{ if(String(r[d.key]||'').trim() === subj) delete cls.specMarks[`${p}_${d.key}`]; }); }); });
+    persistState(); renderGradeTab();
+  }
+}
+
+/* ===== 강사 배정 : 강사 수 · 동시 배정 · 2시간 배치 · 블록 제외 · 강사별 시수 ===== */
+const INST_DOWS = [{ko:'월',key:'mon'},{ko:'화',key:'tue'},{ko:'수',key:'wed'},{ko:'목',key:'thu'},{ko:'금',key:'fri'}];
+function gradeInstCfg(){
+  const g = state.grade;
+  g.instCfg = {count:1, place:'any', exBlocks:[], names:[], syncWho:null, seed:0, ...(g.instCfg||{})};
+  if(!Array.isArray(g.instCfg.exBlocks)) g.instCfg.exBlocks = [];
+  if(!Array.isArray(g.instCfg.names)) g.instCfg.names = [];
+  return g.instCfg;
+}
+function instCount(){
+  const el = document.getElementById('inst-count');
+  const n = Math.round(Number(el ? el.value : gradeInstCfg().count));
+  return Math.max(1, Math.min(20, n || 1));
+}
+function instName(n){
+  const nm = (gradeInstCfg().names || [])[n-1];
+  return (nm && String(nm).trim()) || ('강사' + n);
+}
+function instColor(n){
+  const h = Math.round((n * 137.508) % 360);
+  return {bg:`hsl(${h} 85% 86%)`, bd:`hsl(${h} 60% 42%)`, fg:`hsl(${h} 65% 20%)`};
+}
+function gradePeriods(){
+  const set = new Set();
+  (state.grade.classes||[]).forEach(c=>(c.rows||[]).forEach((r,i)=>set.add(Number(r.period || (i+1)))));
+  const arr = [...set].filter(Boolean).sort((a,b)=>a-b);
+  return arr.length ? arr : [1,2,3,4,5,6];
+}
+function periodTimeLabel(p){
+  const b = (state.grade.bellSchedule||[]).find(x=>!x.isLunch && new RegExp('^\\s*'+p+'\\s*교시').test(x.label||''));
+  return b ? (b.time||'') : '';
+}
+function lunchBlockHint(){
+  const bell = state.grade.bellSchedule || [];
+  const li = bell.findIndex(x=>x.isLunch);
+  if(li <= 0) return '';
+  const prev = /(\d+)\s*교시/.exec(bell[li-1]?.label || ''), next = /(\d+)\s*교시/.exec(bell[li+1]?.label || '');
+  if(!prev || !next) return '';
+  return `${prev[1]}-${next[1]}`;
+}
+function onInstCfgChange(){
+  const cfg = gradeInstCfg();
+  cfg.count = instCount();
+  const cnt = document.getElementById('inst-count'); if(cnt) cnt.value = cfg.count;
+  cfg.place = document.getElementById('inst-place-mode')?.value || 'any';
+  persistState();
+  renderInstConfigUI(); renderInstSummary();
+}
+function onInstBlockChange(){
+  gradeInstCfg().exBlocks = Array.from(document.querySelectorAll('.inst-ex-blk:checked')).map(cb=>cb.value);
+  persistState();
+}
+function onInstWhoChange(){
+  const cfg = gradeInstCfg();
+  const all = Array.from(document.querySelectorAll('.inst-who')).map(cb=>Number(cb.value));
+  const sel = Array.from(document.querySelectorAll('.inst-who:checked')).map(cb=>Number(cb.value));
+  cfg.syncWho = sel.length === all.length ? null : sel;
+  persistState();
+}
+function setInstName(n, val){
+  const cfg = gradeInstCfg();
+  cfg.names[n-1] = String(val||'').trim();
+  persistState();
+  renderGradeTab();
+}
+function renderInstConfigUI(){
+  const cfg = gradeInstCfg();
+  const cnt = document.getElementById('inst-count');
+  if(cnt && document.activeElement !== cnt) cnt.value = Math.max(1, Math.min(20, Number(cfg.count)||1));
+  const pm = document.getElementById('inst-place-mode'); if(pm) pm.value = cfg.place || 'any';
+  const periods = gradePeriods();
+  const wrap = document.getElementById('inst-ex-blk-wrap');
+  if(wrap){
+    const pairs = periods.filter(p=>periods.includes(p+1)).map(p=>`${p}-${p+1}`);
+    wrap.innerHTML = pairs.map(pr=>`<label><input type="checkbox" class="inst-ex-blk" value="${pr}" ${cfg.exBlocks.includes(pr)?'checked':''} onchange="onInstBlockChange()" />${pr.replace('-','·')}교시</label>`).join('');
+  }
+  const hint = document.getElementById('inst-lunch-hint');
+  if(hint){
+    const lh = lunchBlockHint();
+    hint.textContent = lh ? `💡 시정표상 점심시간이 ${lh.replace('-','교시와 ')}교시 사이에 있어요 → ${lh.replace('-','·')}교시를 블록 제외로 체크하면 점심을 끼고 이어지는 배정이 없어져요. (따로 배치는 가능)` : '💡 점심시간 앞뒤 교시(예: 3·4, 4·5)를 체크하면 그 두 교시는 연속 2시간으로 묶이지 않아요. (따로 배치는 가능)';
+  }
+  const whoWrap = document.getElementById('inst-sync-who');
+  if(whoWrap){
+    const N = Math.max(1, Math.min(20, Number(cfg.count)||1));
+    const syncOn = !!document.getElementById('inst-sync-sub')?.checked;
+    whoWrap.innerHTML = Array.from({length:N}, (_,i)=>i+1).map(n=>`<label><input type="checkbox" class="inst-who" value="${n}" ${(!cfg.syncWho || cfg.syncWho.includes(n))?'checked':''} ${syncOn?'':'disabled'} onchange="onInstWhoChange()" />${escapeHtml(instName(n))}</label>`).join('');
+  }
+}
+/* 현재 배정(instMarks/instNo) → 항목 목록 */
+function collectInstData(){
+  const items = [];
+  (state.grade.classes||[]).forEach((cls,ci)=>{
+    Object.entries(cls.instMarks||{}).forEach(([key,v])=>{
+      if(!v) return;
+      const [pS, dk] = key.split('_');
+      const dm = INST_DOWS.find(d=>d.key===dk); if(!dm) return;
+      items.push({n:Number((cls.instNo||{})[key])||0, ci, className:cls.className||'', dk, ko:dm.ko, p:Number(pS), title: v===true ? '' : String(v)});
+    });
+  });
+  items.sort((a,b)=>a.n-b.n || a.ci-b.ci || INST_DOWS.findIndex(d=>d.key===a.dk)-INST_DOWS.findIndex(d=>d.key===b.dk) || a.p-b.p);
+  return items;
+}
+function shortClass(name){ return String(name||'').replace(/\s*학년\s*/,'-').replace(/\s*반\s*$/,''); }
+function renderInstSummary(){
+  const box = document.getElementById('inst-summary'); if(!box) return;
+  const items = collectInstData();
+  const cfg = gradeInstCfg();
+  if(!items.length){ box.innerHTML = '<div style="font-size:12px; color:var(--muted);">아직 배정된 강사 시간이 없습니다. “⚡ 전담피해 자동배정 및 적용”을 눌러 주세요.</div>'; return; }
+  const maxN = Math.max(cfg.count, ...items.map(i=>i.n));
+  const groups = {};
+  items.forEach(it=>{ (groups[it.n] = groups[it.n] || []).push(it); });
+  const total = items.length;
+  let rows = '';
+  for(let n=1; n<=maxN; n++){
+    const g = groups[n] || [];
+    const col = instColor(n);
+    const byClass = {};
+    g.forEach(it=>{ (byClass[it.className] = byClass[it.className] || []).push(`${it.ko}${it.p}`); });
+    const detail = Object.entries(byClass).map(([c,sl])=>`${escapeHtml(shortClass(c))} (${sl.join('·')})`).join(', ');
+    rows += `<tr>
+      <td style="background:${col.bg}; font-weight:800; color:${col.fg}; white-space:nowrap;">강사${n}${n>cfg.count?' ⚠':''}</td>
+      <td><input type="text" value="${escapeHtml((cfg.names||[])[n-1]||'')}" placeholder="이름(선택)" onchange="setInstName(${n}, this.value)" /></td>
+      <td style="font-weight:800;">${g.length}시간</td>
+      <td>${Object.keys(byClass).length}개 반</td>
+      <td class="left">${detail || '<span style="color:var(--muted);">배정 없음</span>'}</td>
+    </tr>`;
+  }
+  if(groups[0]) rows += `<tr><td style="background:#e2e8f0; font-weight:800;">번호 미지정</td><td></td><td style="font-weight:800;">${groups[0].length}시간</td><td>-</td><td class="left">${groups[0].map(it=>`${escapeHtml(shortClass(it.className))} (${it.ko}${it.p})`).join(', ')}</td></tr>`;
+  // 동시 배정 초과 경고
+  const slotCnt = {};
+  items.forEach(it=>{ const k = it.ko+it.p; slotCnt[k] = (slotCnt[k]||0) + 1; });
+  const over = Object.entries(slotCnt).filter(([,c])=>c > cfg.count).map(([k,c])=>`${k}교시(${c}개 반)`);
+  const warn = over.length ? `<div style="color:#b91c1c; font-size:12px; margin-top:4px;">⚠ 강사 ${cfg.count}명보다 많은 반이 같은 시간에 있습니다: ${over.join(', ')} → 강사 수를 늘리거나 다시 배정해 주세요.</div>` : '';
+  box.innerHTML = `<table class="inst-sum"><thead><tr><th style="width:84px;">강사</th><th style="width:110px;">이름</th><th style="width:70px;">총 시수</th><th style="width:70px;">담당 반</th><th>담당 내역 (반 · 요일+교시)</th></tr></thead><tbody>${rows}</tbody>
+    <tfoot><tr><td colspan="2" style="font-weight:800;">합계</td><td style="font-weight:800;">${total}시간</td><td colspan="2" class="left">강사 ${cfg.count}명 기준 · 같은 시간 최대 ${cfg.count}개 반 동시 가능</td></tr></tfoot></table>${warn}`;
+}
+
+/* --- 배정 계산 (여러 번 시도해서 미배정이 가장 적고 시수가 고른 결과 선택) --- */
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
+function planInstOnce(P, rng, att){
+  const N = P.N, H = P.hours;
+  const dows = INST_DOWS.filter(d=>!P.exDows.has(d.ko));
+  const pers = P.periods.filter(p=>!P.exPers.has(p));
+  const perSet = new Set(pers);
+  const busy = Array.from({length:N+1}, ()=>new Set());
+  const used = new Map();
+  const load = Array(N+1).fill(0);
+  const dayUse = {}; INST_DOWS.forEach(d=>dayUse[d.key]=0);
+  const avail = P.classes.map(cls=>{
+    const marks = cls.specMarks || {}, arr = [];
+    pers.forEach(p=>dows.forEach(d=>{ const key = `${p}_${d.key}`; if(!marks[key]) arr.push({key, p, dk:d.key, ko:d.ko}); }));
+    return arr;
+  });
+  let order = P.classes.map((_,i)=>i);
+  order.sort(()=>rng() - 0.5);
+  if(att % 3 !== 2) order.sort((a,b)=>avail[a].length - avail[b].length);
+  const out = P.classes.map(()=>[]);
+  const unassigned = P.classes.map(()=>0);
+  const classInst = P.classes.map(()=>0);
+  const instFree = (keys, n)=>keys.every(k=>!busy[n].has(k));
+  const pickInst = (keys, prefer)=>{
+    const c = []; for(let n=1; n<=N; n++) if(instFree(keys, n)) c.push(n);
+    if(!c.length) return 0;
+    if(prefer && c.includes(prefer)) return prefer;
+    c.sort((a,b)=>load[a]-load[b] || a-b); return c[0];
+  };
+  const hasFree = key => { for(let n=1; n<=N; n++) if(!busy[n].has(key)) return true; return false; };
+  const sc = s => (used.get(s.key)||0) * 100 + dayUse[s.dk] * 3 + rng();
+  const put = (ci, s, n)=>{ busy[n].add(s.key); used.set(s.key, (used.get(s.key)||0) + 1); load[n]++; dayUse[s.dk]++; out[ci].push({...s, inst:n}); if(!classInst[ci]) classInst[ci] = n; };
+  const isBlockPair = (a,b)=> a.dk === b.dk && Math.abs(a.p - b.p) === 1 && !P.exBlocks.has(`${Math.min(a.p,b.p)}-${Math.max(a.p,b.p)}`);
+
+  const placeOne = ci => {
+    const c = avail[ci].filter(s=>hasFree(s.key));
+    if(!c.length) return false;
+    let best = null, bs = Infinity;
+    c.forEach(s=>{ const v = sc(s); if(v < bs){ bs = v; best = s; } });
+    put(ci, best, pickInst([best.key], classInst[ci]));
+    return true;
+  };
+  const tryBlock = ci => {
+    const slots = avail[ci], map = new Map(slots.map(s=>[s.key, s]));
+    let best = null, bs = Infinity;
+    dows.forEach(d=>{
+      pers.forEach(p=>{
+        if(!perSet.has(p+1) || P.exBlocks.has(`${p}-${p+1}`)) return;
+        const s1 = map.get(`${p}_${d.key}`), s2 = map.get(`${p+1}_${d.key}`);
+        if(!s1 || !s2) return;
+        const n = pickInst([s1.key, s2.key], classInst[ci]);
+        if(!n) return;
+        const v = sc(s1) + sc(s2);
+        if(v < bs){ bs = v; best = {s1, s2, n}; }
+      });
+    });
+    if(!best) return false;
+    put(ci, best.s1, best.n); put(ci, best.s2, best.n);
+    return true;
+  };
+  const trySplit = ci => {
+    const slots = avail[ci];
+    let best = null, bs = Infinity;
+    for(let i=0; i<slots.length; i++) for(let j=i+1; j<slots.length; j++){
+      const a = slots[i], b = slots[j];
+      if(isBlockPair(a, b)) continue;            // 붙어 있으면 '블록'이므로 따로 배치에서는 제외
+      const n = pickInst([a.key, b.key], classInst[ci]);
+      let n1 = n, n2 = n;
+      if(!n){ n1 = pickInst([a.key], classInst[ci]); n2 = n1 ? (()=>{ busy[n1].add(a.key); const r = pickInst([b.key], classInst[ci]); busy[n1].delete(a.key); return r; })() : 0; if(!n1 || !n2) continue; }
+      const v = sc(a) + sc(b) + (a.dk === b.dk ? 500 : 0);
+      if(v < bs){ bs = v; best = {a, b, n1, n2}; }
+    }
+    if(!best) return false;
+    put(ci, best.a, best.n1); put(ci, best.b, best.n2);
+    return true;
+  };
+
+  for(const ci of order){
+    if(H === 1){
+      if(!placeOne(ci)) unassigned[ci] = 1;
+    } else {
+      let ok = false;
+      if(P.place === 'block') ok = tryBlock(ci);
+      else if(P.place === 'split') ok = trySplit(ci);
+      else ok = tryBlock(ci) || trySplit(ci);
+      if(!ok){
+        if(P.place === 'block') unassigned[ci] = 2;       // 연속 블록이 불가능하면 억지로 따로 넣지 않음
+        else { unassigned[ci] = placeOne(ci) ? 1 : 2; }
+      }
+    }
+  }
+  const loads = load.slice(1);
+  const spread = Math.max(...loads) - Math.min(...loads);
+  return {out, unassigned, unTotal: unassigned.reduce((x,y)=>x+y,0), spread, loads};
+}
+function planInstructors(P){
+  let best = null;
+  for(let att=0; att<60; att++){
+    const r = planInstOnce(P, mulberry32(P.seed * 100003 + att * 7919 + 17), att);
+    if(!best || r.unTotal < best.unTotal || (r.unTotal === best.unTotal && r.spread < best.spread)) best = r;
+    if(best.unTotal === 0 && best.spread <= P.hours) break;
+  }
+  return best;
+}
+/* 직접 선택(파란 칸)한 강사칸에 강사 번호만 자동 부여 */
+function assignManualInstNumbers(N){
+  const classes = state.grade.classes || [];
+  const bySlot = {};
+  classes.forEach((cls,ci)=>Object.entries(cls.instMarks||{}).forEach(([key,v])=>{ if(v) (bySlot[key] = bySlot[key] || []).push(ci); }));
+  const load = Array(N+1).fill(0), conflicts = [];
+  classes.forEach(cls=>{ cls.instNo = {}; });
+  Object.keys(bySlot).sort().forEach(key=>{
+    const taken = new Set();
+    bySlot[key].forEach(ci=>{
+      let pick = 0, best = Infinity;
+      for(let n=1; n<=N; n++){ if(!taken.has(n) && load[n] < best){ best = load[n]; pick = n; } }
+      if(pick){ taken.add(pick); load[pick]++; classes[ci].instNo[key] = pick; }
+      else {
+        const [pS, dk] = key.split('_');
+        conflicts.push(`${INST_DOWS.find(d=>d.key===dk)?.ko||dk} ${pS}교시: ${classes[ci].className}`);
+      }
+    });
+  });
+  return conflicts;
+}
+function syncInstructorToCalendar(){
+  const title = (document.getElementById('inst-title')?.value || '').trim() || '강사 수업';
+  const sDate = document.getElementById('inst-start')?.value || selectedDate;
+  let eDate = document.getElementById('inst-end')?.value || sDate;
+  if(eDate < sDate) eDate = sDate;
+  const cfg = gradeInstCfg();
+  const who = cfg.syncWho ? new Set(cfg.syncWho) : null;
+  state.substitutes = (state.substitutes||[]).filter(r=>!String(r.id||'').startsWith('sub_inst_'));
+  let added = 0;
+  (state.grade.classes||[]).forEach(cls=>{
+    const groups = {};
+    Object.entries(cls.instMarks||{}).forEach(([key,v])=>{
+      if(!v) return;
+      const [pS, dk] = key.split('_');
+      const dm = INST_DOWS.find(d=>d.key===dk); if(!dm) return;
+      const n = Number((cls.instNo||{})[key]) || 0;
+      if(who && !who.has(n)) return;
+      const gk = `${n}|${dm.ko}`;
+      (groups[gk] = groups[gk] || {n, ko:dm.ko, ps:[]}).ps.push(Number(pS));
+    });
+    Object.values(groups).forEach(g=>{
+      g.ps.sort((a,b)=>a-b);
+      state.substitutes.push({
+        id:'sub_inst_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)+'_'+added,
+        startDate:sDate, endDate:eDate, reason:'강사', repeatMode:'weekly', weeklyRepeat:true,
+        days:[g.ko], period:g.ps.join(',')+'교시', target:cls.className,
+        note:`${title}${g.n ? ' '+instName(g.n) : ''}`
+      });
+      added++;
+    });
+  });
+  return added;
+}
+function syncInstructorNow(){
+  if(!collectInstData().length) return alert('먼저 강사 배정(자동배정 또는 파란 칸 선택)을 해 주세요.');
+  pushUndoSnapshot();
+  const n = syncInstructorToCalendar();
+  persistState(); renderSubTab(); renderCalendar(); renderDayPanel();
+  alert(`선택한 강사 ${n}건을 일정변동·달력에 반영했습니다. (이전 강사 반영분은 교체됨)`);
+}
+function removeInstructorCalendar(){
+  const n = (state.substitutes||[]).filter(r=>String(r.id||'').startsWith('sub_inst_')).length;
+  if(!n) return alert('달력에 반영된 강사 배정이 없습니다.');
+  if(!confirm(`강사 배정으로 반영된 일정변동 ${n}건을 삭제할까요?`)) return;
+  pushUndoSnapshot();
+  state.substitutes = state.substitutes.filter(r=>!String(r.id||'').startsWith('sub_inst_'));
+  persistState(); renderSubTab(); renderCalendar(); renderDayPanel();
+}
+function rerunInstructorOther(){
+  const cfg = gradeInstCfg();
+  cfg.seed = (Number(cfg.seed)||0) + 1;
+  runInstructorSchedule();
+}
 function runInstructorSchedule(){
   const title = (document.getElementById('inst-title')?.value || '').trim() || '강사 수업';
   const mode = document.getElementById('inst-assign-mode')?.value || 'avoid1';
-  const sDate = document.getElementById('inst-start')?.value || selectedDate;
-  const eDate = document.getElementById('inst-end')?.value || sDate;
   const exDows = new Set(Array.from(document.querySelectorAll('.inst-ex-dow:checked')).map(cb=>cb.value));
   const exPers = new Set(Array.from(document.querySelectorAll('.inst-ex-per:checked')).map(cb=>Number(cb.value)));
   const syncSub = !!document.getElementById('inst-sync-sub')?.checked;
-
-  const needCount = mode === 'avoid2' ? 2 : (mode === 'avoid1' ? 1 : 0);
-  const dowMap = [
-    {ko:'월', key:'mon'}, {ko:'화', key:'tue'}, {ko:'수', key:'wed'}, {ko:'목', key:'thu'}, {ko:'금', key:'fri'}
-  ];
+  const cfg = gradeInstCfg();
+  cfg.count = instCount();
+  cfg.place = document.getElementById('inst-place-mode')?.value || 'any';
+  cfg.exBlocks = Array.from(document.querySelectorAll('.inst-ex-blk:checked')).map(cb=>cb.value);
+  const N = cfg.count;
+  const classes = state.grade.classes || [];
+  const lines = [];
 
   pushUndoSnapshot();
-  const summaryLines = [];
-
-  (state.grade.classes||[]).forEach(cls=>{
-    cls.specMarks = cls.specMarks || {};
-    cls.instMarks = cls.instMarks || {};
-    if(needCount > 0){
-      cls.instMarks = {};
-      const candidates = [];
-      (cls.rows||[]).forEach((r, rIdx)=>{
-        const p = r.period || (rIdx+1);
-        if(exPers.has(p)) return;
-        dowMap.forEach(dm=>{
-          if(exDows.has(dm.ko)) return;
-          const isSpec = !!(cls.specMarks[`${p}_${dm.key}`]);
-          if(!isSpec) candidates.push({p, ko:dm.ko, key:dm.key});
-        });
-      });
-      const picked = candidates.slice(0, needCount);
-      picked.forEach(slot=>{
-        cls.instMarks[`${slot.p}_${slot.key}`] = title;
-      });
-      summaryLines.push(`${cls.className}: ${picked.length ? picked.map(x=>`${x.ko} ${x.p}교시`).join(', ') : '배정가능 슬롯 없음'}`);
-    } else {
-      const manualSlots = [];
-      Object.entries(cls.instMarks).forEach(([k, val])=>{
-        if(val){
-          const [pStr, dk] = k.split('_');
-          const dm = dowMap.find(d=>d.key===dk);
-          if(dm && !exDows.has(dm.ko) && !exPers.has(Number(pStr))){
-            cls.instMarks[k] = title;
-            manualSlots.push(`${dm.ko} ${pStr}교시`);
-          }
-        }
-      });
-      summaryLines.push(`${cls.className}: ${manualSlots.length ? manualSlots.join(', ') : '선택된 강사칸 없음'}`);
-    }
-
-    if(syncSub){
-      const activeSlots = Object.entries(cls.instMarks).filter(([,v])=>!!v);
-      const daysSet = new Set();
-      const periodsArr = [];
-      activeSlots.forEach(([k])=>{
-        const [pStr, dk] = k.split('_');
-        const dm = dowMap.find(d=>d.key===dk);
-        if(dm) daysSet.add(dm.ko);
-        periodsArr.push(`${pStr}교시`);
-      });
-      if(daysSet.size){
-        state.substitutes.push({
-          id:'sub_inst_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
-          startDate:sDate, endDate:eDate < sDate ? sDate : eDate,
-          reason:'강사', repeatMode:'weekly', weeklyRepeat:true,
-          days:[...daysSet], period:periodsArr.join(','), target:cls.className, note:title
-        });
-      }
-    }
-  });
-
-  document.getElementById('inst-result-preview').textContent = summaryLines.join(' | ');
+  if(mode === 'manual'){
+    const conflicts = assignManualInstNumbers(N);
+    classes.forEach(cls=>{
+      Object.keys(cls.instMarks||{}).forEach(k=>{ if(cls.instMarks[k]) cls.instMarks[k] = title; });
+    });
+    const cnt = collectInstData().length;
+    lines.push(`직접 선택한 강사칸 ${cnt}칸에 강사 번호를 배정했습니다. (강사 ${N}명)`);
+    if(conflicts.length) lines.push(`⚠ 강사 ${N}명이 부족해 번호를 못 준 칸: ${conflicts.join(', ')}`);
+  } else {
+    const hours = mode === 'avoid2' ? 2 : 1;
+    const P = {classes, N, hours, place:cfg.place, exDows, exPers, exBlocks:new Set(cfg.exBlocks), periods:gradePeriods(), seed:Number(cfg.seed)||0};
+    if(!classes.length){ alert('반 시간표가 없습니다.'); return; }
+    const res = planInstructors(P);
+    classes.forEach((cls,ci)=>{
+      cls.instMarks = {}; cls.instNo = {};
+      res.out[ci].forEach(s=>{ cls.instMarks[s.key] = title; cls.instNo[s.key] = s.inst; });
+      const placed = res.out[ci].slice().sort((a,b)=>INST_DOWS.findIndex(d=>d.key===a.dk)-INST_DOWS.findIndex(d=>d.key===b.dk) || a.p-b.p);
+      let line = `${cls.className}: ${placed.length ? placed.map(s=>`${s.ko} ${s.p}교시(${instName(s.inst)})`).join(', ') : '배정 못함'}`;
+      if(res.unassigned[ci]) line += ` ⚠ ${res.unassigned[ci]}시간 미배정` + (hours===2 && cfg.place==='block' ? ' (연속 블록 불가)' : ' (빈 슬롯 부족)');
+      lines.push(line);
+    });
+    const placedTotal = res.out.reduce((x,a)=>x+a.length,0);
+    lines.unshift(`강사 ${N}명 · 총 ${placedTotal}시간 배정` + (res.unTotal ? ` · ⚠ 미배정 ${res.unTotal}시간 (강사 수를 늘리거나 제외 조건을 줄여 보세요)` : ' · 모든 반 배정 완료') + ` · 강사별 ${res.loads.join('/')}시간`);
+  }
+  let added = 0;
+  if(syncSub){ added = syncInstructorToCalendar(); lines.push(`📅 일정변동·달력에 ${added}건 반영`); }
+  const pv = document.getElementById('inst-result-preview');
+  if(pv) pv.innerHTML = lines.map(l=>`<div>${escapeHtml(l)}</div>`).join('');
   persistState();
   renderGradeTab();
   if(syncSub){ renderSubTab(); renderCalendar(); renderDayPanel(); }
+}
+
+/* --- 선생님 배포용 내보내기 (엑셀 · 한글/워드 · 복사 · 인쇄) --- */
+function instDistData(){
+  const items = collectInstData();
+  const cfg = gradeInstCfg();
+  const maxN = Math.max(cfg.count, ...items.map(i=>i.n), 1);
+  const groups = {}; items.forEach(it=>{ (groups[it.n] = groups[it.n] || []).push(it); });
+  return {items, maxN, groups, periods:gradePeriods()};
+}
+function downloadMultiSheetExcel(filename, sheets){
+  if(typeof XLSX === 'undefined'){
+    const all = []; sheets.forEach(sh=>{ all.push([`[${sh.name}]`]); sh.rows.forEach(r=>all.push(r)); all.push([]); });
+    downloadCSV(filename.replace(/\.xlsx$/i,'.csv'), all); return;
+  }
+  const wb = XLSX.utils.book_new();
+  sheets.forEach(sh=>XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sh.rows), String(sh.name).slice(0,31)));
+  XLSX.writeFile(wb, filename);
+}
+function downloadInstExcel(){
+  const D = instDistData();
+  if(!D.items.length) return alert('먼저 강사 배정을 해 주세요.');
+  const cfg = gradeInstCfg();
+  const sum = [['강사','이름','총 시수(시간)','담당 반 수','담당 내역 (반 · 요일+교시)']];
+  const byClassRows = [['반','강사','요일','교시','시간','수업명']];
+  D.items.forEach(it=>byClassRows.push([it.className, it.n ? instName(it.n) : '번호 미지정', it.ko, it.p+'교시', periodTimeLabel(it.p), it.title]));
+  byClassRows.sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ko',{numeric:true}));
+  const tt = [];
+  for(let n=0; n<=D.maxN; n++){
+    const g = D.groups[n] || [];
+    if(n===0 && !g.length) continue;
+    if(n>0 && !g.length && n>cfg.count) continue;
+    const byClass = {}; g.forEach(it=>{ (byClass[it.className] = byClass[it.className] || []).push(`${it.ko}${it.p}`); });
+    if(n>0) sum.push([`강사${n}`, (cfg.names||[])[n-1]||'', g.length, Object.keys(byClass).length, Object.entries(byClass).map(([c,sl])=>`${shortClass(c)}(${sl.join('·')})`).join(', ')]);
+    else sum.push(['번호 미지정','',g.length,'',g.map(it=>`${shortClass(it.className)}(${it.ko}${it.p})`).join(', ')]);
+    if(n>0){
+      tt.push([`${instName(n)} 시간표 (총 ${g.length}시간)`]);
+      tt.push(['교시','시간','월','화','수','목','금']);
+      D.periods.forEach(p=>tt.push([p+'교시', periodTimeLabel(p), ...INST_DOWS.map(d=>{ const m = g.filter(it=>it.p===p && it.dk===d.key); return m.map(it=>shortClass(it.className)).join(', '); })]));
+      tt.push([]);
+    }
+  }
+  sum.push(['합계','',D.items.length,'',`강사 ${cfg.count}명`]);
+  downloadMultiSheetExcel('강사_배정표.xlsx', [{name:'강사별 시수', rows:sum}, {name:'강사별 시간표', rows:tt}, {name:'반별 배정', rows:byClassRows}]);
+}
+function buildInstDistHtml(){
+  const D = instDistData();
+  const cfg = gradeInstCfg();
+  const title = (document.getElementById('inst-title')?.value || '').trim() || '강사 수업';
+  const sD = document.getElementById('inst-start')?.value || '', eD = document.getElementById('inst-end')?.value || '';
+  const cn = (document.getElementById('hdr-class')?.textContent || '').trim();
+  const TH = 'border:1px solid #475569;padding:5px 8px;background:#e2e8f0;font-weight:bold;text-align:center;';
+  const TD = 'border:1px solid #475569;padding:5px 8px;text-align:center;vertical-align:middle;';
+  const TBL = 'border-collapse:collapse;width:100%;margin:6px 0 16px;font-size:11pt;';
+  let h = `<div style="font-family:'맑은 고딕',Malgun Gothic,sans-serif;color:#000;">`;
+  h += `<h2 style="text-align:center;margin:4px 0;">${escapeHtml(cn ? cn+' ' : '')}${escapeHtml(title)} 강사 배정표</h2>`;
+  h += `<div style="text-align:center;font-size:10.5pt;color:#334155;margin-bottom:8px;">${sD ? escapeHtml(sD.replace(/-/g,'.')+(eD ? ' ~ '+eD.replace(/-/g,'.') : '')) : ''} · 강사 ${cfg.count}명 · 총 ${D.items.length}시간</div>`;
+  // 1) 요약
+  h += `<h3 style="margin:8px 0 2px;">1. 강사별 시수</h3><table style="${TBL}"><tr><th style="${TH}">강사</th><th style="${TH}">총 시수</th><th style="${TH}">담당 반</th><th style="${TH}">담당 내역 (반 · 요일+교시)</th></tr>`;
+  for(let n=0; n<=D.maxN; n++){
+    const g = D.groups[n] || []; if(!g.length && (n===0 || n>cfg.count)) continue;
+    const byClass = {}; g.forEach(it=>{ (byClass[it.className] = byClass[it.className] || []).push(`${it.ko}${it.p}`); });
+    h += `<tr><td style="${TD}font-weight:bold;">${n ? escapeHtml(instName(n)) : '번호 미지정'}</td><td style="${TD}">${g.length}시간</td><td style="${TD}">${Object.keys(byClass).length}개 반</td><td style="${TD}text-align:left;">${Object.entries(byClass).map(([c,sl])=>`${escapeHtml(shortClass(c))}(${sl.join('·')})`).join(', ') || '-'}</td></tr>`;
+  }
+  h += `</table>`;
+  // 2) 강사별 시간표
+  h += `<h3 style="margin:8px 0 2px;">2. 강사별 시간표</h3>`;
+  for(let n=1; n<=D.maxN; n++){
+    const g = D.groups[n] || []; if(!g.length) continue;
+    const col = instColor(n);
+    h += `<div style="font-weight:bold;margin-top:6px;">${escapeHtml(instName(n))} (총 ${g.length}시간)</div><table style="${TBL}margin-bottom:8px;"><tr><th style="${TH}width:50px;">교시</th><th style="${TH}width:110px;">시간</th>${INST_DOWS.map(d=>`<th style="${TH}">${d.ko}</th>`).join('')}</tr>`;
+    D.periods.forEach(p=>{
+      h += `<tr><td style="${TD}font-weight:bold;">${p}</td><td style="${TD}">${escapeHtml(periodTimeLabel(p))}</td>${INST_DOWS.map(d=>{ const m = g.filter(it=>it.p===p && it.dk===d.key); return `<td style="${TD}${m.length ? 'background:'+col.bg+';font-weight:bold;' : ''}">${m.map(it=>escapeHtml(shortClass(it.className))).join(', ')}</td>`; }).join('')}</tr>`;
+    });
+    h += `</table>`;
+  }
+  // 3) 반별
+  h += `<h3 style="margin:8px 0 2px;">3. 반별 배정</h3><table style="${TBL}"><tr><th style="${TH}">반</th><th style="${TH}">배정 (요일 · 교시 · 강사)</th></tr>`;
+  const byC = {}; D.items.forEach(it=>{ (byC[it.className] = byC[it.className] || []).push(it); });
+  Object.keys(byC).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})).forEach(c=>{
+    h += `<tr><td style="${TD}font-weight:bold;">${escapeHtml(c)}</td><td style="${TD}text-align:left;">${byC[c].map(it=>`${it.ko} ${it.p}교시${periodTimeLabel(it.p) ? '('+escapeHtml(periodTimeLabel(it.p))+')' : ''} · ${it.n ? escapeHtml(instName(it.n)) : '강사'}`).join('<br>')}</td></tr>`;
+  });
+  h += `</table></div>`;
+  return h;
+}
+function downloadInstDoc(){
+  if(!collectInstData().length) return alert('먼저 강사 배정을 해 주세요.');
+  const body = buildInstDistHtml();
+  const html = '\ufeff<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>강사 배정표</title><style>@page{size:A4 landscape;margin:15mm;} body{font-family:"맑은 고딕",sans-serif;}</style></head><body>' + body + '</body></html>';
+  const blob = new Blob([html], {type:'application/msword'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '강사_배정표.doc';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+function copyInstDist(){
+  if(!collectInstData().length) return alert('먼저 강사 배정을 해 주세요.');
+  const div = document.createElement('div');
+  div.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;';
+  div.innerHTML = buildInstDistHtml();
+  document.body.appendChild(div);
+  let ok = false;
+  try {
+    const range = document.createRange(); range.selectNodeContents(div);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    ok = document.execCommand('copy');
+    sel.removeAllRanges();
+  } catch(e){}
+  div.remove();
+  alert(ok ? '강사 배정표(표)가 복사되었습니다.\n한글·워드·카카오톡 등에서 붙여넣기(Ctrl+V) 하세요.' : '복사에 실패했습니다. 엑셀 또는 인쇄/PDF를 이용해 주세요.');
+}
+function openInstPrint(){
+  if(!collectInstData().length) return alert('먼저 강사 배정을 해 주세요.');
+  document.body.classList.add('printing-week');
+  const ov = document.getElementById('weekprint-overlay');
+  ov.style.display = 'block';
+  ov.innerHTML = `<div class="wp-bar"><button class="sm primary" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button><button class="sm" onclick="closeWeeklyPrint()">✕ 닫기</button></div>` + buildInstDistHtml();
 }
 
 function renderGradeTab(){
@@ -4557,7 +5145,7 @@ function renderGradeTab(){
     const selSet = new Set(state.grade.selectedSpecSubjects || []);
     chipsEl.innerHTML = (state.grade.specSubjects || []).map(subj=>{
       const active = selSet.has(subj) ? 'active' : '';
-      return `<button type="button" class="sm chip-btn ${active}" onclick="toggleSelectSpecSubject('${escapeHtml(subj)}')">${escapeHtml(subj)}</button>`;
+      return `<span class="chip-wrap"><button type="button" class="sm chip-btn ${active}" onclick="toggleSelectSpecSubject('${escapeHtml(subj)}')">${escapeHtml(subj)}</button><button type="button" class="sm chip-x" title="'${escapeHtml(subj)}' 과목 삭제" onclick="deleteSpecSubjectAt('grade', ${(state.grade.specSubjects||[]).indexOf(subj)})">×</button></span>`;
     }).join('');
   }
 
@@ -4580,11 +5168,15 @@ function renderGradeTab(){
           const rawVal = r[dc.key] || '';
           const isInst = !!instMarks[key];
           const isSpec = !!specMarks[key];
-          const dispText = isInst ? `${rawVal ? rawVal+'/' : ''}${instMarks[key]===true?'강사':instMarks[key]}` : rawVal;
+          const iNo = isInst ? (Number((cls.instNo||{})[key]) || 0) : 0;
+          const dispText = isInst ? `${rawVal ? rawVal+' ' : ''}${iNo ? '강'+iNo : '강사'}` : rawVal;
           const clsNames = ['mini-cell'];
           if(isInst) clsNames.push('is-inst');
           else if(isSpec) clsNames.push('is-spec');
-          return `<td class="${clsNames.join(' ')}" title="${escapeHtml(cls.className)} ${p}교시 ${dc.ko}: ${escapeHtml(dispText)}" onclick="onGradeCellClick(${cIdx},${p},'${dc.key}','${escapeHtml(rawVal)}')">${escapeHtml(dispText)}</td>`;
+          const col = iNo ? instColor(iNo) : null;
+          const styleAttr = col ? ` style="background:${col.bg}; color:${col.fg}; box-shadow:inset 0 0 0 1.5px ${col.bd};"` : '';
+          const tip = `${cls.className} ${p}교시 ${dc.ko}: ${rawVal}${isInst ? ' → '+(iNo ? instName(iNo) : '강사(번호 미지정)') : ''}`;
+          return `<td class="${clsNames.join(' ')}"${styleAttr} title="${escapeHtml(tip)}" onclick="onGradeCellClick(${cIdx},${p},'${dc.key}','${escapeHtml(rawVal)}')">${escapeHtml(dispText)}</td>`;
         }).join('');
         return `<tr><td style="font-weight:700;background:var(--tint3);">${p}</td>${tds}</tr>`;
       }).join('');
@@ -4601,6 +5193,8 @@ function renderGradeTab(){
       </div>`;
     }).join('');
   }
+
+  try{ renderInstConfigUI(); renderInstSummary(); }catch(e){ console.warn(e); }
 
   /* 시트 2: 시정표 (점심시간 표기 포함) */
   const bellBody = document.getElementById('grade-bell-body');
@@ -4707,7 +5301,16 @@ async function applyTimetableExcelTo(file, targetKey, renderFn){
   persistState(); renderFn(); renderDayPanel();
 }
 async function handleChildExcel(ev){ const f=ev.target.files[0]; if(f) await applyTimetableExcelTo(f,'child',renderChildTab); ev.target.value=''; }
-async function handleWifeExcel(ev){ const f=ev.target.files[0]; if(f) await applyTimetableExcelTo(f,'wife',renderWifeTab); ev.target.value=''; }
+async function handleWifeExcel(ev){
+  const f = ev.target.files[0];
+  if(f){
+    await applyTimetableExcelTo(f,'wife',renderWifeTab);
+    state.wife.specMarks = {};
+    wifeApplySelectedSpec();
+    persistState(); renderWifeTab(); renderDayPanel();
+  }
+  ev.target.value='';
+}
 
 /* 학년 시간표 엑셀 및 PDF(다중 반 파싱 지원) */
 async function handleGradeExcel(ev){
@@ -4856,7 +5459,31 @@ async function handleGradePDF(ev){
   persistState(); renderGradeTab(); ev.target.value = '';
 }
 async function handleChildPDF(ev){ const f=ev.target.files[0]; if(f){ const txt=await readPDFText(f); alert('PDF 텍스트 추출 완료:\n' + txt.slice(0,200)); } ev.target.value=''; }
-async function handleWifePDF(ev){ const f=ev.target.files[0]; if(f){ const txt=await readPDFText(f); alert('PDF 텍스트 추출 완료:\n' + txt.slice(0,200)); } ev.target.value=''; }
+async function handleWifePDF(ev){
+  const f = ev.target.files[0];
+  if(f){
+    let parsed = [];
+    try{ parsed = parseGradePagesItems(await readPDFPages(f)); }catch(e){ console.warn('PDF 좌표 해석 실패', e); }
+    if(parsed.length){
+      let pick = 0;
+      if(parsed.length > 1){
+        const ans = prompt('여러 반 시간표가 있습니다. 가져올 번호를 입력하세요:\n' + parsed.map((c,i)=>`${i+1}) ${c.className}`).join('\n'), '1');
+        if(ans === null){ ev.target.value=''; return; }
+        pick = Math.max(0, Math.min(parsed.length-1, (parseInt(ans,10)||1) - 1));
+      }
+      pushUndoSnapshot();
+      state.wife.timetable = (parsed[pick].rows||[]).map((r,i)=>({period:r.period||(i+1), time:'', mon:r.mon||'', tue:r.tue||'', wed:r.wed||'', thu:r.thu||'', fri:r.fri||''}));
+      state.wife.specMarks = {};
+      wifeApplySelectedSpec();
+      persistState(); renderWifeTab(); renderDayPanel();
+      alert(`${parsed[pick].className} 시간표를 불러왔습니다. 전담과목을 선택하거나 칸을 눌러 전담 시간을 표시하세요.`);
+    } else {
+      const txt = await readPDFText(f);
+      alert('PDF에서 시간표 표를 자동으로 읽지 못했습니다.\n엑셀 업로드를 이용해 주세요.\n\n추출된 텍스트 일부:\n' + txt.slice(0,200));
+    }
+  }
+  ev.target.value='';
+}
 
 /* 전체 보기 · 검색 · 설정 · 백업 */
 let dayDetailYmd = '';
