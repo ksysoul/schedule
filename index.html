@@ -377,6 +377,33 @@
     table.wp-table td { height:136mm; }
     table.wp-table th { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
+  /* ===== 달력 리본(영어 마무리·겨울방학 등): 글자 잘림 없이 전부 표시 ===== */
+  .vac-ribbon { height:auto !important; min-height:14px; padding:1px 5px !important; border-radius:8px !important; align-items:flex-start !important; opacity:.88; }
+  .vac-ribbon-tag { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.3; word-break:keep-all; overflow-wrap:anywhere; }
+
+  /* ===== 강조(붉게) ===== */
+  .cal-kw.imp { background:#fee2e2 !important; color:#b91c1c !important; font-weight:800 !important; box-shadow:inset 0 0 0 1px #fca5a5; }
+  .sched-item.imp { background:#fef2f2 !important; border-color:#fca5a5 !important; border-left-color:#dc2626 !important; }
+  .sched-item.imp strong { color:#b91c1c; }
+  button.imp-on { background:#fee2e2 !important; color:#b91c1c !important; border-color:#fca5a5 !important; font-weight:800; }
+  .wm-card.imp { border-color:#fca5a5; box-shadow:inset 4px 0 0 #dc2626; }
+  .wm-card .wm-acts label { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:700; color:#b91c1c; cursor:pointer; white-space:nowrap; margin-right:4px; }
+  .wm-card .wm-acts input[type=checkbox] { width:auto; }
+  .wp-imp b { color:#dc2626; }
+
+  /* ===== 지난 일정: 가운데 가로줄 + 흐리게 ===== */
+  .wm-card.past { position:relative; background:#f1f5f9; }
+  .wm-card.past::after { content:''; position:absolute; left:6px; right:6px; top:50%; border-top:2px solid #64748b; opacity:.85; pointer-events:none; }
+  .wm-card.past input, .wm-card.past select, .wm-card.past textarea { color:#64748b; background:transparent; }
+  tr.sub-past td { background-color:#f1f5f9; background-image:linear-gradient(to bottom, transparent calc(50% - 1px), #64748b calc(50% - 1px), #64748b calc(50% + 1px), transparent calc(50% + 1px)); }
+  tr.sub-past2 td { background:#f1f5f9 !important; }
+  tr.sub-past input, tr.sub-past select { color:#64748b; }
+
+  /* ===== 목록 검색줄 ===== */
+  .list-search { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .list-search input[type=search] { flex:1; min-width:180px; padding:7px 10px; font-size:13.5px; }
+  .list-search label { font-size:12px; display:inline-flex; gap:4px; align-items:center; cursor:pointer; white-space:nowrap; }
+  .list-search input[type=checkbox] { width:auto; }
 </style>
 </head>
 <body>
@@ -552,6 +579,7 @@
           <strong>💼 업무 · 회의 일정 (시간 · 장소)</strong>
           <div class="row">
             <button class="sm" onclick="addWorkMeetingRow()">+ 빈 행 추가</button>
+            <button class="sm" onclick="clearPastWorkMeetings()" title="날짜가 지난 업무·회의를 한꺼번에 삭제">지난 일정 정리</button>
             <button class="sm danger" onclick="batchDeleteWorkMeetings()">일괄삭제</button>
             <button class="sm primary" onclick="saveWorkMeetings()">저장</button>
           </div>
@@ -583,6 +611,9 @@
                 </label>
                 <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-weight:700;">
                   <input type="checkbox" id="wm-alarm" onchange="onWmFormAlarm()" /> 🔔 알림 표시
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-weight:700; color:#b91c1c;">
+                  <input type="checkbox" id="wm-important" /> 🔴 강조
                 </label>
                 <select id="wm-alarm-min" style="display:none; padding:2px 6px; font-size:12px;">
                   <option value="5">5분 전</option><option value="10" selected>10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option>
@@ -616,6 +647,10 @@
             </div>
           </div>
 
+          <div class="list-search">
+            <input type="search" id="wm-search" placeholder="🔍 등록된 업무·회의 검색 (내용·장소·시간·날짜 12/15 등)" oninput="renderWorkMeetingsTab()" />
+            <label><input type="checkbox" id="wm-hide-past" onchange="renderWorkMeetingsTab()" /> 지난 일정 숨기기</label>
+          </div>
           <details class="fold-box" id="wm-list-fold" open>
             <summary>
               <span>📋 등록된 업무·회의 목록 (<span id="wm-count-lbl">0</span>건)</span>
@@ -780,6 +815,7 @@
             <button class="sm" onclick="downloadSubExcel()">📥 다운로드 양식</button>
             <button class="sm" onclick="triggerFile('file-sub-xls')">📤 업로드 엑셀</button>
             <button class="sm" onclick="triggerFile('file-sub-pdf')">📤 업로드 PDF</button>
+            <button class="sm" onclick="clearPastSubstitutes()" title="날짜가 지난 일정변동을 한꺼번에 삭제">지난 일정 정리</button>
             <button class="sm danger" onclick="batchDeleteSubstitutes()">일괄삭제</button>
             <button class="sm primary" onclick="saveSubData()">저장</button>
           </div>
@@ -847,10 +883,15 @@
               </div>
             </div>
             <div class="row" style="justify-content:flex-end; margin-top:8px;">
+              <label style="font-size:12px; font-weight:700; color:#b91c1c; margin-right:auto; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="sub-form-important" style="width:auto;" /> 🔴 강조</label>
               <button type="button" class="sm primary" onclick="addSubstituteFromForm()">+ 일정변동 등록</button>
             </div>
           </div>
 
+          <div class="list-search">
+            <input type="search" id="sub-search" placeholder="🔍 등록된 일정변동 검색 (사유·대상·내용·날짜 12/15 등)" oninput="renderSubTab()" />
+            <label><input type="checkbox" id="sub-hide-past" onchange="renderSubTab()" /> 지난 일정 숨기기</label>
+          </div>
           <!-- 접이식 목록 (칸 차지 최소화) -->
           <details class="fold-box" id="sub-list-fold" open>
             <summary>
@@ -858,13 +899,13 @@
               <span>▼ 접기/펼치기</span>
             </summary>
             <div class="fold-content" style="padding:8px; overflow-x:auto;">
-              <table class="grid" style="min-width:640px;">
+              <table class="grid" style="min-width:700px;">
                 <thead>
                   <tr>
-                    <th style="width:132px;">시작<br>종료</th>
-                    <th style="width:110px;">사유</th>
-                    <th style="width:140px;">교시</th>
-                    <th style="width:96px;">대상</th>
+                    <th style="width:128px;">시작<br>종료</th>
+                    <th style="width:150px;">사유</th>
+                    <th style="width:60px;">교시</th>
+                    <th style="width:84px;">대상</th>
                     <th style="min-width:200px;">내용</th>
                     <th style="width:84px;">복사·삭제</th>
                   </tr>
@@ -1310,6 +1351,7 @@
       </div>
       <div class="field"><label>반복 종료일</label><input type="date" id="ev-repeat-until" /></div>
       <div class="field full"><label>메모</label><textarea id="ev-memo" rows="2"></textarea></div>
+      <div class="field full"><label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:#b91c1c;"><input type="checkbox" id="ev-important" style="width:auto;" /> 🔴 강조 (달력에 붉게 표시)</label></div>
     </div>
     <div class="row" style="justify-content:flex-end;">
       <button class="sm" onclick="closeModal('modal-event')">취소</button>
@@ -2190,7 +2232,7 @@ function workMeetingOccursOn(w, ymd){
 }
 function getWorkMeetingsOnDate(ymd){
   return (state.workMeetings||[]).filter(w=>workMeetingOccursOn(w, ymd) && w.syncCal!==false).map(w=>({
-    id:'wm_cal_'+w.id, _wmId:w.id, startDate:ymd, endDate:ymd,
+    id:'wm_cal_'+w.id, _wmId:w.id, important:!!w.important, startDate:ymd, endDate:ymd,
     title:stripBracketPrefix(w.title), category:w.type||'업무', color:'#0d9488',
     time:w.time||'', place:w.place||'', memo:w.memo||'', repeat:'none', isWorkMeeting:true
   }));
@@ -2213,7 +2255,7 @@ function getSubstitutesOnDate(ymd){
   }).map(sub=>{
     const core = [sub.reason, sub.period, sub.target, sub.note].filter(Boolean).join(' ');
     return {
-      id:'sub_cal_'+sub.id, startDate:ymd, endDate:ymd,
+      id:'sub_cal_'+sub.id, important:!!sub.important, startDate:ymd, endDate:ymd,
       title:stripBracketPrefix(core),
       category:'변동', color:'#b45309', time:'', place:'', reason:sub.reason||'', memo:sub.note||'', repeat:'none', isSub:true
     };
@@ -2242,14 +2284,14 @@ function sectorOn(id){ return sectorState[id] !== false; }
 
 function getAttendanceItemsOnDate(ymd){
   return (state.attendance||[]).filter(r=>r.startDate && ymd >= r.startDate && ymd <= (r.endDate||r.startDate)).map(r=>({
-    id:'att_cal_'+r.id, _attId:r.id, startDate:ymd, endDate:ymd,
+    id:'att_cal_'+r.id, _attId:r.id, important:!!r.important, startDate:ymd, endDate:ymd,
     title:[r.student, r.type].filter(Boolean).join(' ') + (r.reason ? ' - '+r.reason : ''),
     category:'출결', color:'#16a34a', time:'', place:'', memo:r.reason||'', repeat:'none', isAtt:true
   }));
 }
 function getCounselItemsOnDate(ymd){
   return ((state.counsel && state.counsel.records) || []).filter(r=>r.date === ymd).map((r,i)=>({
-    id:'cou_cal_'+(r.id || (ymd+'_'+i)), startDate:ymd, endDate:ymd,
+    id:'cou_cal_'+(r.id || (ymd+'_'+i)), important:!!r.important, startDate:ymd, endDate:ymd,
     title:'상담 '+(r.student||'')+(r.done ? ' (완료)' : ''),
     category:'상담', color:'#7c3aed', time:r.time||'', place:r.method||'',
     memo:[r.parent, r.phone].filter(Boolean).join(' '), repeat:'none', isCounsel:true
@@ -2268,7 +2310,7 @@ function getEventsOnDate(ymd, opts){
     ...(on('counsel') ? getCounselItemsOnDate(ymd) : [])
   ];
   const rank = ev => ev.isSub ? (/^(보결|강사)/.test(ev.reason||'') ? 0 : 1) : 2;
-  combined.sort((a,b)=>rank(a)-rank(b));
+  combined.sort((a,b)=>((b.important?1:0)-(a.important?1:0)) || (rank(a)-rank(b)));
   if(!filterCat || filterCat.toUpperCase()==='ALL') return combined;
   return combined.filter(ev=>(ev.category||'').toLowerCase().includes(filterCat.toLowerCase()));
 }
@@ -2455,7 +2497,7 @@ function renderCalendar(){
     const maxKw = isFriSun ? Math.max(preset.maxKw, 4) : preset.maxKw;
     evs.slice(0,maxKw).forEach(ev=>{
       const draggableAttr = (ev.isWorkMeeting || ev.isSub || ev.isAtt || ev.isCounsel) ? '' : `draggable="true" ondragstart="onEventDragStart(event,'${ev.id}')"`;
-      kwHtml += `<div class="cal-kw" ${draggableAttr} onclick="event.stopPropagation(); selectDate('${ymd}'); toggleEventExpand('${ev.id}')" title="${escapeHtml(ev.title)}"><span class="dot" style="background:${ev.color||'#2563eb'}"></span><span>${escapeHtml(ev.title)}</span></div>`;
+      kwHtml += `<div class="cal-kw${ev.important?' imp':''}" ${draggableAttr} onclick="event.stopPropagation(); selectDate('${ymd}'); toggleEventExpand('${ev.id}')" title="${escapeHtml(ev.title)}"><span class="dot" style="background:${ev.important?'#dc2626':(ev.color||'#2563eb')}"></span><span>${escapeHtml(ev.title)}</span></div>`;
     });
     if(evs.length>maxKw) kwHtml += `<div style="font-size:10px; color:var(--muted); font-weight:700;">+${evs.length-maxKw}건</div>`;
 
@@ -2484,7 +2526,7 @@ function renderMonthListView(y,m,container){
   if(!items.length){ container.innerHTML='<div class="empty">이번 달 등록된 일정이 없습니다.</div>'; return; }
   container.innerHTML = items.map(it=>`<div class="sched-item" onclick="selectDate('${it.ymd}'); toggleCalendarMode();">
     <strong>${toMDKo(it.ymd)}</strong> ${it.hol?`<span style="color:var(--sun); font-weight:700;">[${escapeHtml(it.hol)}]</span>`:''}
-    <div style="margin-top:4px; font-size:12.5px;">${it.evs.map(e=>`• ${escapeHtml(e.title)}`).join('<br>')}</div>
+    <div style="margin-top:4px; font-size:12.5px;">${it.evs.map(e=>`<span style="${e.important?'color:#dc2626; font-weight:800;':''}">• ${escapeHtml(e.title)}</span>`).join('<br>')}</div>
   </div>`).join('');
 }
 function toggleCalendarMode(){
@@ -2612,7 +2654,8 @@ function renderDayPanel(){
            <button class="sm" onclick="event.stopPropagation(); openEditEvent('${ev.id}')">수정</button>
            <button class="sm danger" onclick="event.stopPropagation(); deleteEvent('${ev.id}')">삭제</button>`;
       }
-      return `<div class="sched-item ${isOpen?'open':''}" style="border-left-color:${ev.color||'#2563eb'}" onclick="toggleEventExpand('${ev.id}')">
+      actionBtns = `<button class="sm ${ev.important?'imp-on':''}" onclick="event.stopPropagation(); toggleImportant('${ev.id}')">${ev.important?'🔴 강조중':'강조'}</button>` + actionBtns;
+      return `<div class="sched-item ${isOpen?'open':''} ${ev.important?'imp':''}" style="border-left-color:${ev.important?'#dc2626':(ev.color||'#2563eb')}" onclick="toggleEventExpand('${ev.id}')">
         <div class="row" style="justify-content:space-between;">
           <div>
             <strong>${escapeHtml(ev.title)}</strong>
@@ -2721,6 +2764,7 @@ function openModal(id){
     document.getElementById('ev-repeat').value = 'none';
     document.getElementById('ev-repeat-until').value = '';
     document.getElementById('ev-memo').value = '';
+    document.getElementById('ev-important').checked = false;
   }
   document.getElementById(id)?.classList.add('open');
 }
@@ -2743,6 +2787,7 @@ function openEditEvent(id){
   document.getElementById('ev-repeat').value = ev.repeat || 'none';
   document.getElementById('ev-repeat-until').value = ev.repeatUntil || '';
   document.getElementById('ev-memo').value = ev.memo || '';
+  document.getElementById('ev-important').checked = !!ev.important;
   openModal('modal-event');
 }
 function saveEventModal(){
@@ -2760,7 +2805,8 @@ function saveEventModal(){
     place:document.getElementById('ev-place').value.trim(),
     repeat:document.getElementById('ev-repeat').value,
     repeatUntil:document.getElementById('ev-repeat-until').value,
-    memo:document.getElementById('ev-memo').value.trim()
+    memo:document.getElementById('ev-memo').value.trim(),
+    important:!!document.getElementById('ev-important')?.checked
   };
   if(editId){
     const idx = state.events.findIndex(x=>x.id===editId);
@@ -2915,7 +2961,7 @@ function onWmFormRepMode(which){
   }
 }
 function resetWmForm(){
-  ['wm-use-repeat','wm-alarm','wm-rep-daily','wm-rep-weekly','wm-skip-off'].forEach(id=>{ const el=document.getElementById(id); if(el) el.checked=false; });
+  ['wm-use-repeat','wm-alarm','wm-rep-daily','wm-rep-weekly','wm-skip-off','wm-important'].forEach(id=>{ const el=document.getElementById(id); if(el) el.checked=false; });
   document.querySelectorAll('.wm-form-dow').forEach(cb=>{ cb.checked=false; cb.disabled=false; });
   const e = document.getElementById('wm-end-date'); if(e) e.value = '';
   const m = document.getElementById('wm-alarm-min'); if(m){ m.value='10'; m.style.display='none'; }
@@ -2947,7 +2993,8 @@ function quickAddWorkMeeting(){
     title, memo:'',
     syncCal:document.getElementById('wm-sync-cal').checked,
     repeatMode, days, endDate, skipOff,
-    alarm, alarmMin: Number(document.getElementById('wm-alarm-min')?.value) || 10
+    alarm, alarmMin: Number(document.getElementById('wm-alarm-min')?.value) || 10,
+    important: !!document.getElementById('wm-important')?.checked
   });
   document.getElementById('wm-title').value = '';
   const customInp = document.getElementById('wm-type-custom');
@@ -3049,15 +3096,86 @@ function copyEvent(id){
   persistState(); renderCalendar(); renderDayPanel();
   openEditEvent(c.id);   // 복사본이 열리면 날짜를 바꿔 저장하세요
 }
+/* ===== 지난 일정 판정 / 검색 / 강조 공통 ===== */
+function wmIsPast(w){
+  if(!w || !w.date) return false;
+  const today = toYMD(new Date());
+  const mode = w.repeatMode || 'none';
+  if(mode === 'none') return w.date < today;
+  return !!w.endDate && w.endDate < today;
+}
+function subIsPast(r){
+  const end = r && (r.endDate || r.startDate);
+  return !!end && end < toYMD(new Date());
+}
+function dateSearchTokens(ymd){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(ymd||'')) return '';
+  const m = ymd.slice(5,7), d = ymd.slice(8,10);
+  return [ymd, ymd.replace(/-/g,'.'), `${m}/${d}`, `${+m}/${+d}`, `${+m}월 ${+d}일`, `${+m}월${+d}일`, `${m}-${d}`].join(' ');
+}
+function matchQuery(hay, q){
+  if(!q) return true;
+  const h = String(hay||'').toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(t=>h.includes(t));
+}
+function toggleImportantSrc(src, checked){
+  if(!src) return;
+  pushUndoSnapshot();
+  src.important = (checked === undefined) ? !src.important : !!checked;
+  persistState();
+  renderCalendar(); renderDayPanel();
+  try{ renderWorkMeetingsTab(); }catch(e){}
+  try{ renderSubTab(); }catch(e){}
+}
+function findImportantSource(id){
+  id = String(id||'');
+  if(id.startsWith('wm_cal_'))  return (state.workMeetings||[]).find(x=>x.id===id.slice(7));
+  if(id.startsWith('sub_cal_')) return (state.substitutes||[]).find(x=>x.id===id.slice(8));
+  if(id.startsWith('att_cal_')) return (state.attendance||[]).find(x=>String(x.id)===id.slice(8));
+  if(id.startsWith('cou_cal_')){
+    const rest = id.slice(8), recs = (state.counsel && state.counsel.records) || [];
+    const byId = recs.find(x=>x.id && String(x.id)===rest);
+    if(byId) return byId;
+    const m = /^(\d{4}-\d{2}-\d{2})_(\d+)$/.exec(rest);
+    return m ? recs.filter(x=>x.date===m[1])[+m[2]] : null;
+  }
+  return (state.events||[]).find(x=>x.id===id);
+}
+function toggleImportant(calId){ toggleImportantSrc(findImportantSource(calId)); }
+function wmToggleImportant(idx, checked){ toggleImportantSrc(state.workMeetings[idx], checked); }
+function subToggleImportant(idx, checked){ toggleImportantSrc(state.substitutes[idx], checked); }
+function clearPastWorkMeetings(){
+  const n = (state.workMeetings||[]).filter(wmIsPast).length;
+  if(!n) return alert('지난 업무·회의 일정이 없습니다.');
+  if(!confirm(`날짜가 지난 업무·회의 ${n}건을 삭제할까요?\n(반복 일정은 종료일이 지난 것만 삭제됩니다)`)) return;
+  pushUndoSnapshot();
+  state.workMeetings = state.workMeetings.filter(w=>!wmIsPast(w));
+  persistState(); renderWorkMeetingsTab(); renderCalendar(); renderDayPanel();
+}
+function clearPastSubstitutes(){
+  const n = (state.substitutes||[]).filter(subIsPast).length;
+  if(!n) return alert('지난 일정변동이 없습니다.');
+  if(!confirm(`날짜가 지난 일정변동 ${n}건을 삭제할까요?`)) return;
+  pushUndoSnapshot();
+  state.substitutes = state.substitutes.filter(r=>!subIsPast(r));
+  persistState(); renderSubTab(); renderCalendar(); renderDayPanel();
+}
 function renderWorkMeetingsTab(){
   const dtEl = document.getElementById('wm-date');
   if(dtEl) dtEl.value = selectedDate;
   const box = document.getElementById('work-meeting-list');
   if(!box) return;
   const all = state.workMeetings || [];
-  const cnt = document.getElementById('wm-count-lbl'); if(cnt) cnt.textContent = all.length;
-  const sorted = [...all].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-  if(!sorted.length){ box.innerHTML = '<div class="empty">등록된 업무·회의 일정이 없습니다.</div>'; return; }
+  const q = (document.getElementById('wm-search')?.value || '').trim();
+  const hidePast = !!document.getElementById('wm-hide-past')?.checked;
+  let sorted = [...all].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  sorted = sorted.filter(w=>{
+    if(hidePast && wmIsPast(w)) return false;
+    return matchQuery([dateSearchTokens(w.date), dateSearchTokens(w.endDate), w.type, w.time, w.place, w.title, w.memo, (w.days||[]).join('')].join(' '), q);
+  });
+  const cnt = document.getElementById('wm-count-lbl');
+  if(cnt) cnt.textContent = (q || hidePast) ? `${sorted.length} / ${all.length}` : all.length;
+  if(!sorted.length){ box.innerHTML = `<div class="empty">${all.length ? '조건에 맞는 일정이 없습니다.' : '등록된 업무·회의 일정이 없습니다.'}</div>`; return; }
   box.innerHTML = sorted.map(w=>{
     const i = all.findIndex(x=>x.id===w.id);
     const stdTypes = ['업무','회의','가정'];
@@ -3072,7 +3190,8 @@ function renderWorkMeetingsTab(){
           ${mode !== 'none' ? `<label title="비우면 계속 반복">종료 <input type="date" value="${escapeHtml(w.endDate||'')}" onchange="wmSet(${i},'endDate',this.value,false)" /></label>` : ''}
           ${w.alarm ? `<label>알림 <select onchange="wmSet(${i},'alarmMin',Number(this.value),false)">${minOpts}</select></label>` : ''}
         </div>` : '';
-    return `<div class="wm-card${w.id===window._wmFlashId?' wm-flash':''}" id="wmcard-${escapeHtml(w.id)}">
+    const cardCls = 'wm-card' + (wmIsPast(w) ? ' past' : '') + (w.important ? ' imp' : '') + (w.id===window._wmFlashId ? ' wm-flash' : '');
+    return `<div class="${cardCls}" id="wmcard-${escapeHtml(w.id)}">
       <div class="wm-r1">
         <div class="wm-f"><span class="wm-lb">${mode!=='none' ? '시작일' : '날짜'}</span><input type="date" value="${escapeHtml(w.date||'')}" onchange="wmSet(${i},'date',this.value,true)" /></div>
         <div class="wm-f"><span class="wm-lb">구분</span>
@@ -3085,6 +3204,7 @@ function renderWorkMeetingsTab(){
           ${selVal==='기타' ? `<input type="text" value="${escapeHtml(w.type||'')}" placeholder="직접입력" onchange="wmSet(${i},'type',this.value.trim()||'기타',false)" />` : ''}
         </div>
         <div class="wm-acts">
+          <label title="체크하면 달력에서 붉게 강조됩니다"><input type="checkbox" ${w.important?'checked':''} onchange="wmToggleImportant(${i},this.checked)" />🔴강조</label>
           <button class="sm" title="이 일정을 복사해서 새로 만들기" onclick="copyWorkMeeting(${i})">📋 복사</button>
           <button class="sm danger" title="삭제" onclick="pushUndoSnapshot(); state.workMeetings.splice(${i},1); persistState(); renderWorkMeetingsTab(); renderCalendar(); renderDayPanel();">🗑 삭제</button>
         </div>
@@ -3485,10 +3605,13 @@ function addSubstituteFromForm(){
   state.substitutes.push({
     id:'sub_'+Date.now(), startDate, endDate, reason,
     repeatMode:repMode, weeklyRepeat:repMode==='weekly',
-    days, period, target, note
+    days, period, target, note,
+    important: !!document.getElementById('sub-form-important')?.checked
   });
   const noteInp = document.getElementById('sub-form-note');
   if(noteInp) noteInp.value = '';
+  const impInp = document.getElementById('sub-form-important');
+  if(impInp) impInp.checked = false;
   persistState();
   renderSubTab(); renderCalendar(); renderDayPanel();
 }
@@ -3501,7 +3624,8 @@ function batchDeleteSubstitutes(){
 function subPeriodSelectHtml(idx, val){
   const base=['1교시','2교시','3교시','4교시','5교시','6교시'];
   const isCustom = val && !base.includes(val);
-  return `<select style="width:100%; min-width:108px; padding:4px 2px 4px 6px; font-size:12.5px; text-align:left;" onchange="onSubRowPeriodChange(${idx},this)">${base.map(p=>`<option ${p===val?'selected':''}>${p}</option>`).join('')}${isCustom?`<option selected value="${escapeHtml(val)}">${escapeHtml(val)}</option>`:''}<option value="직접입력">직접입력</option></select>`;
+  const shortTxt = v => String(v).replace(/교시/g,'');
+  return `<select title="${escapeHtml(val||'')}" style="width:100%; min-width:0; padding:4px 0 4px 4px; font-size:13px; text-align:center;" onchange="onSubRowPeriodChange(${idx},this)">${base.map(p=>`<option value="${p}" ${p===val?'selected':''}>${shortTxt(p)}</option>`).join('')}${isCustom?`<option selected value="${escapeHtml(val)}">${escapeHtml(shortTxt(val))}</option>`:''}<option value="직접입력">직접</option></select>`;
 }
 function onSubRowPeriodChange(idx, sel){
   let v = sel.value;
@@ -3516,37 +3640,48 @@ function renderSubTab(){
   const dtEl = document.getElementById('sub-form-date');
   if(dtEl && !dtEl.value) dtEl.value = selectedDate;
   const rows = state.substitutes || [];
+  const q = (document.getElementById('sub-search')?.value || '').trim();
+  const hidePast = !!document.getElementById('sub-hide-past')?.checked;
+  const shown = [];
+  rows.forEach((r,idx)=>{
+    if(hidePast && subIsPast(r)) return;
+    if(!matchQuery([dateSearchTokens(r.startDate), dateSearchTokens(r.endDate), r.reason, r.period, r.target, r.note, (r.days||[]).join('')].join(' '), q)) return;
+    shown.push({r, idx});
+  });
   const cntLbl = document.getElementById('sub-count-lbl');
-  if(cntLbl) cntLbl.textContent = rows.length;
+  if(cntLbl) cntLbl.textContent = (q || hidePast) ? `${shown.length} / ${rows.length}` : rows.length;
   const tbody = document.getElementById('sub-list-body');
   if(!tbody) return;
-  if(!rows.length){ tbody.innerHTML='<tr><td colspan="6" class="empty">등록된 일정변동이 없습니다.</td></tr>'; return; }
-  tbody.innerHTML = rows.map((r,idx)=>{
+  if(!shown.length){ tbody.innerHTML = `<tr><td colspan="6" class="empty">${rows.length ? '조건에 맞는 일정변동이 없습니다.' : '등록된 일정변동이 없습니다.'}</td></tr>`; return; }
+  tbody.innerHTML = shown.map(({r, idx})=>{
     const daysArr = Array.isArray(r.days) ? r.days : [];
     const mode = r.repeatMode || (r.weeklyRepeat ? 'weekly' : 'none');
+    const past = subIsPast(r);
     const dayChecks = DAYS_KO.map(d=>{
       const checked = daysArr.includes(d) ? 'checked' : '';
       return `<label style="display:inline-flex;align-items:center;gap:2px;font-size:11.5px;cursor:pointer;white-space:nowrap;"><input type="checkbox" ${checked} onchange="toggleSubDay(${idx},'${d}',this.checked)" />${d}</label>`;
     }).join('');
-    return `<tr>
+    const impStyle = r.important ? 'background:#fef2f2;' : '';
+    return `<tr class="${past ? 'sub-past' : ''}">
       <td>
-        <input type="date" value="${escapeHtml(r.startDate||'')}" style="width:100%;margin-bottom:3px;" onchange="state.substitutes[${idx}].startDate=this.value; persistState(); renderCalendar(); renderDayPanel();" />
-        <input type="date" value="${escapeHtml(r.endDate||r.startDate||'')}" style="width:100%;" onchange="state.substitutes[${idx}].endDate=this.value; persistState(); renderCalendar(); renderDayPanel();" />
+        <input type="date" value="${escapeHtml(r.startDate||'')}" style="width:100%;margin-bottom:3px;" onchange="state.substitutes[${idx}].startDate=this.value; persistState(); renderSubTab(); renderCalendar(); renderDayPanel();" />
+        <input type="date" value="${escapeHtml(r.endDate||r.startDate||'')}" style="width:100%;" onchange="state.substitutes[${idx}].endDate=this.value; persistState(); renderSubTab(); renderCalendar(); renderDayPanel();" />
       </td>
-      <td><input type="text" style="width:100%;" value="${escapeHtml(r.reason||'')}" placeholder="사유" onchange="state.substitutes[${idx}].reason=this.value; persistState(); renderCalendar(); renderDayPanel();" /></td>
+      <td><input type="text" style="width:100%; font-size:13.5px; font-weight:700; ${r.important?'color:#b91c1c;':''}" value="${escapeHtml(r.reason||'')}" title="${escapeHtml(r.reason||'')}" placeholder="사유" onchange="state.substitutes[${idx}].reason=this.value; persistState(); renderCalendar(); renderDayPanel();" /></td>
       <td>${subPeriodSelectHtml(idx, r.period||'')}</td>
       <td><input type="text" style="width:100%;" value="${escapeHtml(r.target||'')}" placeholder="3-4" onchange="state.substitutes[${idx}].target=this.value; persistState(); renderCalendar(); renderDayPanel();" /></td>
-      <td><input class="left-align" type="text" style="width:100%;" value="${escapeHtml(r.note||'')}" placeholder="내용" onchange="state.substitutes[${idx}].note=this.value; persistState(); renderCalendar(); renderDayPanel();" /></td>
+      <td><input class="left-align" type="text" style="width:100%; ${r.important?'color:#b91c1c;':''}" value="${escapeHtml(r.note||'')}" title="${escapeHtml(r.note||'')}" placeholder="내용" onchange="state.substitutes[${idx}].note=this.value; persistState(); renderCalendar(); renderDayPanel();" /></td>
       <td style="white-space:nowrap;"><button class="sm" title="복사" onclick="copySubstitute(${idx})">📋</button> <button class="sm danger" onclick="pushUndoSnapshot(); state.substitutes.splice(${idx},1); persistState(); renderSubTab(); renderCalendar(); renderDayPanel();">×</button></td>
     </tr>
-    <tr>
-      <td colspan="6" style="background:#f8fafc; border-bottom:2px solid var(--border-strong,#cbd5e1); padding:4px 8px;">
+    <tr class="${past ? 'sub-past2' : ''}">
+      <td colspan="6" style="background:#f8fafc; border-bottom:2px solid var(--border-strong,#cbd5e1); padding:4px 8px; ${impStyle}">
         <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:11.5px;">
-          <span style="color:var(--muted); font-weight:700;">반복</span>
           <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap;word-break:keep-all;"><input type="checkbox" ${mode==='daily'?'checked':''} onchange="toggleSubDaily(${idx},this.checked)" />매일</label>
           <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap;word-break:keep-all;"><input type="checkbox" ${mode==='weekly'?'checked':''} onchange="toggleSubWeekly(${idx},this.checked)" />매주</label>
           <span style="color:var(--border-strong,#cbd5e1);">|</span>
           ${dayChecks}
+          <span style="color:var(--border-strong,#cbd5e1);">|</span>
+          <label style="display:inline-flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap;color:#b91c1c;font-weight:700;" title="체크하면 달력에서 붉게 강조됩니다"><input type="checkbox" ${r.important?'checked':''} onchange="subToggleImportant(${idx},this.checked)" />🔴강조</label>
         </div>
       </td>
     </tr>`;
@@ -4749,7 +4884,8 @@ function renderDayDetail(){
       else if(ev.isWorkMeeting) btns = `<button class="sm danger" onclick="deleteDayDetailItem('wm','${ev._wmId}')">삭제</button>`;
       else if(ev.isCounsel) btns = '';
       else btns = `<button class="sm" onclick="closeModal('modal-day-detail'); copyEvent('${ev.id}')">복사</button><button class="sm" onclick="closeModal('modal-day-detail'); openEditEvent('${ev.id}')">수정</button><button class="sm danger" onclick="deleteDayDetailItem('ev','${ev.id}')">삭제</button>`;
-      return card(ev.color||'#2563eb', inner, btns);
+      btns = `<button class="sm ${ev.important?'imp-on':''}" onclick="toggleImportant('${ev.id}'); renderDayDetail();">${ev.important?'🔴 강조중':'강조'}</button>` + btns;
+      return card(ev.important?'#dc2626':(ev.color||'#2563eb'), inner, btns);
     }).join('') : '<div class="empty">등록된 일정이 없습니다.</div>') + '</div></div>';
   if(todos.length){
     html += `<div><strong style="font-size:12.5px;">✅ 할 일 (${todos.length}건)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">` +
@@ -4820,6 +4956,11 @@ function renderSearch(){
       hits.push({type:'업무', date:w.date, title:w.title, sub:w.place||''});
     }
   });
+  (state.substitutes||[]).forEach(r=>{
+    if(matchQuery([dateSearchTokens(r.startDate), r.reason, r.period, r.target, r.note].join(' '), q)){
+      hits.push({type:'변동', date:r.startDate, title:[r.reason, r.period, r.target, r.note].filter(Boolean).join(' '), sub:'일정변동'});
+    }
+  });
   state.memos.forEach(m=>{
     if((m.title||'').toLowerCase().includes(q) || (m.content||'').toLowerCase().includes(q)){
       hits.push({type:'메모', date:selectedDate, title:m.title, sub:m.category||''});
@@ -4838,6 +4979,7 @@ function searchHitAction(i){
   if(h.date && /^\d{4}-\d{2}-\d{2}$/.test(h.date)) selectDate(h.date);
   if(h.type==='메모') switchNavTab('memo');
   else if(h.type==='업무') switchNavTab('work');
+  else if(h.type==='변동') switchNavTab('sub');
   clearSearch();
 }
 function clearSearch(){ document.getElementById('global-search').value=''; document.getElementById('search-box').style.display='none'; }
@@ -5109,7 +5251,7 @@ function renderWeeklyPrint(){
     if(vtxt) h += `<div class="wp-vac">🏖️ ${vtxt}</div>`;
     h += evs.map(e=>{
       const tag = e.isWorkMeeting ? `[${escapeHtml(e.category||'업무')}] ` : '';
-      return `<div class="wp-item">${e.time ? `<span class="wp-t">${escapeHtml(e.time)}</span> ` : ''}<b>${tag}${escapeHtml(e.title)}</b>${e.place ? ` <span class="wp-p">@${escapeHtml(e.place)}</span>` : ''}</div>`;
+      return `<div class="wp-item${e.important?' wp-imp':''}">${e.important ? '★ ' : ''}${e.time ? `<span class="wp-t">${escapeHtml(e.time)}</span> ` : ''}<b>${tag}${escapeHtml(e.title)}</b>${e.place ? ` <span class="wp-p">@${escapeHtml(e.place)}</span>` : ''}</div>`;
     }).join('');
     if(wpTodo){
       const todos = getTodosForDate(ymd).filter(t=>!t.done);
