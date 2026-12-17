@@ -445,6 +445,7 @@
     <button class="sm" id="font-btn" onclick="cycleFont()" title="글꼴 바꾸기"></button>
     <button class="sm" id="daycolor-btn" onclick="toggleDayColor()"></button>
     <button class="sm" onclick="openWeeklyPrint()" title="주간 일정표 보기·인쇄">🖨️ 주간표</button>
+    <button class="sm" onclick="printMonth()" title="월간 일정표 인쇄">🖨️ 월간표</button>
     <button class="sm" id="btn-undo" onclick="undoLastChange()" disabled title="직전 작업 되돌리기">↩ 되돌리기</button>
     <button class="sm" onclick="openModal('modal-guide')">📖 설명서</button>
     <button class="sm" onclick="openModal('modal-settings')">⚙️ 설정</button>
@@ -489,7 +490,7 @@
           <button type="button" class="sm" onclick="adjustCalScale(-1)" title="달력 크기 축소">A-</button>
           <button type="button" class="sm" id="btn-cal-scale" onclick="resetCalScale()" title="달력 기본 크기">100%</button>
           <button type="button" class="sm" onclick="adjustCalScale(1)" title="달력 크기 확대">A+</button>
-          <button type="button" class="sm chip-btn" id="btn-col-mode" onclick="toggleCalColMode()">금·토·일 보기</button>
+          <button type="button" class="sm" onclick="printMonth()" title="현재 보는 달을 A4 가로로 인쇄">🖨 월간 인쇄</button>
         </div>
         <div class="row">
           <input type="text" id="filter-cat" list="filter-cat-datalist" placeholder="구분 필터(직접입력)" style="width:130px; padding:4px 8px; font-size:12px;" onchange="renderCalendar()" />
@@ -1270,10 +1271,11 @@
                 <select id="inst-assign-mode">
                   <option value="avoid1">전담 피해 1시간 배정 (반별 1시간)</option>
                   <option value="avoid2">전담 피해 2시간 배정 (반별 2시간)</option>
+                  <option value="avoid3">전담 피해 3시간 배정 (반별 3시간)</option>
                   <option value="manual">현재 파란색 강사칸 직접 반영 (강사 번호만 자동)</option>
                 </select>
               </div>
-              <div class="field"><label>2시간일 때 배치 방식</label>
+              <div class="field"><label>2시간 이상일 때 배치 방식 (3시간은 2시간 묶음 + 1시간)</label>
                 <select id="inst-place-mode" onchange="onInstCfgChange()">
                   <option value="block">연속 블록만 (같은 날 이어서 2시간)</option>
                   <option value="split">따로 배치 (서로 다른 요일 우선)</option>
@@ -1321,6 +1323,7 @@
             <div class="row" style="justify-content:space-between; margin-top:8px;">
               <div class="row">
                 <button type="button" class="sm" onclick="clearInstructorMarks()">강사칸 비우기</button>
+                <button type="button" class="sm" onclick="undoInstructorSchedule()" title="직전 전담피해 자동배정 되돌리기">↩ 되돌리기</button>
                 <button type="button" class="sm" onclick="rerunInstructorOther()" title="같은 조건에서 다른 배치 조합으로 다시 배정">🔀 다른 조합으로</button>
               </div>
               <button type="button" class="sm primary" onclick="runInstructorSchedule()">⚡ 전담피해 자동배정 및 적용</button>
@@ -1540,6 +1543,11 @@
         <div class="row"><button class="sm" onclick="resetTabOrder()">탭 순서 초기화</button><button class="sm" onclick="resetTabLabels()">기본 탭 이름 복원</button></div>
       </div>
       <div class="fgrid" id="set-tab-labels-grid"></div>
+      <div id="set-hidden-tabs" style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px;"></div>
+      <div class="row" style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+        <input type="text" id="set-new-tab-name" placeholder="새 탭 이름 (예: 📚 독서록)" style="flex:1; min-width:150px;" onkeydown="if(event.key==='Enter') addCustomTab()" />
+        <button class="sm primary" onclick="addCustomTab()">+ 탭 추가</button>
+      </div>
     </div>
     <div class="row" style="justify-content:space-between; flex-wrap:wrap; margin-top:4px;">
       <div class="row">
@@ -1563,10 +1571,16 @@
       <button class="sm" onclick="closeModal('modal-guide')">✕</button>
     </div>
     <div style="font-size:13px; display:flex; flex-direction:column; gap:8px; line-height:1.55;">
-      <p><strong>1. 달력 표시 및 삭제·되돌리기:</strong> 달력에는 탭 이름 없이 핵심 내용만 간결하게 표기되며, <code>이번 달 모든 일정 삭제</code> 옆 <code>↩ 되돌리기</code> 및 각 탭의 <code>일괄삭제</code>를 지원합니다.</p>
-      <p><strong>2. 출결 및 오늘 일정 요약:</strong> 명렬표 업로드 시 항목명·성별은 자동 제외되며 개별 이름 추가·삭제가 가능합니다. 오늘 일정에는 학생 출결 요약, 자녀 체육·방과후·학원, 아내 전담 시간만 깔끔하게 요약됩니다.</p>
-      <p><strong>3. 학사일정 감축기·전담 마무리:</strong> 여름·겨울 감축 시작일을 입력하면 각 방학 시작 전날까지 자동 세팅되며, 전담수업 마무리는 과목별로 종료일을 정해 달력 투명줄로 표시합니다.</p>
-      <p><strong>4. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러와 전담과목을 일괄 선택하고 개별 칸 클릭으로 예외를 수정한 뒤, 제외 요일·교시·블록(점심 등)을 피해 강사 수만큼 동시 배정하며 강사별 시수를 계산하고, 엑셀·한글용 문서·인쇄로 배포할 수 있습니다. 아내 시간표에서도 전담 시간을 같은 방식으로 표시합니다.</p>
+      <p><strong>1. 달력과 삭제·되돌리기:</strong> 달력에는 탭 이름 없이 핵심 내용만 표시되며, 같은 날에는 <b>강조 → 보결·강사 → 상담 → 일반 일정</b> 순으로 먼저 보입니다. <code>이번 달 모든 일정 삭제</code> 옆 <code>↩ 되돌리기</code>와 각 탭의 <code>일괄삭제</code>로 정리·복구할 수 있습니다.</p>
+      <p><strong>2. 👁 보기(보고 싶은 내용만 보기):</strong> 달력 위 <code>👁 보기</code>에서 일정·업무·일정변동·출결·학부모 상담·할 일·방학/학사 표시를 체크해 원하는 것만 볼 수 있습니다. 필터가 적용 중이면 버튼에 ●가 표시되고 선택은 이 기기에 기억됩니다. 인쇄와 더블클릭 상세 보기는 필터와 상관없이 모두 나옵니다.</p>
+      <p><strong>3. 인쇄:</strong> <code>🖨️ 주간표</code>는 주간 일정표(토·일, 할 일, 출결·상담 포함 선택 가능), <code>🖨 월간 인쇄</code>는 현재 보는 달을 A4 가로로 인쇄합니다(주간표 화면 안에도 월간 인쇄 버튼이 있습니다).</p>
+      <p><strong>4. 달력 날짜 더블클릭:</strong> 날짜(또는 그 날의 일정 글자)를 두 번 누르면(휴대폰은 두 번 탭) 그날 일정·할 일·출결을 자세히 보고 개별 삭제·수정, 일정 추가를 할 수 있습니다.</p>
+      <p><strong>5. 일정변동(보결·강사 등):</strong> 달력에서 날짜를 누르면 시작일이 자동 입력되고 교시(1교시)·대상(3-4)이 기본 세팅되며 바꿀 수 있습니다. 사유는 보결/강사/직접입력, 교시는 1~6교시 또는 직접입력으로 고릅니다. 종료기간을 체크하면 반복(매일·매주·요일 체크)이 활성화됩니다. 목록은 시작·종료가 두 줄로, 반복 요일은 아래 가로로 표시됩니다.</p>
+      <p><strong>6. 출결 및 오늘 일정 요약:</strong> 명렬표(엑셀/PDF/붙여넣기)를 올리면 학년·반·성명·성별·비고 같은 항목명은 이름에서 자동 제외되고 이름 개별 추가·삭제가 가능합니다. 종료일은 시작일과 같은 날로 자동 입력되며 수정할 수 있습니다. 출결 탭의 <code>일괄삭제</code>는 기록과 명단을 모두 지웁니다. 오늘 일정에는 학생 출결 요약, 자녀 체육·방과후·학원, 아내 전담 시간만 요약됩니다.</p>
+      <p><strong>7. 학부모상담:</strong> 엑셀을 올리면 <b>학생명이 있는 행만</b> 불러오며 신청날짜→상담일, 신청자명→학부모, 전화번호→연락처, 상담방법→방문/전화로 들어갑니다(머리글 이름으로 열을 찾음). 비고에 상담 내용을 간단히 적고, 미루기는 삭제 옆 <code>미루기 ▸</code>에서 +1일/+7일로 옮깁니다. 완료되지 않은 상담은 <b>달력과 오늘 일정</b>에 표시되고(방문상담은 강조), <code>✔ 상담완료</code>를 누르면 달력에서 사라집니다(상담 탭에는 완료로 남음). 달력에서 <code>삭제</code>하면 상담 목록에서도 지워집니다.</p>
+      <p><strong>8. 학사일정 감축기·전담 마무리:</strong> 여름·겨울 감축은 시작일만 정하면 종료일이 방학 시작 전날로 자동 설정됩니다. <b>전담수업 마무리</b>는 과목(영어·과학·체육·직접적기)을 고르고 시작일(클릭한 날짜)·종료일(방학 전날 자동)과 매일/매주·요일 체크로 표시할 날만 정하면 달력에 투명줄로 반영됩니다. 여러 과목은 줄을 추가하세요.</p>
+      <p><strong>9. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러오면 반별로 인식합니다(글자가 들어 있는 PDF만 가능, 스캔본·사진은 불가). 전담과목을 일괄 선택하고 칸을 눌러 예외를 고친 뒤, 제외 요일·교시·블록을 피해 강사 수만큼 동시 배정합니다. 반별 배정 시수는 <b>1·2·3시간</b>(3시간은 2시간 묶음 + 1시간)이며, 강사별 시수 계산과 엑셀·한글용 문서·인쇄 배포를 지원합니다. <code>↩ 되돌리기</code>로 직전 자동배정을 취소할 수 있습니다(새로고침하면 기록 사라짐). 아내 시간표에서도 전담 시간을 같은 방식으로 표시합니다.</p>
+      <p><strong>10. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -2076,7 +2090,7 @@ function toggleCalColMode(){
   renderCalendar();
 }
 function syncCalColModeBtn(){
-  const isFriSun = state.settings?.calColMode === 'fri-sun';
+  const isFriSun = false;
   const btn = document.getElementById('btn-col-mode');
   if(btn){
     btn.classList.toggle('active', isFriSun);
@@ -2109,18 +2123,84 @@ function onPeriodInputChange(arr, idx, newPeriodVal){
 }
 
 const NAV_IDS = ['main','work','memo','att','sub','acad','counsel','trip','child','wife','grade'];
+function getCustomTabs(){ return Array.isArray(state.settings.customTabs) ? state.settings.customTabs : []; }
+function getHiddenTabs(){ return Array.isArray(state.settings.hiddenTabs) ? state.settings.hiddenTabs : []; }
+function getAllTabIds(){
+  return [...NAV_IDS.filter(id=>id==='main' || !getHiddenTabs().includes(id)), ...getCustomTabs().map(t=>t.id)];
+}
 function getTabLabel(id){
+  const ct = getCustomTabs().find(t=>t.id===id);
+  if(ct) return ct.label;
   return (state.settings?.tabLabels && state.settings.tabLabels[id]) || DEFAULT_TAB_LABELS[id] || id;
 }
 let tabReorderMode = false;
 function getNavOrder(){
+  const all = getAllTabIds();
   const saved = Array.isArray(state.settings && state.settings.tabOrder) ? state.settings.tabOrder : [];
   const seen = new Set(), out = [];
-  saved.forEach(id=>{ if(NAV_IDS.includes(id) && !seen.has(id)){ seen.add(id); out.push(id); } });
-  NAV_IDS.forEach(id=>{ if(!seen.has(id)) out.push(id); });
+  saved.forEach(id=>{ if(all.includes(id) && !seen.has(id)){ seen.add(id); out.push(id); } });
+  all.forEach(id=>{ if(!seen.has(id)) out.push(id); });
   return out;
 }
+/* 직접 만든 탭: 메모장 형태의 패널을 자동 생성 */
+function ensureCustomPanels(){
+  const host = document.getElementById('panel-main')?.parentElement; if(!host) return;
+  const customs = getCustomTabs();
+  host.querySelectorAll('.right-panel-wrap[data-custom]').forEach(el=>{
+    if(!customs.some(t=>'panel-'+t.id===el.id)) el.remove();
+  });
+  customs.forEach(t=>{
+    let el = document.getElementById('panel-'+t.id);
+    if(!el){
+      el = document.createElement('div');
+      el.id = 'panel-'+t.id; el.className = 'right-panel-wrap box'; el.setAttribute('data-custom','1');
+      el.innerHTML = `<div class="box-head"><strong class="cx-title"></strong>
+          <div class="row"><button class="sm danger" onclick="batchDeleteCustomTab('${t.id}')">일괄삭제</button></div></div>
+        <div style="padding:12px 14px;"><textarea style="width:100%; min-height:380px; padding:10px; font-size:13.5px; line-height:1.6; border:1px solid var(--border); border-radius:8px;" placeholder="자유롭게 기록하세요. 자동 저장됩니다." oninput="updateCustomTabText('${t.id}', this.value)"></textarea></div>`;
+      host.appendChild(el);
+    }
+    el.querySelector('.cx-title').textContent = t.label;
+    const ta = el.querySelector('textarea');
+    if(ta && document.activeElement!==ta && ta.value!==(t.text||'')) ta.value = t.text||'';
+  });
+}
+function updateCustomTabText(id, val){
+  const t = getCustomTabs().find(x=>x.id===id); if(!t) return;
+  t.text = val; persistState();
+}
+function batchDeleteCustomTab(id){
+  const t = getCustomTabs().find(x=>x.id===id); if(!t) return;
+  if(!confirm(`"${t.label}" 탭의 내용을 모두 지울까요? (↩ 되돌리기 가능)`)) return;
+  pushUndoSnapshot(); t.text=''; persistState(); ensureCustomPanels();
+  const ta = document.querySelector('#panel-'+id+' textarea'); if(ta) ta.value='';
+}
+function addCustomTab(){
+  const inp = document.getElementById('set-new-tab-name');
+  const name = (inp.value||'').trim(); if(!name) return inp.focus();
+  pushUndoSnapshot();
+  if(!Array.isArray(state.settings.customTabs)) state.settings.customTabs = [];
+  state.settings.customTabs.push({id:'cx_'+Date.now(), label:name, text:''});
+  persistState(); renderNavTabs(); openSettingsModal();
+}
+function removeNavTab(id){
+  if(id==='main') return;
+  const isCustom = getCustomTabs().some(t=>t.id===id);
+  if(!confirm(isCustom ? `"${getTabLabel(id)}" 탭을 삭제할까요? 탭에 적은 내용도 함께 사라집니다.` : `"${getTabLabel(id)}" 탭을 상단에서 숨길까요? (설정에서 언제든 복원할 수 있고, 데이터는 지워지지 않습니다)`)) return;
+  pushUndoSnapshot();
+  if(isCustom) state.settings.customTabs = getCustomTabs().filter(t=>t.id!==id);
+  else state.settings.hiddenTabs = [...new Set([...getHiddenTabs(), id])];
+  state.settings.tabOrder = (state.settings.tabOrder||[]).filter(x=>x!==id);
+  persistState();
+  if(activeNavTab===id) activeNavTab='main';
+  renderNavTabs(); switchNavTab(activeNavTab); openSettingsModal();
+}
+function restoreNavTab(id){
+  pushUndoSnapshot();
+  state.settings.hiddenTabs = getHiddenTabs().filter(x=>x!==id);
+  persistState(); renderNavTabs(); openSettingsModal();
+}
 function renderNavTabs(){
+  ensureCustomPanels();
   const nav = document.getElementById('main-nav-tabs');
   const order = getNavOrder();
   nav.innerHTML = order.map((id,i)=>{
@@ -2158,7 +2238,7 @@ function shiftNavTab(id, dir){
 }
 function resetTabOrder(){
   pushUndoSnapshot();
-  state.settings.tabOrder = [...NAV_IDS];
+  state.settings.tabOrder = getAllTabIds();
   persistState();
   renderNavTabs();
   openSettingsModal();
@@ -2206,7 +2286,9 @@ function promptRenameTab(id){
   const trimmed = next.trim();
   if(!trimmed) return;
   pushUndoSnapshot();
-  state.settings.tabLabels = {...DEFAULT_TAB_LABELS, ...(state.settings.tabLabels||{}), [id]: trimmed};
+  const ctRen = getCustomTabs().find(t=>t.id===id);
+  if(ctRen) ctRen.label = trimmed;
+  else state.settings.tabLabels = {...DEFAULT_TAB_LABELS, ...(state.settings.tabLabels||{}), [id]: trimmed};
   persistState();
   renderNavTabs();
 }
@@ -2358,7 +2440,7 @@ const SECTORS = [
   {id:'todo',    name:'✅ 할 일'},
   {id:'vac',     name:'🏖️ 방학·학사 표시'}
 ];
-const SECTOR_DEFAULT = {event:true, work:true, sub:true, att:false, counsel:false, todo:true, vac:true};
+const SECTOR_DEFAULT = {event:true, work:true, sub:true, att:false, counsel:true, todo:true, vac:true};
 let sectorState = (function(){
   const st = {...SECTOR_DEFAULT};
   try {
@@ -2377,18 +2459,33 @@ function getAttendanceItemsOnDate(ymd){
   }));
 }
 function getCounselItemsOnDate(ymd){
-  return ((state.counsel && state.counsel.records) || []).filter(r=>r.date === ymd).map((r,i)=>({
-    id:'cou_cal_'+(r.id || (ymd+'_'+i)), important:(!!r.important || (/방문/.test(r.method||'') && !r.done)), startDate:ymd, endDate:ymd,
-    title:(/방문/.test(r.method||'') ? '🏫 방문상담 ' : '상담 ')+(r.student||'')+(r.done ? ' (완료)' : ''),
-    category:'상담', color:'#7c3aed', time:r.time||'', place:r.method||'',
-    memo:[r.parent, r.phone].filter(Boolean).join(' '), repeat:'none', isCounsel:true
-  }));
+  return ((state.counsel && state.counsel.records) || []).filter(r=>r.date === ymd && !r.done && r.student).map(r=>{
+    if(!r.id) r.id = 'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+    return {
+      id:'cou_cal_'+r.id, _csId:r.id, important:(!!r.important || /방문/.test(r.method||'')), startDate:ymd, endDate:ymd,
+      title:(/방문/.test(r.method||'') ? '🏫 방문상담 ' : '상담 ')+(r.student||''),
+      category:'상담', color:'#7c3aed', time:r.time||'', place:r.method||'',
+      memo:[r.parent?('학부모 '+r.parent):'', r.phone||'', r.memo||''].filter(Boolean).join(' · '), repeat:'none', isCounsel:true
+    };
+  });
+}
+function completeCounselItem(csId){
+  const r = state.counsel.records.find(x=>x.id===csId); if(!r) return;
+  pushUndoSnapshot(); r.done = true; persistState();
+  renderCalendar(); renderDayPanel(); if(activeNavTab==='counsel') renderCounselTab();
+  if(document.getElementById('modal-day-detail')?.classList.contains('open')) renderDayDetail();
+}
+function deleteCounselItem(csId){
+  if(!confirm('이 상담 일정을 삭제할까요? (학부모상담 목록에서도 삭제됩니다)')) return;
+  pushUndoSnapshot(); state.counsel.records = state.counsel.records.filter(x=>x.id!==csId); persistState();
+  renderCalendar(); renderDayPanel(); if(activeNavTab==='counsel') renderCounselTab();
+  if(document.getElementById('modal-day-detail')?.classList.contains('open')) renderDayDetail();
 }
 /* opts.all : 보기 필터·구분 필터를 무시 (주간표 인쇄용), opts.extras : 출결·상담도 포함 */
 function getEventsOnDate(ymd, opts){
   opts = opts || {};
   const filterCat = opts.all ? '' : (document.getElementById('filter-cat')?.value || 'ALL').trim();
-  const on = k => opts.all ? ((k==='att' || k==='counsel') ? !!opts.extras : true) : sectorOn(k);
+  const on = k => opts.all ? (k==='att' ? !!opts.extras : (k==='counsel' ? (!!opts.extras || !!opts.counsel) : true)) : sectorOn(k);
   const combined = [
     ...(on('event') ? state.events.filter(ev=>occursOnDate(ev, ymd)).map(ev=>({...ev, title:stripBracketPrefix(ev.title)})) : []),
     ...(on('work') ? getWorkMeetingsOnDate(ymd) : []),
@@ -2396,7 +2493,7 @@ function getEventsOnDate(ymd, opts){
     ...(on('att') ? getAttendanceItemsOnDate(ymd) : []),
     ...(on('counsel') ? getCounselItemsOnDate(ymd) : [])
   ];
-  const rank = ev => ev.isSub ? (/^(보결|강사)/.test(ev.reason||'') ? 0 : 1) : 2;
+  const rank = ev => ev.isSub ? (/^(보결|강사)/.test(ev.reason||'') ? 0 : 1) : (ev.isCounsel ? 1 : 2);
   combined.sort((a,b)=>((b.important?1:0)-(a.important?1:0)) || (rank(a)-rank(b)));
   if(!filterCat || filterCat.toUpperCase()==='ALL') return combined;
   return combined.filter(ev=>(ev.category||'').toLowerCase().includes(filterCat.toLowerCase()));
@@ -2513,6 +2610,54 @@ function saveBatchEvent(){
   renderCalendar(); renderDayPanel();
 }
 
+/* ===== 월간 인쇄 (A4 가로) ===== */
+function printHtmlDoc(html){
+  let f = document.getElementById('print-frame'); if(f) f.remove();
+  f = document.createElement('iframe'); f.id='print-frame';
+  f.style.cssText = 'position:fixed; right:0; bottom:0; width:0; height:0; border:0;';
+  document.body.appendChild(f);
+  const d = f.contentWindow.document; d.open(); d.write(html); d.close();
+  setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ alert('인쇄 창을 열 수 없습니다.'); } }, 350);
+}
+function buildMonthPrintHtml(){
+  const esc = escapeHtml;
+  const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
+  const first = new Date(y,m,1), last = new Date(y,m+1,0);
+  const startOff = first.getDay(), total = Math.ceil((startOff + last.getDate())/7)*7;
+  const css = `<style>
+    @page { size:A4 landscape; margin:9mm; }
+    body{ font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; color:#111; margin:0; }
+    h1{ font-size:17px; margin:0 0 6px; text-align:center; }
+    table{ width:100%; border-collapse:collapse; table-layout:fixed; }
+    th,td{ border:1px solid #666; vertical-align:top; padding:3px 4px; font-size:10px; }
+    th{ background:#e8edf5; font-size:11px; }
+    .d{ font-weight:700; font-size:11px; } .sun{ color:#c0262d; } .sat{ color:#1d4ed8; }
+    .hol{ color:#c0262d; font-size:9px; } .it{ line-height:1.35; word-break:keep-all; } .grey{ background:#f5f5f5; }
+    .sub{ font-weight:700; } .td{ color:#555; }
+  </style>`;
+  let rows = '';
+  for(let i=0;i<total;i+=7){
+    rows += '<tr style="height:'+(total>35?'24':'30')+'mm;">';
+    for(let j=0;j<7;j++){
+      const dn = i+j-startOff+1;
+      if(dn<1 || dn>last.getDate()){ rows += '<td class="grey"></td>'; continue; }
+      const ymd = toYMD(new Date(y,m,dn));
+      const hol = KOREAN_HOLIDAYS[ymd];
+      const cls = (j===0||hol)?'sun':(j===6?'sat':'');
+      const items = getEventsOnDate(ymd, {all:true, counsel:true}).map(ev=>{
+        const t = ev.time ? ` <span class="td">${esc(ev.time)}</span>` : '';
+        return `<div class="it ${ev.isSub?'sub':''}">• ${esc(ev.title)}${t}</div>`;
+      }).join('');
+      rows += `<td><div class="d ${cls}">${dn} ${hol?`<span class="hol">${esc(hol)}</span>`:''}</div>${items}</td>`;
+    }
+    rows += '</tr>';
+  }
+  return `<!doctype html><html><head><meta charset="utf-8"><title>월간 일정</title>${css}</head><body>
+    <h1>${y}년 ${m+1}월 일정표</h1>
+    <table><thead><tr>${DAYS_KO.map((d,i)=>`<th class="${i===0?'sun':i===6?'sat':''}">${d}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></body></html>`;
+}
+function printMonth(){ printHtmlDoc(buildMonthPrintHtml()); }
+
 function renderCalendar(){
   applyCalScaleStyle();
   syncCalColModeBtn();
@@ -2525,7 +2670,7 @@ function renderCalendar(){
   }
   grid.style.display='grid'; listView.style.display='none';
 
-  const isFriSun = state.settings?.calColMode === 'fri-sun';
+  const isFriSun = false;
   grid.classList.toggle('fri-sun-mode', isFriSun);
 
   const firstDow = new Date(y,m,1).getDay();
@@ -2584,7 +2729,7 @@ function renderCalendar(){
     const maxKw = isFriSun ? Math.max(preset.maxKw, 4) : preset.maxKw;
     evs.slice(0,maxKw).forEach(ev=>{
       const draggableAttr = (ev.isWorkMeeting || ev.isSub || ev.isAtt || ev.isCounsel) ? '' : `draggable="true" ondragstart="onEventDragStart(event,'${ev.id}')"`;
-      kwHtml += `<div class="cal-kw${ev.important?' imp':''}" ${draggableAttr} onclick="event.stopPropagation(); selectDate('${ymd}'); toggleEventExpand('${ev.id}')" title="${escapeHtml(ev.title)}"><span class="dot" style="background:${ev.important?'#dc2626':(ev.color||'#2563eb')}"></span><span>${escapeHtml(ev.title)}</span></div>`;
+      kwHtml += `<div class="cal-kw${ev.important?' imp':''}" ${draggableAttr} onclick="event.stopPropagation(); if(calDblCheck('${ymd}')) return; selectDate('${ymd}'); toggleEventExpand('${ev.id}')" title="${escapeHtml(ev.title)}"><span class="dot" style="background:${ev.important?'#dc2626':(ev.color||'#2563eb')}"></span><span>${escapeHtml(ev.title)}</span></div>`;
     });
     if(evs.length>maxKw) kwHtml += `<div style="font-size:10px; color:var(--muted); font-weight:700;">+${evs.length-maxKw}건</div>`;
 
@@ -2629,6 +2774,16 @@ function goToday(){
   renderCalendar(); renderDayPanel(); renderTodos(); renderActivePanel();
 }
 let _lastCalClick = {ymd:'', t:0};
+function calDblCheck(ymd){
+  const nowT = Date.now();
+  if(!multiSelectMode && _lastCalClick.ymd===ymd && nowT-_lastCalClick.t<450){
+    _lastCalClick = {ymd:'', t:0};
+    openDayDetail(ymd);
+    return true;
+  }
+  _lastCalClick = {ymd, t:nowT};
+  return false;
+}
 function handleCalCellClick(ymd){
   /* 같은 날짜를 0.45초 안에 두 번 누르면(더블클릭/두 번 탭) 그날 상세 보기 */
   const nowT = Date.now();
@@ -2735,7 +2890,9 @@ function renderDayPanel(){
       } else if(ev.isAtt){
         actionBtns = `<button class="sm" onclick="event.stopPropagation(); switchNavTab('att');">출결탭</button>`;
       } else if(ev.isCounsel){
-        actionBtns = `<button class="sm" onclick="event.stopPropagation(); switchNavTab('counsel');">상담탭</button>`;
+        actionBtns = `<button class="sm" onclick="event.stopPropagation(); completeCounselItem('${ev._csId}')">✔ 상담완료</button>
+           <button class="sm" onclick="event.stopPropagation(); switchNavTab('counsel');">상담탭</button>
+           <button class="sm danger" onclick="event.stopPropagation(); deleteCounselItem('${ev._csId}')">삭제</button>`;
       } else {
         actionBtns = `<button class="sm" onclick="event.stopPropagation(); copyEvent('${ev.id}')">복사</button>
            <button class="sm" onclick="event.stopPropagation(); openEditEvent('${ev.id}')">수정</button>
@@ -4871,6 +5028,14 @@ function planInstOnce(P, rng, att){
   for(const ci of order){
     if(H === 1){
       if(!placeOne(ci)) unassigned[ci] = 1;
+    } else if(H === 3){
+      let ok = P.place === 'block' ? tryBlock(ci) : (P.place === 'split' ? trySplit(ci) : (tryBlock(ci) || trySplit(ci)));
+      let got = ok ? 2 : 0;
+      if(!ok && P.place === 'block'){ unassigned[ci] = 3; }
+      else {
+        while(got < 3 && placeOne(ci)) got++;
+        unassigned[ci] = 3 - got;
+      }
     } else {
       let ok = false;
       if(P.place === 'block') ok = tryBlock(ci);
@@ -4969,6 +5134,16 @@ function rerunInstructorOther(){
   cfg.seed = (Number(cfg.seed)||0) + 1;
   runInstructorSchedule();
 }
+let _instUndo = null;
+function undoInstructorSchedule(){
+  if(!_instUndo){ alert('되돌릴 전담피해 자동배정 기록이 없습니다. (자동배정을 실행한 뒤에 사용할 수 있어요)'); return; }
+  pushUndoSnapshot();
+  (state.grade.classes||[]).forEach((c,i)=>{ const u=_instUndo.marks[i]; c.instMarks = u ? u.m : {}; c.instNo = u ? u.n : {}; });
+  state.substitutes = _instUndo.subs;
+  _instUndo = null;
+  const pv = document.getElementById('inst-result-preview'); if(pv) pv.textContent = '직전 자동배정을 되돌렸습니다.';
+  persistState(); renderGradeTab(); renderSubTab(); renderCalendar(); renderDayPanel();
+}
 function runInstructorSchedule(){
   const title = (document.getElementById('inst-title')?.value || '').trim() || '강사 수업';
   const mode = document.getElementById('inst-assign-mode')?.value || 'avoid1';
@@ -4984,6 +5159,10 @@ function runInstructorSchedule(){
   const lines = [];
 
   pushUndoSnapshot();
+  _instUndo = {
+    marks: classes.map(c=>JSON.parse(JSON.stringify({m:c.instMarks||{}, n:c.instNo||{}}))),
+    subs: JSON.parse(JSON.stringify(state.substitutes||[]))
+  };
   if(mode === 'manual'){
     const conflicts = assignManualInstNumbers(N);
     classes.forEach(cls=>{
@@ -4993,7 +5172,7 @@ function runInstructorSchedule(){
     lines.push(`직접 선택한 강사칸 ${cnt}칸에 강사 번호를 배정했습니다. (강사 ${N}명)`);
     if(conflicts.length) lines.push(`⚠ 강사 ${N}명이 부족해 번호를 못 준 칸: ${conflicts.join(', ')}`);
   } else {
-    const hours = mode === 'avoid2' ? 2 : 1;
+    const hours = mode === 'avoid3' ? 3 : (mode === 'avoid2' ? 2 : 1);
     const P = {classes, N, hours, place:cfg.place, exDows, exPers, exBlocks:new Set(cfg.exBlocks), periods:gradePeriods(), seed:Number(cfg.seed)||0};
     if(!classes.length){ alert('반 시간표가 없습니다.'); return; }
     const res = planInstructors(P);
@@ -5002,7 +5181,7 @@ function runInstructorSchedule(){
       res.out[ci].forEach(s=>{ cls.instMarks[s.key] = title; cls.instNo[s.key] = s.inst; });
       const placed = res.out[ci].slice().sort((a,b)=>INST_DOWS.findIndex(d=>d.key===a.dk)-INST_DOWS.findIndex(d=>d.key===b.dk) || a.p-b.p);
       let line = `${cls.className}: ${placed.length ? placed.map(s=>`${s.ko} ${s.p}교시(${instName(s.inst)})`).join(', ') : '배정 못함'}`;
-      if(res.unassigned[ci]) line += ` ⚠ ${res.unassigned[ci]}시간 미배정` + (hours===2 && cfg.place==='block' ? ' (연속 블록 불가)' : ' (빈 슬롯 부족)');
+      if(res.unassigned[ci]) line += ` ⚠ ${res.unassigned[ci]}시간 미배정` + (hours>=2 && cfg.place==='block' ? ' (연속 블록 불가)' : ' (빈 슬롯 부족)');
       lines.push(line);
     });
     const placedTotal = res.out.reduce((x,a)=>x+a.length,0);
@@ -5497,7 +5676,7 @@ function renderDayDetail(){
   const ymd = dayDetailYmd || selectedDate;
   const hol = KOREAN_HOLIDAYS[ymd];
   document.getElementById('dd-title').textContent = `${ymd} (${getDowKo(ymd)}) ${hol ? '· '+hol : ''} 일정`;
-  const evs = getEventsOnDate(ymd).filter(e=>!e.isAtt);
+  const evs = getEventsOnDate(ymd, {all:true, counsel:true});
   const todos = getTodosForDate(ymd);
   const atts = (state.attendance||[]).filter(r=>ymd>=r.startDate && ymd<=(r.endDate||r.startDate));
   const card = (color, inner, btns)=>`<div class="sched-item" style="border-left-color:${color}; margin:0;"><div class="row" style="justify-content:space-between; gap:6px;"><div style="min-width:0;">${inner}</div><div class="row" style="gap:4px; flex-shrink:0;">${btns}</div></div></div>`;
@@ -5509,7 +5688,7 @@ function renderDayDetail(){
       let btns;
       if(ev.isSub) btns = `<button class="sm danger" onclick="deleteDayDetailItem('sub','${ev.id.replace('sub_cal_','')}')">삭제</button>`;
       else if(ev.isWorkMeeting) btns = `<button class="sm danger" onclick="deleteDayDetailItem('wm','${ev._wmId}')">삭제</button>`;
-      else if(ev.isCounsel) btns = '';
+      else if(ev.isCounsel) btns = `<button class="sm" onclick="completeCounselItem('${ev._csId}')">✔ 완료</button><button class="sm danger" onclick="deleteCounselItem('${ev._csId}')">삭제</button>`;
       else btns = `<button class="sm" onclick="closeModal('modal-day-detail'); copyEvent('${ev.id}')">복사</button><button class="sm" onclick="closeModal('modal-day-detail'); openEditEvent('${ev.id}')">수정</button><button class="sm danger" onclick="deleteDayDetailItem('ev','${ev.id}')">삭제</button>`;
       btns = `<button class="sm ${ev.important?'imp-on':''}" onclick="toggleImportant('${ev.id}'); renderDayDetail();">${ev.important?'🔴 강조중':'강조'}</button>` + btns;
       return card(ev.important?'#dc2626':(ev.color||'#2563eb'), inner, btns);
@@ -5556,7 +5735,7 @@ function addDayDetailEvent(){
 }
 function openFullDayPopup(){
   document.getElementById('fullday-title').textContent = `${selectedDate} (${getDowKo(selectedDate)}) 전체 일정 보기`;
-  const evs = getEventsOnDate(selectedDate);
+  const evs = getEventsOnDate(selectedDate, {all:true, counsel:true});
   const wms = (state.workMeetings||[]).filter(w=>workMeetingOccursOn(w, selectedDate));
   const todos = getTodosForDate(selectedDate);
   document.getElementById('fullday-body').innerHTML = `
@@ -5617,15 +5796,25 @@ function openSettingsModal(){
   document.getElementById('set-wife').value = state.settings.wifeName || '';
   document.getElementById('set-fb-path').value = getFbPath();
   const grid = document.getElementById('set-tab-labels-grid');
-  grid.innerHTML = getNavOrder().map(id=>`<div class="field">
-    <label>${escapeHtml(DEFAULT_TAB_LABELS[id])}</label>
-    <input type="text" data-tab-id="${id}" value="${escapeHtml(getTabLabel(id))}" />
-  </div>`).join('');
+  grid.innerHTML = getNavOrder().map(id=>{
+    const isCustom = getCustomTabs().some(t=>t.id===id);
+    return `<div class="field">
+    <label>${escapeHtml(isCustom ? '직접 만든 탭' : DEFAULT_TAB_LABELS[id])}</label>
+    <div class="row" style="gap:4px; flex-wrap:nowrap;">
+      <input type="text" data-tab-id="${id}" value="${escapeHtml(getTabLabel(id))}" style="flex:1; min-width:0;" />
+      ${id==='main' ? '' : `<button type="button" class="sm danger" onclick="removeNavTab('${id}')" title="이 탭 삭제">삭제</button>`}
+    </div>
+  </div>`;}).join('');
+  const hid = getHiddenTabs().filter(id=>NAV_IDS.includes(id));
+  document.getElementById('set-hidden-tabs').innerHTML = hid.length
+    ? '<strong>삭제한 탭 복원:</strong>' + hid.map(id=>`<button type="button" class="sm" onclick="restoreNavTab('${id}')">+ ${escapeHtml(DEFAULT_TAB_LABELS[id])}</button>`).join('')
+    : '';
   document.getElementById('modal-settings').classList.add('open');
 }
 function resetTabLabels(){
   document.querySelectorAll('#set-tab-labels-grid input[data-tab-id]').forEach(inp=>{
     const id = inp.dataset.tabId;
+    if(getCustomTabs().some(t=>t.id===id)) return;
     inp.value = DEFAULT_TAB_LABELS[id] || id;
   });
 }
@@ -5640,6 +5829,8 @@ function saveSettings(){
   document.querySelectorAll('#set-tab-labels-grid input[data-tab-id]').forEach(inp=>{
     const id = inp.dataset.tabId;
     const val = inp.value.trim();
+    const ct = getCustomTabs().find(t=>t.id===id);
+    if(ct){ if(val) ct.label = val; return; }
     if(val) nextLabels[id] = val;
   });
   state.settings.tabLabels = nextLabels;
@@ -5894,6 +6085,7 @@ function renderWeeklyPrint(){
       <label><input type="checkbox" ${wpTodo?'checked':''} onchange="wpTodo=this.checked; renderWeeklyPrint();" /> 할 일 포함</label>
       <label><input type="checkbox" ${wpExtra?'checked':''} onchange="wpExtra=this.checked; renderWeeklyPrint();" /> 출결·상담 포함</label>
       <span style="flex:1;"></span>
+      <button class="sm" onclick="printMonth()">📅 월간 인쇄</button>
       <button class="sm primary" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
       <button class="sm" onclick="closeWeeklyPrint()">✕ 닫기</button>
     </div>
