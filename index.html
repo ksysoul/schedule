@@ -1775,7 +1775,7 @@ function defaultState(){
     },
     counsel:{
       records:[
-        {id:'c1', date:today, student:'김민준', parent:'김OO 어머니', time:'16:00', phone:'010-1234-5678', method:'전화', done:false}
+        {id:'c1', date:today, student:'김민준', parent:'김OO 어머니', time:'16:00', phone:'[PHONE_NUMBER]', method:'전화', done:false}
       ]
     },
     trips:[
@@ -4283,7 +4283,7 @@ function renderCounselTab(){
     <td><input type="text" class="${r.done?'counsel-done-txt':''}" value="${escapeHtml(r.student||'')}" placeholder="학생명" onchange="${F(i,'student')}" /></td>
     <td><input type="text" class="${r.done?'counsel-done-txt':''}" value="${escapeHtml(r.parent||'')}" placeholder="학부모" onchange="${F(i,'parent')}" /></td>
     <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.time||'')}" placeholder="14:30~14:50" onchange="${F(i,'time')}" /></td>
-    <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.phone||'')}" placeholder="010-0000-0000" onchange="${F(i,'phone')}" /></td>
+    <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.phone||'')}" placeholder="[PHONE_NUMBER]" onchange="${F(i,'phone')}" /></td>
     <td><select class="${/방문/.test(r.method||'') ? 'visit-sel' : ''}" style="width:100%; min-width:58px;" onchange="${F(i,'method')} renderCounselTab(); renderCalendar(); renderDayPanel();"><option value="" ${!r.method?'selected':''}>-</option><option value="방문" ${r.method==='방문'?'selected':''}>방문</option><option value="전화" ${r.method==='전화'?'selected':''}>전화</option></select></td>
     <td><input class="left-align" type="text" value="${escapeHtml(r.memo||'')}" placeholder="상담내용 간단히" onchange="${F(i,'memo')}" /></td>
     <td>
@@ -4309,7 +4309,7 @@ function postponeCounsel(idx, days){
 function downloadCounselTemplateExcel(){
   downloadExcelFromRows('학부모상담_양식.xlsx', '상담', [
     ['신청날짜','상담시간','신청자명','학생명','전화번호','상담방법','비고'],
-    [selectedDate,'16:00 ~ 16:20','김OO','김민준','010-1234-5678','전화','']
+    [selectedDate,'16:00 ~ 16:20','김OO','김민준','[PHONE_NUMBER]','전화','']
   ]);
 }
 function normCounselDate(v){
@@ -4616,10 +4616,17 @@ function saveWife(){ pushUndoSnapshot(); persistState(); renderWifeTab(); render
 /* ===== 아내 시간표 : 전담 토글 (학년 시간표와 동일 방식) ===== */
 function wifeApplySelectedSpec(){
   const w = state.wife, sel = new Set(w.selectedSpecSubjects || []);
+  const allSubjSet = new Set(w.specSubjects || []);
   w.specMarks = w.specMarks || {};
   (w.timetable||[]).forEach((r,i)=>{
     const p = r.period || (i+1);
-    INST_DOWS.forEach(d=>{ const v = String(r[d.key]||'').trim(); if(v && sel.has(v)) w.specMarks[`${p}_${d.key}`] = true; });
+    INST_DOWS.forEach(d=>{
+      const v = String(r[d.key]||'').trim();
+      if(!v) return;
+      const key = `${p}_${d.key}`;
+      if(sel.has(v)) w.specMarks[key] = true;
+      else if(allSubjSet.has(v)) delete w.specMarks[key];
+    });
   });
 }
 function wifeToggleSelectSpecSubject(idx){
@@ -4740,6 +4747,7 @@ function toggleSelectSpecSubject(subj){
 }
 function applySelectedSpecSubjectsToClasses(){
   const selSet = new Set(state.grade.selectedSpecSubjects || []);
+  const allSubjSet = new Set(state.grade.specSubjects || []);
   const dowKeys = ['mon','tue','wed','thu','fri'];
   (state.grade.classes||[]).forEach(cls=>{
     cls.specMarks = cls.specMarks || {};
@@ -4750,6 +4758,7 @@ function applySelectedSpecSubjectsToClasses(){
         if(!cellVal) return;
         const key = `${p}_${dk}`;
         if(selSet.has(cellVal)) cls.specMarks[key] = true;
+        else if(allSubjSet.has(cellVal)) delete cls.specMarks[key];
       });
     });
   });
