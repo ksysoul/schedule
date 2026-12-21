@@ -100,6 +100,7 @@
   .vac-ribbon.wife-only { background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); color:#b45309; }
   .vac-ribbon.work-ribbon { background:rgba(13,148,136,0.18); border:1px solid rgba(13,148,136,0.5); color:#0f766e; opacity:1; }
   .vac-ribbon.wife-work-ribbon { background:rgba(236,72,153,0.14); border:1px solid rgba(219,39,119,0.45); color:#be185d; opacity:1; }
+  .vac-ribbon.closed-ribbon { background:rgba(100,116,139,0.18); border:1px solid rgba(71,85,105,0.5); color:#334155; opacity:1; }
   .vac-ribbon.cut-ribbon { background:rgba(244,63,94,0.14); border:1px dashed rgba(225,29,72,0.45); color:#be123c; }
   .vac-ribbon.spec-ribbon { background:rgba(20,184,166,0.13); border:1px dashed rgba(13,148,136,0.45); color:#0f766e; }
   .vac-ribbon-tag { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -968,6 +969,15 @@
               </div>
               <div id="my-vac-work-list" style="display:flex; flex-direction:column; gap:5px;"></div>
             </div>
+          </div>
+
+          <div class="card" style="padding:11px;">
+            <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+              <strong>🚫 휴업일 (재량휴업일·개교기념일 등)</strong>
+              <button class="sm" onclick="addClosedDay()">+ 휴업일 추가</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">D-day의 '출근일만 계산'에서 제외됩니다. (일반 일정의 구분이 '휴업'·'휴일'이거나 제목에 '휴업'이 들어간 날도 자동 제외)</div>
+            <div id="closed-day-list" style="display:flex; flex-direction:column; gap:5px;"></div>
           </div>
 
           <div class="card" style="padding:11px;">
@@ -1852,6 +1862,7 @@ function normalizeState(p){
 
   const mergedAcad = {...base.academic, ...(p.academic||{})};
   if(!Array.isArray(mergedAcad.myVacationWorkDays)) mergedAcad.myVacationWorkDays = [];
+  if(!Array.isArray(mergedAcad.closedDays)) mergedAcad.closedDays = [];
   if(!Array.isArray(mergedWife.workDays)) mergedWife.workDays = [];
   const _ps = p.settings || {};
   const _tl = {...DEFAULT_TAB_LABELS, ...(_ps.tabLabels||{})};
@@ -2339,15 +2350,52 @@ function switchSubTab(sub){
   if(sub==='todo') renderTodos();
 }
 
+/* 출근일 판정: 주말·공휴일·휴업일(학사 휴업일 목록/휴업 일정)·방학 제외, 단 '방학 중 출근일'로 등록한 날은 포함 */
+function isClosedByEvent(ymd){
+  return (state.events||[]).some(ev=>{
+    const cat = ev.category||'', t = ev.title||'';
+    if(!(cat.includes('휴업') || cat.includes('휴일') || t.includes('휴업'))) return false;
+    try{ return occursOnDate(ev, ymd); }catch(e){ return false; }
+  });
+}
+function isMyWorkday(ymd){
+  const v = getVacationInfoOnDate(ymd);
+  if(v.myWork) return true;
+  const dow = parseYMD(ymd).getDay();
+  if(dow===0 || dow===6) return false;
+  if(KOREAN_HOLIDAYS[ymd]) return false;
+  if(v.closed || isClosedByEvent(ymd)) return false;
+  if(v.schoolSummer || v.schoolWinter) return false;
+  return true;
+}
+/* 오늘 다음 날부터 목표일까지(목표일 포함) 출근일 수. 지난 날짜는 목표일 다음 날~오늘 */
+function countWorkdaysBetween(fromYmd, toYmd){
+  let a = fromYmd, b = toYmd, sign = 1;
+  if(a > b){ a = toYmd; b = fromYmd; sign = -1; }
+  let n = 0, cur = addDaysYMD(a, 1), guard = 0;
+  while(cur <= b && guard++ < 1500){ if(isMyWorkday(cur)) n++; cur = addDaysYMD(cur, 1); }
+  return n * sign;
+}
+function toggleDdayMode(id){
+  const d = state.ddays.find(x=>x.id===id); if(!d) return;
+  pushUndoSnapshot();
+  d.workOnly = !d.workOnly;
+  persistState(); renderTopDdays();
+}
 function renderTopDdays(){
   const wrap = document.getElementById('top-dday-chips');
+  if(!wrap) return;
   const today = toYMD(new Date());
   const t0 = parseYMD(today);
   if(!state.ddays.length){ wrap.innerHTML='<span style="font-size:12px; color:var(--muted);">등록된 D-day가 없습니다.</span>'; return; }
   wrap.innerHTML = state.ddays.map(d=>{
-    const diff = Math.round((parseYMD(d.date)-t0)/86400000);
-    const lbl = diff===0 ? 'D-Day' : diff>0 ? `D-${diff}` : `D+${Math.abs(diff)}`;
-    return `<span class="dday-chip">${escapeHtml(d.title)} <strong>${lbl}</strong> <span style="cursor:pointer; margin-left:2px;" onclick="removeDday('${d.id}')">×</span></span>`;
+    let diff;
+    if(d.workOnly) diff = countWorkdaysBetween(today, d.date);
+    else diff = Math.round((parseYMD(d.date)-t0)/86400000);
+    const lbl = d.date===today ? 'D-Day' : (diff===0 && d.workOnly ? (d.date>today?'D-0':'D+0') : (diff>0 ? `D-${diff}` : (diff===0 ? 'D-Day' : `D+${Math.abs(diff)}`)));
+    const tag = d.workOnly ? `<span title="클릭하면 일반 날짜 계산으로 바꿉니다" style="cursor:pointer; font-size:10.5px; background:#dcfce7; color:#166534; border-radius:999px; padding:0 6px;" onclick="toggleDdayMode('${d.id}')">출근일만</span>`
+                           : `<span title="클릭하면 출근일만 계산으로 바꿉니다 (주말·공휴일·휴업일·방학 제외)" style="cursor:pointer; font-size:10.5px; background:#f1f5f9; color:#64748b; border-radius:999px; padding:0 6px;" onclick="toggleDdayMode('${d.id}')">일반</span>`;
+    return `<span class="dday-chip">${escapeHtml(d.title)} <strong>${lbl}</strong> ${tag} <span style="cursor:pointer; margin-left:2px;" onclick="removeDday('${d.id}')">×</span></span>`;
   }).join('');
 }
 function promptAddDday(){
@@ -2355,8 +2403,9 @@ function promptAddDday(){
   if(!title) return;
   const date = prompt('날짜를 YYYY-MM-DD 형식으로 입력하세요', selectedDate);
   if(!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return alert('YYYY-MM-DD 형식으로 입력해주세요.');
+  const workOnly = confirm('출근일만 계산할까요?\n\n확인 = 출근일만 (주말·공휴일·휴업일·방학 제외, 방학 중 출근일은 포함)\n취소 = 일반 날짜 계산');
   pushUndoSnapshot();
-  state.ddays.push({id:'dd_'+Date.now(), title:title.trim(), date});
+  state.ddays.push({id:'dd_'+Date.now(), title:title.trim(), date, workOnly});
   persistState();
   renderTopDdays(); renderCalendar();
 }
@@ -2567,6 +2616,7 @@ function getVacationInfoOnDate(ymd){
   const wifeWinter = isInRange(ymd, wWinS, wWinE);
 
   const myWork = (ac.myVacationWorkDays||[]).find(x=>x.date===ymd);
+  const closed = (ac.closedDays||[]).find(x=>x.date===ymd);
   const wifeWork = (state.wife.workDays||[]).find(x=>x.date===ymd);
   const childAfter = (state.child.vacationAfterSchool||[]).filter(x=>x.date===ymd);
 
@@ -2583,7 +2633,7 @@ function getVacationInfoOnDate(ymd){
 
   return {
     schoolSummer, schoolWinter, childSummer, childWinter, wifeSummer, wifeWinter,
-    myWork, wifeWork, childAfter, isCut, activeCuts, activeSpecFinishes
+    myWork, closed, wifeWork, childAfter, isCut, activeCuts, activeSpecFinishes
   };
 }
 
@@ -2684,6 +2734,7 @@ function buildMonthPrintHtml(){
 function printMonth(){ printHtmlDoc(buildMonthPrintHtml()); }
 
 function renderCalendar(){
+  try{ renderTopDdays(); }catch(e){}
   applyCalScaleStyle();
   syncCalColModeBtn();
   const y = currentMonth.getFullYear(), m = currentMonth.getMonth();
@@ -2736,6 +2787,7 @@ function renderCalendar(){
     if(holName) classes.push('red-holiday');
 
     let ribbons = '';
+    if(vac.closed) ribbons += `<div class="vac-ribbon closed-ribbon"><span class="vac-ribbon-tag">🚫 ${escapeHtml(vac.closed.note||'휴업일')}</span></div>`;
     if(vac.myWork) ribbons += `<div class="vac-ribbon work-ribbon"><span class="vac-ribbon-tag">🏢 내 출근${vac.myWork.note?' · '+escapeHtml(vac.myWork.note):''}</span></div>`;
     if(vac.wifeWork) ribbons += `<div class="vac-ribbon wife-work-ribbon"><span class="vac-ribbon-tag">🏢 배우자 출근${vac.wifeWork.note?' · '+escapeHtml(vac.wifeWork.note):''}</span></div>`;
     if(vac.schoolSummer) ribbons += `<div class="vac-ribbon summer"><span class="vac-ribbon-tag">🏖️ 여름방학</span></div>`;
@@ -4164,6 +4216,16 @@ function renderAcadTab(){
     <button class="sm danger" onclick="pushUndoSnapshot(); state.academic.myVacationWorkDays.splice(${i},1); persistState(); renderAcadTab(); renderCalendar();">×</button>
   </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">등록된 방학 중 출근일이 없습니다.</div>';
 
+  const cdWrap = document.getElementById('closed-day-list');
+  if(cdWrap){
+    const cds = ac.closedDays || [];
+    cdWrap.innerHTML = cds.length ? cds.map((w,i)=>`<div class="row">
+      <input type="date" value="${escapeHtml(w.date||'')}" onchange="state.academic.closedDays[${i}].date=this.value; persistState(); renderCalendar();" />
+      <input type="text" value="${escapeHtml(w.note||'')}" placeholder="휴업 사유(예: 재량휴업일)" style="flex:1;" onchange="state.academic.closedDays[${i}].note=this.value; persistState(); renderCalendar();" />
+      <button class="sm danger" onclick="pushUndoSnapshot(); state.academic.closedDays.splice(${i},1); persistState(); renderAcadTab(); renderCalendar();">×</button>
+    </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">등록된 휴업일이 없습니다.</div>';
+  }
+
   const sfWrap = document.getElementById('special-finish-list');
   const sfList = ac.specialFinishList || [];
   sfWrap.innerHTML = sfList.length ? sfList.map((sf,i)=>{
@@ -4194,6 +4256,12 @@ function renderAcadTab(){
   }).join('') : '<div style="font-size:12px; color:#0f766e;">등록된 전담수업 마무리가 없습니다. 달력에서 시작할 날짜를 누른 뒤 + 과목 추가를 눌러 주세요. (종료일은 방학 전날로 자동 설정)</div>';
 
   syncCutFoldIcon();
+}
+function addClosedDay(){
+  pushUndoSnapshot();
+  if(!Array.isArray(state.academic.closedDays)) state.academic.closedDays = [];
+  state.academic.closedDays.push({date:selectedDate, note:'휴업일'});
+  persistState(); renderAcadTab(); renderCalendar();
 }
 function addMyVacationWorkDay(){
   pushUndoSnapshot();
