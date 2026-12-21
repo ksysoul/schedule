@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky";document.documentElement.dataset.font=localStorage.getItem("cal_font")||"clear";document.documentElement.dataset.daycolor=localStorage.getItem("cal_daycolor")||"fixed"}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky";document.documentElement.dataset.font=localStorage.getItem("cal_font")||"clear";document.documentElement.dataset.daycolor=localStorage.getItem("cal_daycolor")||"fixed";document.documentElement.dataset.skin=localStorage.getItem("cal_skin")||"basic"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>나만의 캘린더(교사용)</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -426,6 +426,29 @@
   table.inst-sum input[type=text] { width:100%; min-width:70px; padding:2px 5px; font-size:12px; }
   .inst-who-row label, #inst-ex-blk-wrap label { display:inline-flex; align-items:center; gap:3px; cursor:pointer; white-space:nowrap; }
   .inst-who-row input, #inst-ex-blk-wrap input { width:auto; }
+  /* ===== 화면 모드 (기본 / 이모티콘) · 카드형 꾸밈 ===== */
+  .skin-seg { display:inline-flex; gap:2px; align-items:center; padding:3px; background:#fff; border:2px solid var(--line3); border-radius:999px; }
+  .skin-seg button { border:none; border-radius:999px; padding:3px 11px; font-size:12px; background:transparent; box-shadow:none; color:var(--text); }
+  .skin-seg button:hover { transform:none; background:var(--tint); }
+  .skin-seg button.active { background:linear-gradient(135deg,var(--grad1),var(--primary)); color:#fff; }
+  .top-dday-bar { background:linear-gradient(135deg,var(--tint),#fff); }
+  .dday-chip { padding:6px 14px; border-radius:16px; background:#fff; border:2px solid var(--line2); box-shadow:0 3px 8px color-mix(in srgb,var(--primary) 12%,transparent); gap:8px; }
+  .dday-chip strong { font-size:19px; color:var(--deep); font-family:var(--font-head); font-weight:400; letter-spacing:.02em; }
+  .memo-card { background:#fffbe6; border-color:#fde68a; box-shadow:0 3px 8px rgba(234,179,8,.12); }
+  .memo-card.pinned { background:#fff3f8; border-color:#fbcfe8; }
+  .sched-item { background:var(--tint3); }
+  .sched-item.imp { background:#fff5f5; }
+  table.grid input[data-subj] { text-align:center; font-weight:700; border-radius:10px; }
+  :root[data-skin="emoji"] .app-title::before { content:'🌱 '; }
+  :root[data-skin="emoji"] .cal-cell.today .cal-date-num::after { content:'⭐'; font-size:10px; margin-left:2px; }
+  :root[data-skin="emoji"] .sched-item.imp strong::before { content:'🔥 '; }
+  :root[data-skin="emoji"] .todo-row.done .todo-txt::after { content:' ✅'; }
+  :root[data-skin="emoji"] .empty::before { content:'🌼 '; }
+  :root[data-skin="emoji"] .modal-head strong::before { content:'✨ '; }
+  :root[data-skin="emoji"] .box-head > strong::before, :root[data-skin="emoji"] .box-head > .row > strong::before { content:'🎀 '; }
+  :root[data-skin="emoji"] .memo-card::before { content:'📝 '; font-size:13px; }
+  :root[data-skin="emoji"] .memo-card.pinned::before { content:'📌 '; }
+  :root[data-skin="emoji"] .cal-dday::before { content:'⏳'; margin-right:1px; }
 </style>
 </head>
 <body>
@@ -447,6 +470,7 @@
   <div class="row">
     <input type="text" id="global-search" placeholder="일정·업무·중요메모 검색..." style="width:190px;" oninput="renderSearch()" />
     <span class="theme-dots" id="theme-dots" title="색상 테마"></span>
+    <span class="skin-seg" id="skin-seg" title="화면 모드: 기본 / 이모티콘"></span>
     <button class="sm" id="font-btn" onclick="cycleFont()" title="글꼴 바꾸기"></button>
     <button class="sm" id="daycolor-btn" onclick="toggleDayColor()"></button>
     <button class="sm" onclick="openWeeklyPrint()" title="주간 일정표 보기·인쇄">🖨️ 주간표</button>
@@ -1603,7 +1627,8 @@
       <p><strong>10. D-day와 출근일 계산:</strong> 맨 위 <code>+ D-day 추가</code>에서 날짜를 넣고 <b>출근일만 계산</b>을 고르면 주말·공휴일·휴업일·방학을 뺀 남은 출근일 수로 표시됩니다(방학 중 출근일로 등록한 날은 포함). 칩의 <code>출근일만</code>/<code>일반</code> 표시를 눌러 계산 방식을 언제든 바꿀 수 있습니다.</p>
       <p><strong>11. 학년 설정:</strong> ⚙️ 설정의 <b>학년</b>을 바꾸고 저장하면 담당 학급, 학년시간표의 반 이름, 배우자 전담 기본 표시(예: 3-1 전담), 일정변동 대상 기본값이 모두 그 학년으로 바뀝니다. 맨 위 왼쪽의 학년·학급 표시를 누르면 설정에서 바꾸라는 안내가 나옵니다. 호칭(자녀·배우자 이름)도 같은 설정에서 바꿉니다.</p>
       <p><strong>12. 시간 입력:</strong> 업무·일정·상담·방과후·시정표의 시간 칸은 <b>숫자만 입력</b>하면 자동으로 <code>:</code>와 <code>~</code>가 들어갑니다(예: 15301620 → 15:30~16:20, 9301020 → 09:30~10:20). '3교시 후'처럼 글자를 섞어 쓰면 자동 변환 없이 그대로 입력됩니다.</p>
-      <p><strong>13. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
+      <p><strong>13. 화면 모드:</strong> 맨 위 색상 점 옆의 <code>기본</code> / <code>이모티콘 😊</code>으로 화면 느낌을 고릅니다. 두 모드 모두 D-day가 카드형(큰 숫자)으로, 중요 메모가 노란 카드로, 시간표 과목이 과목별 파스텔 색으로 보입니다. <b>이모티콘 모드</b>에서는 일정 종류(업무 💼·회의 👥·행사 🎉·시험 📝 등)와 D-day 종류(방학 🏖️·시험 📝·여행 ✈️ 등)에 맞는 이모티콘이 붙고, 오늘 날짜 ⭐·완료 ✅·중요 일정 🔥 같은 꾸밈이 더해집니다. 선택은 이 기기에 기억되며 인쇄에는 영향이 없습니다.</p>
+      <p><strong>14. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -2412,7 +2437,7 @@ function renderTopDdays(){
     const lbl = d.date===today ? 'D-Day' : (diff===0 && d.workOnly ? (d.date>today?'D-0':'D+0') : (diff>0 ? `D-${diff}` : (diff===0 ? 'D-Day' : `D+${Math.abs(diff)}`)));
     const tag = d.workOnly ? `<span title="클릭하면 일반 날짜 계산으로 바꿉니다" style="cursor:pointer; font-size:10.5px; background:#dcfce7; color:#166534; border-radius:999px; padding:0 6px;" onclick="toggleDdayMode('${d.id}')">출근일만</span>`
                            : `<span title="클릭하면 출근일만 계산으로 바꿉니다 (주말·공휴일·휴업일·방학 제외)" style="cursor:pointer; font-size:10.5px; background:#f1f5f9; color:#64748b; border-radius:999px; padding:0 6px;" onclick="toggleDdayMode('${d.id}')">일반</span>`;
-    return `<span class="dday-chip">${escapeHtml(d.title)} <strong>${lbl}</strong> ${tag} <span style="cursor:pointer; margin-left:2px;" onclick="removeDday('${d.id}')">×</span></span>`;
+    return `<span class="dday-chip">${ddIcon(d.title)}${escapeHtml(d.title)} <strong>${lbl}</strong> ${tag} <span style="cursor:pointer; margin-left:2px;" onclick="removeDday('${d.id}')">×</span></span>`;
   }).join('');
 }
 function promptAddDday(){
@@ -2825,7 +2850,7 @@ function renderCalendar(){
     const maxKw = isFriSun ? Math.max(preset.maxKw, 4) : preset.maxKw;
     evs.slice(0,maxKw).forEach(ev=>{
       const draggableAttr = (ev.isWorkMeeting || ev.isSub || ev.isAtt || ev.isCounsel || ev.isVacWork) ? '' : `draggable="true" ondragstart="onEventDragStart(event,'${ev.id}')"`;
-      kwHtml += `<div class="cal-kw${ev.important?' imp':''}" ${draggableAttr} onclick="event.stopPropagation(); if(calDblCheck('${ymd}')) return; selectDate('${ymd}'); toggleEventExpand('${ev.id}')" title="${escapeHtml(ev.title)}"><span class="dot" style="background:${ev.important?'#dc2626':(ev.color||'#2563eb')}"></span><span>${escapeHtml(ev.title)}</span></div>`;
+      kwHtml += `<div class="cal-kw${ev.important?' imp':''}" ${draggableAttr} onclick="event.stopPropagation(); if(calDblCheck('${ymd}')) return; selectDate('${ymd}'); toggleEventExpand('${ev.id}')" title="${escapeHtml(ev.title)}"><span class="dot" style="background:${ev.important?'#dc2626':(ev.color||'#2563eb')}"></span><span>${evIcon(ev)}${escapeHtml(ev.title)}</span></div>`;
     });
     if(evs.length>maxKw) kwHtml += `<div style="font-size:10px; color:var(--muted); font-weight:700;">+${evs.length-maxKw}건</div>`;
 
@@ -3000,7 +3025,7 @@ function renderDayPanel(){
       return `<div class="sched-item ${isOpen?'open':''} ${ev.important?'imp':''}" style="border-left-color:${ev.important?'#dc2626':(ev.color||'#2563eb')}" onclick="toggleEventExpand('${ev.id}')">
         <div class="row" style="justify-content:space-between;">
           <div>
-            <strong>${escapeHtml(ev.title)}</strong>
+            <strong>${evIcon(ev)}${escapeHtml(ev.title)}</strong>
             ${meta ? `<div style="font-size:11.5px; color:var(--muted);">${escapeHtml(meta)}</div>` : ''}
           </div>
           <div class="row">${actionBtns}</div>
@@ -4582,11 +4607,11 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
       </td>
       <td><input type="number" min="1" max="12" value="${pVal}" style="width:52px;" onchange="onPeriodInputChange(state.${stateKey}.timetable,${i},this.value); ${onAfterChangeFn}()" /></td>
       <td><input type="text" data-timemask="1" value="${escapeHtml(r.time||'')}" placeholder="09:00~09:40" onchange="state.${stateKey}.timetable[${i}].time=this.value; persistState();" /></td>
-      <td><input type="text"${spec('mon')} value="${escapeHtml(r.mon||'')}" onchange="state.${stateKey}.timetable[${i}].mon=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text"${spec('tue')} value="${escapeHtml(r.tue||'')}" onchange="state.${stateKey}.timetable[${i}].tue=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text"${spec('wed')} value="${escapeHtml(r.wed||'')}" onchange="state.${stateKey}.timetable[${i}].wed=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text"${spec('thu')} value="${escapeHtml(r.thu||'')}" onchange="state.${stateKey}.timetable[${i}].thu=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text"${spec('fri')} value="${escapeHtml(r.fri||'')}" onchange="state.${stateKey}.timetable[${i}].fri=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text" data-subj="1"${spec('mon')} value="${escapeHtml(r.mon||'')}" onchange="state.${stateKey}.timetable[${i}].mon=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text" data-subj="1"${spec('tue')} value="${escapeHtml(r.tue||'')}" onchange="state.${stateKey}.timetable[${i}].tue=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text" data-subj="1"${spec('wed')} value="${escapeHtml(r.wed||'')}" onchange="state.${stateKey}.timetable[${i}].wed=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text" data-subj="1"${spec('thu')} value="${escapeHtml(r.thu||'')}" onchange="state.${stateKey}.timetable[${i}].thu=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text" data-subj="1"${spec('fri')} value="${escapeHtml(r.fri||'')}" onchange="state.${stateKey}.timetable[${i}].fri=this.value; persistState(); renderDayPanel();" /></td>
       <td><button type="button" class="sm danger" onclick="pushUndoSnapshot(); state.${stateKey}.timetable.splice(${i},1); renumberPeriods(state.${stateKey}.timetable); persistState(); ${onAfterChangeFn}(); renderDayPanel();">×</button></td>
     </tr>`;
   }).join('');
@@ -5808,7 +5833,7 @@ function renderDayDetail(){
   html += `<div><strong style="font-size:12.5px;">📌 일정 (${evs.length}건)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">` +
     (evs.length ? evs.map(ev=>{
       const meta = [ev.time, ev.place].filter(Boolean).join(' · ');
-      const inner = `<strong>${escapeHtml(ev.title)}</strong>${meta?`<div style="font-size:11.5px; color:var(--muted);">${escapeHtml(meta)}</div>`:''}${ev.memo?`<div style="font-size:12px; color:var(--muted);">${escapeHtml(ev.memo)}</div>`:''}`;
+      const inner = `<strong>${evIcon(ev)}${escapeHtml(ev.title)}</strong>${meta?`<div style="font-size:11.5px; color:var(--muted);">${escapeHtml(meta)}</div>`:''}${ev.memo?`<div style="font-size:12px; color:var(--muted);">${escapeHtml(ev.memo)}</div>`:''}`;
       let btns;
       if(ev.isVacWork) btns = '';
       else if(ev.isSub) btns = `<button class="sm danger" onclick="deleteDayDetailItem('sub','${ev.id.replace('sub_cal_','')}')">삭제</button>`;
@@ -6298,8 +6323,69 @@ function renderWeeklyPrint(){
     <table class="wp-table"><thead><tr>${head}</tr></thead><tbody><tr>${body}</tr></tbody></table>`;
 }
 
+/* ===== 화면 모드 (기본 / 이모티콘) ===== */
+const SKINS = [{id:'basic',name:'기본'},{id:'emoji',name:'이모티콘 😊'}];
+function currentSkin(){ return document.documentElement.dataset.skin === 'emoji' ? 'emoji' : 'basic'; }
+function setSkin(id){
+  document.documentElement.dataset.skin = id;
+  try { localStorage.setItem('cal_skin', id); } catch(e){}
+  renderSkinSeg();
+  try { renderTopDdays(); renderCalendar(); renderDayPanel(); renderTodos(); } catch(e){}
+}
+function renderSkinSeg(){
+  const el = document.getElementById('skin-seg'); if(!el) return;
+  el.innerHTML = SKINS.map(k=>`<button type="button" class="${k.id===currentSkin()?'active':''}" onclick="setSkin('${k.id}')">${k.name}</button>`).join('');
+}
+function evIcon(ev){
+  if(currentSkin() !== 'emoji' || !ev) return '';
+  let ic = '';
+  if(ev.isVacWork) ic = '🏢';
+  else if(ev.isSub) ic = '🔄';
+  else if(ev.isAtt) ic = '📋';
+  else if(ev.isCounsel) ic = '💬';
+  else {
+    const t = ((ev.category||'') + ' ' + (ev.title||''));
+    const map = [[/시험|고사|평가/,'📝'],[/생일/,'🎂'],[/소풍|현장|체험/,'🚌'],[/운동회|체육/,'🏃'],[/공개수업/,'👀'],[/연수|교육/,'🎓'],[/학부모|상담/,'👪'],[/휴업|휴일/,'🌴'],[/방학/,'🏖️'],[/병원|진료/,'🏥'],[/회의|협의/,'👥'],[/행사|축제|발표/,'🎉'],[/수업/,'📚'],[/가정/,'🏠'],[/업무/,'💼']];
+    for(const [re,ico] of map){ if(re.test(t)){ ic = ico; break; } }
+    if(!ic && ev.isWorkMeeting) ic = '💼';
+    if(!ic) ic = '📌';
+  }
+  return ic + ' ';
+}
+function ddIcon(title){
+  if(currentSkin() !== 'emoji') return '';
+  const t = title || '';
+  const map = [[/방학/,'🏖️'],[/시험|고사|평가/,'📝'],[/여행|소풍/,'✈️'],[/생일/,'🎂'],[/졸업|종업/,'🎓'],[/운동회/,'🏃'],[/입학|개학/,'🎒'],[/공개수업/,'👀']];
+  for(const [re,ico] of map){ if(re.test(t)) return ico + ' '; }
+  return '⏳ ';
+}
+
+/* ===== 시간표 과목 파스텔 색 ===== */
+const SUBJ_COLORS = {국어:'#ffd9e8',수학:'#d9e5ff',영어:'#e8ddff',과학:'#d5f5e5',사회:'#ffe3cf',체육:'#d0f1f7',음악:'#ffdcee',미술:'#fff1bd',도덕:'#e9f5c9',실과:'#e0f0d0',창체:'#fff4c8',창의적체험활동:'#fff4c8',안전:'#ffe9c9',통합:'#e4f2ff',전담:'#f9d6f1'};
+const SUBJ_PALETTE = ['#ffd9e8','#d9e5ff','#e8ddff','#d5f5e5','#ffe3cf','#d0f1f7','#fff1bd','#dcf0c8','#ffdcee','#e4e0ff'];
+function subjColor(v){
+  v = (v||'').trim(); if(!v) return '';
+  for(const k in SUBJ_COLORS){ if(v.indexOf(k) >= 0) return SUBJ_COLORS[k]; }
+  let h = 0; for(const c of v) h = (h*31 + c.charCodeAt(0)) >>> 0;
+  return SUBJ_PALETTE[h % SUBJ_PALETTE.length];
+}
+function tintSubjects(root){
+  (root||document).querySelectorAll('input[data-subj]').forEach(el=>{
+    const st = el.getAttribute('style') || '';
+    if(!el.dataset.tinted && /background/.test(st)) return;   // 전담 표시(노란 칸)는 그대로 둠
+    const c = subjColor(el.value);
+    if(c){ el.style.background = c; el.dataset.tinted = '1'; }
+    else if(el.dataset.tinted){ el.style.background = ''; delete el.dataset.tinted; }
+  });
+}
+document.addEventListener('input', function(e){ if(e.target && e.target.matches && e.target.matches('input[data-subj]')) tintSubjects(document); });
+document.addEventListener('change', function(e){ if(e.target && e.target.matches && e.target.matches('input[data-subj]')) tintSubjects(document); });
+let _tintTimer = null;
+new MutationObserver(()=>{ clearTimeout(_tintTimer); _tintTimer = setTimeout(()=>tintSubjects(document), 30); }).observe(document.body, {childList:true, subtree:true});
+
 renderThemeDots();
 renderFontBtn();
+renderSkinSeg();
 renderDayColorBtn();
 renderSectorBtn();
 checkYearEndBackupBanner();
