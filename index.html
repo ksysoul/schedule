@@ -98,6 +98,8 @@
   .vac-ribbon.winter { background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.35); color:#6d28d9; }
   .vac-ribbon.child-only { background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.35); color:#047857; }
   .vac-ribbon.wife-only { background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); color:#b45309; }
+  .vac-ribbon.work-ribbon { background:rgba(13,148,136,0.18); border:1px solid rgba(13,148,136,0.5); color:#0f766e; opacity:1; }
+  .vac-ribbon.wife-work-ribbon { background:rgba(236,72,153,0.14); border:1px solid rgba(219,39,119,0.45); color:#be185d; opacity:1; }
   .vac-ribbon.cut-ribbon { background:rgba(244,63,94,0.14); border:1px dashed rgba(225,29,72,0.45); color:#be123c; }
   .vac-ribbon.spec-ribbon { background:rgba(20,184,166,0.13); border:1px dashed rgba(13,148,136,0.45); color:#0f766e; }
   .vac-ribbon-tag { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -490,9 +492,8 @@
           <button type="button" class="sm" onclick="adjustCalScale(-1)" title="달력 크기 축소">A-</button>
           <button type="button" class="sm" id="btn-cal-scale" onclick="resetCalScale()" title="달력 기본 크기">100%</button>
           <button type="button" class="sm" onclick="adjustCalScale(1)" title="달력 크기 확대">A+</button>
-          <button type="button" class="sm" onclick="printMonth()" title="현재 보는 달을 A4 가로로 인쇄">🖨 월간 인쇄</button>
         </div>
-        <div class="row">
+        <div class="row" style="flex:1 1 100%;">
           <input type="text" id="filter-cat" list="filter-cat-datalist" placeholder="구분 필터(직접입력)" style="width:130px; padding:4px 8px; font-size:12px;" onchange="renderCalendar()" />
           <datalist id="filter-cat-datalist">
             <option value="ALL"></option><option value="업무"></option><option value="회의"></option>
@@ -500,8 +501,10 @@
           </datalist>
           <button class="sm chip-btn" id="btn-sector" onclick="toggleSectorPop(event)" title="보고 싶은 내용만 선택">👁 보기</button>
           <button class="sm" id="btn-view-mode" onclick="toggleCalendarMode()">📋 목록 보기</button>
-          <button class="sm danger" onclick="deleteCurrentMonthEvents()">이번 달 모든 일정 삭제</button>
-          <button class="sm" onclick="undoLastChange()" title="직전 삭제/변경 되돌리기">↩ 되돌리기</button>
+          <span style="margin-left:auto; display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="sm danger" onclick="deleteCurrentMonthEvents()">이번 달 모든 일정 삭제</button>
+            <button class="sm" onclick="undoLastChange()" title="직전 삭제/변경 되돌리기">↩ 되돌리기</button>
+          </span>
         </div>
       </div>
 
@@ -560,7 +563,7 @@
               <div class="split-lines" id="child-summary-lines"></div>
             </div>
             <div class="full-row-card" onclick="switchNavTab('wife')">
-              <div class="full-row-head"><span>👩‍🏫 아내 (전담 시간)</span><span style="font-size:11.5px; color:var(--teal);">아내 전담·방학 ▶</span></div>
+              <div class="full-row-head"><span>👩‍🏫 배우자 (전담 시간)</span><span style="font-size:11.5px; color:var(--teal);">배우자 전담·방학 ▶</span></div>
               <div class="split-lines" id="wife-summary-lines"></div>
             </div>
           </div>
@@ -1136,10 +1139,10 @@
         </div>
       </div>
 
-      <!-- 10. 아내 전담 시간표·시정표 & 방학 -->
+      <!-- 10. 배우자 전담 시간표·시정표 & 방학 -->
       <div id="panel-wife" class="right-panel-wrap box">
         <div class="box-head">
-          <strong>👩‍🏫 아내 전담 시간표 · 시정표 · 방학</strong>
+          <strong>👩‍🏫 배우자 전담 시간표 · 시정표 · 방학</strong>
           <div class="row">
             <button class="sm" onclick="downloadWifeExcel()">📥 다운로드 엑셀</button>
             <button class="sm" onclick="downloadWifePDF()">📥 다운로드 PDF</button>
@@ -1153,20 +1156,20 @@
         <div style="padding:14px; display:flex; flex-direction:column; gap:12px; overflow-x:auto;">
           <div class="card" style="padding:11px;">
             <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-              <strong>🏖️ 아내 방학 기간</strong>
+              <strong>🏖️ 배우자 방학 기간</strong>
               <button class="sm" onclick="resetWifeVacationToDefault()">기본 방학 따르기</button>
             </div>
             <div class="fgrid">
-              <div class="field"><label>아내 여름방학</label>
+              <div class="field"><label>배우자 여름방학</label>
                 <div class="row"><input type="date" id="wife-sum-s" onchange="updateWifeVac()" />~<input type="date" id="wife-sum-e" onchange="updateWifeVac()" /></div>
               </div>
-              <div class="field"><label>아내 겨울방학</label>
+              <div class="field"><label>배우자 겨울방학</label>
                 <div class="row"><input type="date" id="wife-win-s" onchange="updateWifeVac()" />~<input type="date" id="wife-win-e" onchange="updateWifeVac()" /></div>
               </div>
             </div>
             <div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
               <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-                <strong style="font-size:12px;">🏢 방학 중 아내 출근일</strong>
+                <strong style="font-size:12px;">🏢 방학 중 배우자 출근일</strong>
                 <button class="sm" onclick="addWifeWorkDay()">+ 출근일 추가</button>
               </div>
               <div id="wife-work-list" style="display:flex; flex-direction:column; gap:5px;"></div>
@@ -1190,10 +1193,10 @@
               <span style="font-size:11px; color:var(--muted);">칩 옆 × 로 과목 삭제</span>
             </div>
             <div id="wife-mini-grid" style="margin-top:8px; overflow-x:auto;"></div>
-            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">노란 칸 = 전담 시간 → ‘오늘 일정’에는 노란 칸만 아내 전담으로 표시됩니다. (표시가 하나도 없으면 시간표 전체를 표시)</div>
+            <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">노란 칸 = 전담 시간 → ‘오늘 일정’에는 노란 칸만 배우자 전담으로 표시됩니다. (표시가 하나도 없으면 시간표 전체를 표시)</div>
           </div>
 
-          <strong>📅 아내 전담 시간표 & 시정표</strong>
+          <strong>📅 배우자 전담 시간표 & 시정표</strong>
           <table class="grid">
             <thead>
               <tr>
@@ -1534,7 +1537,7 @@
     <div class="fgrid">
       <div class="field"><label>담당 학급</label><input type="text" id="set-class" /></div>
       <div class="field"><label>자녀 이름</label><input type="text" id="set-child" /></div>
-      <div class="field"><label>아내 이름/호칭</label><input type="text" id="set-wife" /></div>
+      <div class="field"><label>배우자 이름/호칭</label><input type="text" id="set-wife" /></div>
       <div class="field full"><label>Firebase 경로 (DB 규칙이 허용한 planner 아래 경로, 예: planner/main)</label><input type="text" id="set-fb-path" /></div>
     </div>
     <div class="card" style="padding:10px; background:var(--surface);">
@@ -1573,13 +1576,13 @@
     <div style="font-size:13px; display:flex; flex-direction:column; gap:8px; line-height:1.55;">
       <p><strong>1. 달력과 삭제·되돌리기:</strong> 달력에는 탭 이름 없이 핵심 내용만 표시되며, 같은 날에는 <b>강조 → 보결·강사 → 상담 → 일반 일정</b> 순으로 먼저 보입니다. <code>이번 달 모든 일정 삭제</code> 옆 <code>↩ 되돌리기</code>와 각 탭의 <code>일괄삭제</code>로 정리·복구할 수 있습니다.</p>
       <p><strong>2. 👁 보기(보고 싶은 내용만 보기):</strong> 달력 위 <code>👁 보기</code>에서 일정·업무·일정변동·출결·학부모 상담·할 일·방학/학사 표시를 체크해 원하는 것만 볼 수 있습니다. 필터가 적용 중이면 버튼에 ●가 표시되고 선택은 이 기기에 기억됩니다. 인쇄와 더블클릭 상세 보기는 필터와 상관없이 모두 나옵니다.</p>
-      <p><strong>3. 인쇄:</strong> <code>🖨️ 주간표</code>는 주간 일정표(토·일, 할 일, 출결·상담 포함 선택 가능), <code>🖨 월간 인쇄</code>는 현재 보는 달을 A4 가로로 인쇄합니다(주간표 화면 안에도 월간 인쇄 버튼이 있습니다).</p>
+      <p><strong>3. 인쇄:</strong> <code>🖨️ 주간표</code>는 주간 일정표(토·일, 할 일, 출결·상담 포함 선택 가능), <code>🖨️ 월간표</code>(맨 위)는 현재 보는 달을 A4 가로로 인쇄합니다(주간표 화면 안에도 월간 인쇄 버튼이 있습니다).</p>
       <p><strong>4. 달력 날짜 더블클릭:</strong> 날짜(또는 그 날의 일정 글자)를 두 번 누르면(휴대폰은 두 번 탭) 그날 일정·할 일·출결을 자세히 보고 개별 삭제·수정, 일정 추가를 할 수 있습니다.</p>
       <p><strong>5. 일정변동(보결·강사 등):</strong> 달력에서 날짜를 누르면 시작일이 자동 입력되고 교시(1교시)·대상(3-4)이 기본 세팅되며 바꿀 수 있습니다. 사유는 보결/강사/직접입력, 교시는 1~6교시 또는 직접입력으로 고릅니다. 종료기간을 체크하면 반복(매일·매주·요일 체크)이 활성화됩니다. 목록은 시작·종료가 두 줄로, 반복 요일은 아래 가로로 표시됩니다.</p>
-      <p><strong>6. 출결 및 오늘 일정 요약:</strong> 명렬표(엑셀/PDF/붙여넣기)를 올리면 학년·반·성명·성별·비고 같은 항목명은 이름에서 자동 제외되고 이름 개별 추가·삭제가 가능합니다. 종료일은 시작일과 같은 날로 자동 입력되며 수정할 수 있습니다. 출결 탭의 <code>일괄삭제</code>는 기록과 명단을 모두 지웁니다. 오늘 일정에는 학생 출결 요약, 자녀 체육·방과후·학원, 아내 전담 시간만 요약됩니다.</p>
+      <p><strong>6. 출결 및 오늘 일정 요약:</strong> 명렬표(엑셀/PDF/붙여넣기)를 올리면 학년·반·성명·성별·비고 같은 항목명은 이름에서 자동 제외되고 이름 개별 추가·삭제가 가능합니다. 종료일은 시작일과 같은 날로 자동 입력되며 수정할 수 있습니다. 출결 탭의 <code>일괄삭제</code>는 기록과 명단을 모두 지웁니다. 오늘 일정에는 학생 출결 요약, 자녀 체육·방과후·학원, 배우자 전담 시간만 요약됩니다.</p>
       <p><strong>7. 학부모상담:</strong> 엑셀을 올리면 <b>학생명이 있는 행만</b> 불러오며 신청날짜→상담일, 신청자명→학부모, 전화번호→연락처, 상담방법→방문/전화로 들어갑니다(머리글 이름으로 열을 찾음). 비고에 상담 내용을 간단히 적고, 미루기는 삭제 옆 <code>미루기 ▸</code>에서 +1일/+7일로 옮깁니다. 완료되지 않은 상담은 <b>달력과 오늘 일정</b>에 표시되고(방문상담은 강조), <code>✔ 상담완료</code>를 누르면 달력에서 사라집니다(상담 탭에는 완료로 남음). 달력에서 <code>삭제</code>하면 상담 목록에서도 지워집니다.</p>
       <p><strong>8. 학사일정 감축기·전담 마무리:</strong> 여름·겨울 감축은 시작일만 정하면 종료일이 방학 시작 전날로 자동 설정됩니다. <b>전담수업 마무리</b>는 과목(영어·과학·체육·직접적기)을 고르고 시작일(클릭한 날짜)·종료일(방학 전날 자동)과 매일/매주·요일 체크로 표시할 날만 정하면 달력에 투명줄로 반영됩니다. 여러 과목은 줄을 추가하세요.</p>
-      <p><strong>9. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러오면 반별로 인식합니다(글자가 들어 있는 PDF만 가능, 스캔본·사진은 불가). 전담과목을 일괄 선택하고 칸을 눌러 예외를 고친 뒤, 제외 요일·교시·블록을 피해 강사 수만큼 동시 배정합니다. 반별 배정 시수는 <b>1·2·3시간</b>(3시간은 2시간 묶음 + 1시간)이며, 강사별 시수 계산과 엑셀·한글용 문서·인쇄 배포를 지원합니다. <code>↩ 되돌리기</code>로 직전 자동배정을 취소할 수 있습니다(새로고침하면 기록 사라짐). 아내 시간표에서도 전담 시간을 같은 방식으로 표시합니다.</p>
+      <p><strong>9. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러오면 반별로 인식합니다(글자가 들어 있는 PDF만 가능, 스캔본·사진은 불가). 전담과목을 일괄 선택하고 칸을 눌러 예외를 고친 뒤, 제외 요일·교시·블록을 피해 강사 수만큼 동시 배정합니다. 반별 배정 시수는 <b>1·2·3시간</b>(3시간은 2시간 묶음 + 1시간)이며, 강사별 시수 계산과 엑셀·한글용 문서·인쇄 배포를 지원합니다. <code>↩ 되돌리기</code>로 직전 자동배정을 취소할 수 있습니다(새로고침하면 기록 사라짐). 배우자 시간표에서도 전담 시간을 같은 방식으로 표시합니다.</p>
       <p><strong>10. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
     </div>
   </div>
@@ -1621,7 +1624,7 @@ const DEFAULT_TAB_LABELS = {
   counsel:'💬 학부모상담',
   trip:'🧳 여행',
   child:'🎒 자녀 시간표',
-  wife:'👩‍🏫 아내 전담',
+  wife:'👩‍🏫 배우자 전담',
   grade:'🏫 학년시간표'
 };
 
@@ -1731,7 +1734,7 @@ function defaultState(){
   const y=new Date().getFullYear();
   return {
     settings:{
-      className:'3학년 1반', childName:'자녀', wifeName:'아내',
+      className:'3학년 1반', childName:'자녀', wifeName:'배우자',
       firebasePath:DEFAULT_FB_PATH,
       tabLabels:{...DEFAULT_TAB_LABELS},
       calScaleStep: 0,
@@ -1848,13 +1851,20 @@ function normalizeState(p){
   if(!mergedWife.specMarks || typeof mergedWife.specMarks !== 'object') mergedWife.specMarks = {};
 
   const mergedAcad = {...base.academic, ...(p.academic||{})};
+  if(!Array.isArray(mergedAcad.myVacationWorkDays)) mergedAcad.myVacationWorkDays = [];
+  if(!Array.isArray(mergedWife.workDays)) mergedWife.workDays = [];
+  const _ps = p.settings || {};
+  const _tl = {...DEFAULT_TAB_LABELS, ...(_ps.tabLabels||{})};
+  Object.keys(_tl).forEach(k=>{ if(typeof _tl[k]==='string') _tl[k] = _tl[k].replace(/배우자/g,'배우자'); });
+  const _wn = (_ps.wifeName && _ps.wifeName!=='배우자') ? _ps.wifeName : '배우자';
   if(!Array.isArray(mergedAcad.specialFinishList)) mergedAcad.specialFinishList = [];
 
   return {
     ...base, ...p,
     settings:{
       ...base.settings, ...(p.settings||{}),
-      tabLabels:{...DEFAULT_TAB_LABELS, ...((p.settings && p.settings.tabLabels) || {})}
+      wifeName:_wn,
+      tabLabels:_tl
     },
     academic:mergedAcad,
     counsel:{...base.counsel, ...(p.counsel||{})},
@@ -2482,6 +2492,20 @@ function deleteCounselItem(csId){
   if(document.getElementById('modal-day-detail')?.classList.contains('open')) renderDayDetail();
 }
 /* opts.all : 보기 필터·구분 필터를 무시 (주간표 인쇄용), opts.extras : 출결·상담도 포함 */
+/* 방학 중 출근일(내/배우자)을 일정 목록용 항목으로 변환 */
+function getVacWorkItemsOnDate(ymd){
+  const out = [];
+  const mk = (who, w, color)=>({
+    id:'vw_'+who+'_'+ymd, startDate:ymd, endDate:ymd, important:false,
+    title:(who==='my' ? '🏢 내 출근' : '🏢 배우자 출근') + (w.note ? ' · '+w.note : ''),
+    category:'출근', color, time:'', place:'', memo:'방학 중 출근일', repeat:'none', isVacWork:true, _vwWho:who
+  });
+  const my = ((state.academic||{}).myVacationWorkDays||[]).filter(x=>x && x.date===ymd);
+  const wf = ((state.wife||{}).workDays||[]).filter(x=>x && x.date===ymd);
+  my.forEach(w=>out.push(mk('my', w, '#0d9488')));
+  wf.forEach(w=>out.push(mk('wife', w, '#db2777')));
+  return out;
+}
 function getEventsOnDate(ymd, opts){
   opts = opts || {};
   const filterCat = opts.all ? '' : (document.getElementById('filter-cat')?.value || 'ALL').trim();
@@ -2491,7 +2515,8 @@ function getEventsOnDate(ymd, opts){
     ...(on('work') ? getWorkMeetingsOnDate(ymd) : []),
     ...(on('sub') ? getSubstitutesOnDate(ymd) : []),
     ...(on('att') ? getAttendanceItemsOnDate(ymd) : []),
-    ...(on('counsel') ? getCounselItemsOnDate(ymd) : [])
+    ...(on('counsel') ? getCounselItemsOnDate(ymd) : []),
+    ...(on('vac') ? getVacWorkItemsOnDate(ymd) : [])
   ];
   const rank = ev => ev.isSub ? (/^(보결|강사)/.test(ev.reason||'') ? 0 : 1) : (ev.isCounsel ? 1 : 2);
   combined.sort((a,b)=>((b.important?1:0)-(a.important?1:0)) || (rank(a)-rank(b)));
@@ -2711,12 +2736,14 @@ function renderCalendar(){
     if(holName) classes.push('red-holiday');
 
     let ribbons = '';
+    if(vac.myWork) ribbons += `<div class="vac-ribbon work-ribbon"><span class="vac-ribbon-tag">🏢 내 출근${vac.myWork.note?' · '+escapeHtml(vac.myWork.note):''}</span></div>`;
+    if(vac.wifeWork) ribbons += `<div class="vac-ribbon wife-work-ribbon"><span class="vac-ribbon-tag">🏢 배우자 출근${vac.wifeWork.note?' · '+escapeHtml(vac.wifeWork.note):''}</span></div>`;
     if(vac.schoolSummer) ribbons += `<div class="vac-ribbon summer"><span class="vac-ribbon-tag">🏖️ 여름방학</span></div>`;
     if(vac.schoolWinter) ribbons += `<div class="vac-ribbon winter"><span class="vac-ribbon-tag">❄️ 겨울방학</span></div>`;
     if(vac.childSummer && !vac.schoolSummer) ribbons += `<div class="vac-ribbon child-only"><span class="vac-ribbon-tag">🎒 자녀 여름</span></div>`;
     if(vac.childWinter && !vac.schoolWinter) ribbons += `<div class="vac-ribbon child-only"><span class="vac-ribbon-tag">🎒 자녀 겨울</span></div>`;
-    if(vac.wifeSummer && !vac.schoolSummer) ribbons += `<div class="vac-ribbon wife-only"><span class="vac-ribbon-tag">👩‍🏫 아내 여름</span></div>`;
-    if(vac.wifeWinter && !vac.schoolWinter) ribbons += `<div class="vac-ribbon wife-only"><span class="vac-ribbon-tag">👩‍🏫 아내 겨울</span></div>`;
+    if(vac.wifeSummer && !vac.schoolSummer) ribbons += `<div class="vac-ribbon wife-only"><span class="vac-ribbon-tag">👩‍🏫 배우자 여름</span></div>`;
+    if(vac.wifeWinter && !vac.schoolWinter) ribbons += `<div class="vac-ribbon wife-only"><span class="vac-ribbon-tag">👩‍🏫 배우자 겨울</span></div>`;
     if(vac.isCut) ribbons += `<div class="vac-ribbon cut-ribbon"><span class="vac-ribbon-tag">✂️ ${escapeHtml(vac.activeCuts[0].label)}</span></div>`;
     if(vac.activeSpecFinishes.length){
       const names = vac.activeSpecFinishes.map(x=>x.subject).join('·');
@@ -2728,7 +2755,7 @@ function renderCalendar(){
     if(holName) kwHtml += `<div class="cal-kw holiday-kw" title="${escapeHtml(holName)}">🇰🇷 ${escapeHtml(holName)}</div>`;
     const maxKw = isFriSun ? Math.max(preset.maxKw, 4) : preset.maxKw;
     evs.slice(0,maxKw).forEach(ev=>{
-      const draggableAttr = (ev.isWorkMeeting || ev.isSub || ev.isAtt || ev.isCounsel) ? '' : `draggable="true" ondragstart="onEventDragStart(event,'${ev.id}')"`;
+      const draggableAttr = (ev.isWorkMeeting || ev.isSub || ev.isAtt || ev.isCounsel || ev.isVacWork) ? '' : `draggable="true" ondragstart="onEventDragStart(event,'${ev.id}')"`;
       kwHtml += `<div class="cal-kw${ev.important?' imp':''}" ${draggableAttr} onclick="event.stopPropagation(); if(calDblCheck('${ymd}')) return; selectDate('${ymd}'); toggleEventExpand('${ev.id}')" title="${escapeHtml(ev.title)}"><span class="dot" style="background:${ev.important?'#dc2626':(ev.color||'#2563eb')}"></span><span>${escapeHtml(ev.title)}</span></div>`;
     });
     if(evs.length>maxKw) kwHtml += `<div style="font-size:10px; color:var(--muted); font-weight:700;">+${evs.length-maxKw}건</div>`;
@@ -2883,7 +2910,9 @@ function renderDayPanel(){
       const isOpen = expandedEventId===ev.id;
       const meta = [ev.time, ev.place].filter(Boolean).join(' · ');
       let actionBtns = '';
-      if(ev.isWorkMeeting){
+      if(ev.isVacWork){
+        actionBtns = `<button class="sm" onclick="event.stopPropagation(); switchNavTab('${ev._vwWho==='my'?'acad':'wife'}');">${ev._vwWho==='my'?'학사탭':'배우자탭'}</button>`;
+      } else if(ev.isWorkMeeting){
         actionBtns = `<button class="sm" onclick="event.stopPropagation(); switchNavTab('work');">업무탭</button>`;
       } else if(ev.isSub){
         actionBtns = `<button class="sm" onclick="event.stopPropagation(); switchNavTab('sub');">일정변동</button>`;
@@ -2898,7 +2927,7 @@ function renderDayPanel(){
            <button class="sm" onclick="event.stopPropagation(); openEditEvent('${ev.id}')">수정</button>
            <button class="sm danger" onclick="event.stopPropagation(); deleteEvent('${ev.id}')">삭제</button>`;
       }
-      actionBtns = `<button class="sm ${ev.important?'imp-on':''}" onclick="event.stopPropagation(); toggleImportant('${ev.id}')">${ev.important?'🔴 강조중':'강조'}</button>` + actionBtns;
+      if(!ev.isVacWork) actionBtns = `<button class="sm ${ev.important?'imp-on':''}" onclick="event.stopPropagation(); toggleImportant('${ev.id}')">${ev.important?'🔴 강조중':'강조'}</button>` + actionBtns;
       return `<div class="sched-item ${isOpen?'open':''} ${ev.important?'imp':''}" style="border-left-color:${ev.important?'#dc2626':(ev.color||'#2563eb')}" onclick="toggleEventExpand('${ev.id}')">
         <div class="row" style="justify-content:space-between;">
           <div>
@@ -2966,10 +2995,10 @@ function renderDayPanel(){
   if(!cLines.length) cLines.push('• 오늘 체육·방과후·학원 일정 없음');
   document.getElementById('child-summary-lines').innerHTML = cLines.map(x=>`<div>${escapeHtml(x)}</div>`).join('');
 
-  /* 3) 아내: 전담 시간만 노출 */
+  /* 3) 배우자: 전담 시간만 노출 */
   const wLines = [];
-  if(vac.wifeSummer) wLines.push('• 아내 여름방학 기간');
-  if(vac.wifeWinter) wLines.push('• 아내 겨울방학 기간');
+  if(vac.wifeSummer) wLines.push('• 배우자 여름방학 기간');
+  if(vac.wifeWinter) wLines.push('• 배우자 겨울방학 기간');
   if(vac.wifeWork) wLines.push(`• 방학 중 출근: ${vac.wifeWork.note||'출근'}`);
   if(colKey){
     const wMarks = state.wife.specMarks || {};
@@ -2979,7 +3008,7 @@ function renderDayPanel(){
       .map(r=>`${r.period}교시 ${r[colKey]}`);
     if(wClasses.length) wLines.push(`• ${dowKo} 전담: ${wClasses.join(' · ')}`);
   }
-  if(!wLines.length) wLines.push('• 오늘 아내 전담 시간 없음');
+  if(!wLines.length) wLines.push('• 오늘 배우자 전담 시간 없음');
   document.getElementById('wife-summary-lines').innerHTML = wLines.map(x=>`<div>${escapeHtml(x)}</div>`).join('');
 }
 
@@ -4130,8 +4159,8 @@ function renderAcadTab(){
   const workWrap = document.getElementById('my-vac-work-list');
   const wDays = ac.myVacationWorkDays || [];
   workWrap.innerHTML = wDays.length ? wDays.map((w,i)=>`<div class="row">
-    <input type="date" value="${escapeHtml(w.date||'')}" onchange="state.academic.myVacationWorkDays[${i}].date=this.value; persistState(); renderCalendar();" />
-    <input type="text" value="${escapeHtml(w.note||'')}" placeholder="출근 사유" style="flex:1;" onchange="state.academic.myVacationWorkDays[${i}].note=this.value; persistState();" />
+    <input type="date" value="${escapeHtml(w.date||'')}" onchange="state.academic.myVacationWorkDays[${i}].date=this.value; persistState(); renderCalendar(); renderDayPanel();" />
+    <input type="text" value="${escapeHtml(w.note||'')}" placeholder="출근 사유" style="flex:1;" onchange="state.academic.myVacationWorkDays[${i}].note=this.value; persistState(); renderCalendar(); renderDayPanel();" />
     <button class="sm danger" onclick="pushUndoSnapshot(); state.academic.myVacationWorkDays.splice(${i},1); persistState(); renderAcadTab(); renderCalendar();">×</button>
   </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">등록된 방학 중 출근일이 없습니다.</div>';
 
@@ -4169,7 +4198,7 @@ function renderAcadTab(){
 function addMyVacationWorkDay(){
   pushUndoSnapshot();
   state.academic.myVacationWorkDays.push({date:selectedDate, note:'방학 중 출근'});
-  persistState(); renderAcadTab(); renderCalendar();
+  persistState(); renderAcadTab(); renderCalendar(); renderDayPanel();
 }
 function updateVacationSettings(){
   pushUndoSnapshot();
@@ -4213,6 +4242,7 @@ function saveAcadSettings(){
   };
   updateVacationSettings();
   updateCutSettings();
+  renderAcadTab(); renderCalendar(); renderDayPanel();
   alert('학사일정·방학·종업·감축·전담마무리 설정이 저장되었습니다.');
 }
 function downloadAcademicExcel(){
@@ -4564,7 +4594,7 @@ function openChildWeekModal(){
   openModal('modal-child-week');
 }
 
-/* 아내 전담 */
+/* 배우자 전담 */
 function renderWifeTab(){
   document.getElementById('wife-sum-s').value = state.wife.summerStart || '';
   document.getElementById('wife-sum-e').value = state.wife.summerEnd || '';
@@ -4574,15 +4604,15 @@ function renderWifeTab(){
   const wList = state.wife.workDays || [];
   document.getElementById('wife-work-list').innerHTML = wList.length ? wList.map((w,i)=>`<div class="row">
     <input type="date" value="${escapeHtml(w.date||'')}" onchange="state.wife.workDays[${i}].date=this.value; persistState(); renderCalendar(); renderDayPanel();" />
-    <input type="text" value="${escapeHtml(w.note||'')}" placeholder="출근 내용" style="flex:1;" onchange="state.wife.workDays[${i}].note=this.value; persistState(); renderDayPanel();" />
+    <input type="text" value="${escapeHtml(w.note||'')}" placeholder="출근 내용" style="flex:1;" onchange="state.wife.workDays[${i}].note=this.value; persistState(); renderCalendar(); renderDayPanel();" />
     <button class="sm danger" onclick="pushUndoSnapshot(); state.wife.workDays.splice(${i},1); persistState(); renderWifeTab(); renderCalendar(); renderDayPanel();">×</button>
-  </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">방학 중 아내 출근일이 없습니다.</div>';
+  </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">방학 중 배우자 출근일이 없습니다.</div>';
 
   document.getElementById('wife-tt-body').innerHTML = buildTimetableRowsHtml(state.wife.timetable, 'wife', 'renderWifeTab');
   renderWifeSpecUI();
 }
 function batchDeleteWife(){
-  if(!confirm('아내 방학 중 출근일 목록을 일괄삭제할까요?')) return;
+  if(!confirm('배우자 방학 중 출근일 목록을 일괄삭제할까요?')) return;
   pushUndoSnapshot();
   state.wife.workDays = [];
   persistState(); renderWifeTab(); renderCalendar(); renderDayPanel();
@@ -4611,9 +4641,9 @@ function addWifePeriodRow(){
   state.wife.timetable.push({period:len+1, time:'', mon:'', tue:'', wed:'', thu:'', fri:''});
   persistState(); renderWifeTab();
 }
-function saveWife(){ pushUndoSnapshot(); persistState(); renderWifeTab(); renderDayPanel(); alert('아내 전담 시간표·시정표·방학이 저장되었습니다.'); }
+function saveWife(){ pushUndoSnapshot(); persistState(); renderWifeTab(); renderCalendar(); renderDayPanel(); alert('배우자 전담 시간표·시정표·방학이 저장되었습니다.'); }
 
-/* ===== 아내 시간표 : 전담 토글 (학년 시간표와 동일 방식) ===== */
+/* ===== 배우자 시간표 : 전담 토글 (학년 시간표와 동일 방식) ===== */
 function wifeApplySelectedSpec(){
   const w = state.wife, sel = new Set(w.selectedSpecSubjects || []);
   const allSubjSet = new Set(w.specSubjects || []);
@@ -4801,7 +4831,7 @@ function onGradeCellClick(clsIdx, p, dk, currentVal){
   }
 }
 
-/* 전담과목 칩 삭제 (학년 / 아내 공통) */
+/* 전담과목 칩 삭제 (학년 / 배우자 공통) */
 function deleteSpecSubjectAt(scope, idx){
   const obj = scope === 'wife' ? state.wife : state.grade;
   const subj = (obj.specSubjects||[])[idx];
@@ -5456,7 +5486,7 @@ function downloadTimetableExcel(filename, rows){
   downloadExcelFromRows(filename, '시간표', [['교시','시간','월','화','수','목','금'], ...(rows||[]).map((r,i)=>[r.period||i+1,r.time||'',r.mon||'',r.tue||'',r.wed||'',r.thu||'',r.fri||''])]);
 }
 function downloadChildExcel(){ downloadTimetableExcel('자녀_시간표_시정표.xlsx', state.child.timetable); }
-function downloadWifeExcel(){ downloadTimetableExcel('아내_전담_시정표.xlsx', state.wife.timetable); }
+function downloadWifeExcel(){ downloadTimetableExcel('배우자_전담_시정표.xlsx', state.wife.timetable); }
 function downloadGradeExcel(){ downloadGradeClassesExcel(); }
 function downloadSimplePDF(title, rows){
   const {jsPDF} = window.jspdf;
@@ -5695,11 +5725,12 @@ function renderDayDetail(){
       const meta = [ev.time, ev.place].filter(Boolean).join(' · ');
       const inner = `<strong>${escapeHtml(ev.title)}</strong>${meta?`<div style="font-size:11.5px; color:var(--muted);">${escapeHtml(meta)}</div>`:''}${ev.memo?`<div style="font-size:12px; color:var(--muted);">${escapeHtml(ev.memo)}</div>`:''}`;
       let btns;
-      if(ev.isSub) btns = `<button class="sm danger" onclick="deleteDayDetailItem('sub','${ev.id.replace('sub_cal_','')}')">삭제</button>`;
+      if(ev.isVacWork) btns = '';
+      else if(ev.isSub) btns = `<button class="sm danger" onclick="deleteDayDetailItem('sub','${ev.id.replace('sub_cal_','')}')">삭제</button>`;
       else if(ev.isWorkMeeting) btns = `<button class="sm danger" onclick="deleteDayDetailItem('wm','${ev._wmId}')">삭제</button>`;
       else if(ev.isCounsel) btns = `<button class="sm" onclick="completeCounselItem('${ev._csId}')">✔ 완료</button><button class="sm danger" onclick="deleteCounselItem('${ev._csId}')">삭제</button>`;
       else btns = `<button class="sm" onclick="closeModal('modal-day-detail'); copyEvent('${ev.id}')">복사</button><button class="sm" onclick="closeModal('modal-day-detail'); openEditEvent('${ev.id}')">수정</button><button class="sm danger" onclick="deleteDayDetailItem('ev','${ev.id}')">삭제</button>`;
-      btns = `<button class="sm ${ev.important?'imp-on':''}" onclick="toggleImportant('${ev.id}'); renderDayDetail();">${ev.important?'🔴 강조중':'강조'}</button>` + btns;
+      if(!ev.isVacWork) btns = `<button class="sm ${ev.important?'imp-on':''}" onclick="toggleImportant('${ev.id}'); renderDayDetail();">${ev.important?'🔴 강조중':'강조'}</button>` + btns;
       return card(ev.important?'#dc2626':(ev.color||'#2563eb'), inner, btns);
     }).join('') : '<div class="empty">등록된 일정이 없습니다.</div>') + '</div></div>';
   if(todos.length){
@@ -5831,7 +5862,7 @@ function saveSettings(){
   pushUndoSnapshot();
   state.settings.className = document.getElementById('set-class').value.trim() || '3학년 1반';
   state.settings.childName = document.getElementById('set-child').value.trim() || '자녀';
-  state.settings.wifeName = document.getElementById('set-wife').value.trim() || '아내';
+  state.settings.wifeName = document.getElementById('set-wife').value.trim() || '배우자';
   const prevPath = getFbPath();
   state.settings.firebasePath = normFbPath(document.getElementById('set-fb-path').value);
   const nextLabels = {...DEFAULT_TAB_LABELS};
