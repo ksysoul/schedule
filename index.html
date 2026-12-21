@@ -100,6 +100,7 @@
   .vac-ribbon.wife-only { background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.35); color:#b45309; }
   .vac-ribbon.work-ribbon { background:rgba(13,148,136,0.18); border:1px solid rgba(13,148,136,0.5); color:#0f766e; opacity:1; }
   .vac-ribbon.wife-work-ribbon { background:rgba(236,72,153,0.14); border:1px solid rgba(219,39,119,0.45); color:#be185d; opacity:1; }
+  .cal-kw.school-kw { background:#ede9fe; color:#5b21b6; border:1px solid #c4b5fd; font-weight:800; }
   .vac-ribbon.closed-ribbon { background:rgba(100,116,139,0.18); border:1px solid rgba(71,85,105,0.5); color:#334155; opacity:1; }
   .vac-ribbon.cut-ribbon { background:rgba(244,63,94,0.14); border:1px dashed rgba(225,29,72,0.45); color:#be123c; }
   .vac-ribbon.spec-ribbon { background:rgba(20,184,166,0.13); border:1px dashed rgba(13,148,136,0.45); color:#0f766e; }
@@ -449,6 +450,9 @@
   :root[data-skin="emoji"] .memo-card::before { content:'📝 '; font-size:13px; }
   :root[data-skin="emoji"] .memo-card.pinned::before { content:'📌 '; }
   :root[data-skin="emoji"] .cal-dday::before { content:'⏳'; margin-right:1px; }
+  .tp-time { font-size:12px; font-weight:700; white-space:nowrap; text-align:center; }
+  tr.tp-sleep input { background:#e5e7eb !important; color:#475569; }
+  tr.tp-meal input { background:#ffedd5 !important; color:#9a3412; }
 </style>
 </head>
 <body>
@@ -648,9 +652,19 @@
                   <input type="text" id="wm-type-custom" placeholder="직접 입력" style="display:none; flex:1;" />
                 </div>
               </div>
-              <div class="field"><label>시간</label><input type="text" id="wm-time" data-timemask="1" placeholder="숫자만 입력 → 15:30~16:30 (3교시 후 등 글자도 가능)" /></div>
-              <div class="field"><label>장소</label><input type="text" id="wm-place" placeholder="예: 교무실, 시청각실, 회의실" /></div>
-              <div class="field full"><label>내용</label><textarea id="wm-title" class="wm-ta" rows="2" placeholder="예: 학년부 협의회 (안건·준비물도 함께 적어 주세요)"></textarea></div>
+              <div class="field"><label>시간</label><input type="text" id="wm-time" data-timemask="1" placeholder="숫자만 입력 → 15:30~16:30" /></div>
+              <div class="field"><label>장소</label>
+                <div class="row" style="gap:5px;">
+                  <select id="wm-place-select" style="flex:1;" onchange="onWmPlaceChange()">
+                    <option value="회의실">회의실</option>
+                    <option value="시청각실">시청각실</option>
+                    <option value="교실">교실</option>
+                    <option value="기타">기타 (직접입력)</option>
+                  </select>
+                  <input type="text" id="wm-place" placeholder="직접 입력" style="display:none; flex:1;" />
+                </div>
+              </div>
+              <div class="field full"><label>내용</label><textarea id="wm-title" class="wm-ta" rows="2" placeholder="예: 학년부 협의회 (안건·준비물도 함께 적어 주세요)">회의</textarea></div>
             </div>
             <div style="margin-top:8px; padding-top:7px; border-top:1px dashed var(--border); font-size:12px;">
               <div class="row" style="gap:14px;">
@@ -714,54 +728,24 @@
         <div class="box-head">
           <strong>📌 중요 메모</strong>
           <div class="row">
-            <select id="memo-filter-cat" onchange="renderMemoTab()">
-              <option value="ALL">전체 분류</option>
-              <option value="업무">업무</option>
-              <option value="학급">학급</option>
-              <option value="가정">가정</option>
-              <option value="기타">기타</option>
-            </select>
-            <select id="memo-filter-pin" onchange="renderMemoTab()">
-              <option value="ALL">고정 전체</option>
-              <option value="업무">고정:업무</option>
-              <option value="학급">고정:학급</option>
-              <option value="가정">고정:가정</option>
-              <option value="기타">고정:기타</option>
-              <option value="NONE">고정 안 함</option>
-            </select>
             <button class="sm danger" onclick="batchDeleteMemos()">일괄삭제</button>
           </div>
         </div>
         <div style="padding:14px; display:flex; flex-direction:column; gap:12px;">
           <div class="card" style="padding:12px; background:var(--surface);">
-            <div class="fgrid">
-              <div class="field">
-                <label>분류 (드롭다운 · 기타 직접입력)</label>
-                <div class="row" style="gap:5px;">
-                  <select id="memo-cat-select" style="flex:1;" onchange="onMemoSelectChange('cat')">
-                    <option value="업무">업무</option>
-                    <option value="학급">학급</option>
-                    <option value="가정">가정</option>
-                    <option value="기타">기타 (직접입력)</option>
-                  </select>
-                  <input type="text" id="memo-cat-custom" placeholder="분류 직접입력" style="display:none; flex:1;" />
-                </div>
+            <div style="font-size:12px; font-weight:700; margin-bottom:6px;">내용 (여러 개 추가 가능 · 시간을 넣고 🔔을 체크하면 그날 그 시간에 알림)</div>
+            <div id="memo-form-items" style="display:flex; flex-direction:column; gap:6px;"></div>
+            <div class="row" style="margin-top:6px;"><button class="sm" onclick="memoFormAddItem()">+ 내용 추가</button></div>
+            <div class="row" style="margin-top:10px; gap:8px; font-size:12px;">
+              <label style="font-weight:700;">📅 알림 날짜</label><input type="date" id="memo-date" />
+            </div>
+            <div style="margin-top:8px; padding-top:7px; border-top:1px dashed var(--border); font-size:12px;">
+              <div class="row" style="gap:12px;">
+                <strong>🔁 반복</strong>
+                <label><input type="checkbox" id="memo-rep-daily" onchange="memoFormRepeatChange('daily')" /> 매일</label>
+                <label><input type="checkbox" id="memo-rep-weekly" onchange="memoFormRepeatChange('weekly')" /> 매주</label>
+                <span class="row" style="gap:8px;" id="memo-form-dows"></span>
               </div>
-              <div class="field">
-                <label>고정 구분 (드롭다운 · 기타 직접입력)</label>
-                <div class="row" style="gap:5px;">
-                  <select id="memo-pin-select" style="flex:1;" onchange="onMemoSelectChange('pin')">
-                    <option value="">고정 안 함</option>
-                    <option value="업무">업무</option>
-                    <option value="학급">학급</option>
-                    <option value="가정">가정</option>
-                    <option value="기타">기타 (직접입력)</option>
-                  </select>
-                  <input type="text" id="memo-pin-custom" placeholder="고정 직접입력" style="display:none; flex:1;" />
-                </div>
-              </div>
-              <div class="field full"><label>제목</label><input type="text" id="memo-title" placeholder="메모 제목을 입력하세요" /></div>
-              <div class="field full"><label>메모 내용</label><textarea id="memo-content" rows="2" placeholder="기억할 내용을 적어두세요"></textarea></div>
             </div>
             <div class="row" style="justify-content:flex-end; margin-top:10px;">
               <button class="sm primary" onclick="addImportantMemo()">+ 메모 저장</button>
@@ -822,7 +806,10 @@
             </div>
             <div class="field">
               <div class="row" style="justify-content:space-between;">
-                <label>종료일</label>
+                <span class="row" style="gap:4px;"><label>종료일</label>
+                  <button type="button" class="sm" title="종료일을 1일 뒤로" onclick="attEndAdd(1)">+1일</button>
+                  <button type="button" class="sm" title="종료일을 3일 뒤로" onclick="attEndAdd(3)">+3일</button>
+                  <button type="button" class="sm" title="종료일을 5일 뒤로" onclick="attEndAdd(5)">+5일</button></span>
                 <button type="button" class="sm chip-btn" id="pick-target-end" onclick="setAttDatePickTarget('end')">클릭대상:종료일</button>
               </div>
               <input type="date" id="att-end" onchange="handleAttDateInputChange('end')" />
@@ -836,7 +823,12 @@
           <hr style="border:none; border-top:1px solid var(--border);" />
           <div>
             <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-              <strong>📊 <span id="att-stat-month"></span> 월별 출결 통계</strong>
+              <div class="row" style="gap:6px;">
+                <button type="button" class="sm" title="이전 달" onclick="attShiftMonth(-1)">◀</button>
+                <strong>📊 <span id="att-stat-month"></span> 월별 출결 통계</strong>
+                <button type="button" class="sm" title="다음 달" onclick="attShiftMonth(1)">▶</button>
+                <button type="button" class="sm" title="선택한 날짜의 달로" onclick="attShiftMonth(0)">이번 달</button>
+              </div>
             </div>
             <div class="stat-grid" id="att-monthly-stats"></div>
 
@@ -1004,6 +996,21 @@
             </div>
             <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">D-day의 '출근일만 계산'에서 제외됩니다. (일반 일정의 구분이 '휴업'·'휴일'이거나 제목에 '휴업'이 들어간 날도 자동 제외)</div>
             <div id="closed-day-list" style="display:flex; flex-direction:column; gap:5px;"></div>
+          </div>
+
+          <div class="card" style="padding:11px; background:#f5f3ff; border-color:#c4b5fd;">
+            <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+              <strong>🏫 학교 행사 (체육대회·공개수업 등)</strong>
+              <button class="sm" onclick="addSchoolEvent('기타')">+ 직접 입력</button>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted); margin-bottom:6px;">아래 버튼을 누르면 선택한 날짜로 행사가 추가되어 달력에 🏫 보라색으로 따로 표시됩니다. 날짜·내용은 목록에서 고치세요.</div>
+            <div class="row" style="gap:5px; margin-bottom:8px;">
+              <button class="sm" onclick="addSchoolEvent('체육대회')">+ 체육대회</button>
+              <button class="sm" onclick="addSchoolEvent('학부모 공개수업')">+ 학부모 공개수업</button>
+              <button class="sm" onclick="addSchoolEvent('꿈끼 발표회')">+ 꿈끼 발표회</button>
+              <button class="sm" onclick="addSchoolEvent('소방훈련')">+ 소방훈련</button>
+            </div>
+            <div id="school-event-list" style="display:flex; flex-direction:column; gap:5px;"></div>
           </div>
 
           <div class="card" style="padding:11px;">
@@ -1299,8 +1306,8 @@
           </div>
 
           <!-- 강사 시간 넣기 & 전담 피해 자동 배정 -->
-          <div class="card" style="padding:10px; background:#eff6ff; border-color:#bfdbfe;">
-            <strong style="display:block; font-size:12.5px; color:#1e40af; margin-bottom:6px;">2) 강사 시간 넣기 · 전담 피해 자동 배정 (강사 수 · 시수 · 블록 설정)</strong>
+          <details class="card" style="padding:10px; background:#eff6ff; border-color:#bfdbfe;">
+            <summary style="cursor:pointer; font-size:12.5px; font-weight:800; color:#1e40af; margin-bottom:6px;">2) 강사 시간 넣기 · 전담 피해 자동 배정 (눌러서 펼치기)</summary>
             <div class="fgrid">
               <div class="field"><label>강사/수업명</label><input type="text" id="inst-title" value="국악/외부강사" /></div>
               <div class="field"><label>강사 수 (1~20명) — 같은 시간에 최대 이 수만큼 반을 동시에 배정</label>
@@ -1380,7 +1387,7 @@
                 <button type="button" class="sm" onclick="openInstPrint()">🖨️ 인쇄 / PDF</button>
               </div>
             </div>
-          </div>
+          </details>
 
           <!-- 여러 반 한눈에 보기 그리드 -->
           <div class="grade-multi-scroll">
@@ -1620,15 +1627,18 @@
       <p><strong>3. 인쇄:</strong> <code>🖨️ 주간표</code>는 주간 일정표(토·일, 할 일, 출결·상담 포함 선택 가능), <code>🖨️ 월간표</code>(맨 위)는 현재 보는 달을 A4 가로로 인쇄합니다(주간표 화면 안에도 월간 인쇄 버튼이 있습니다).</p>
       <p><strong>4. 달력 날짜 더블클릭:</strong> 날짜(또는 그 날의 일정 글자)를 두 번 누르면(휴대폰은 두 번 탭) 그날 일정·할 일·출결을 자세히 보고 개별 삭제·수정, 일정 추가를 할 수 있습니다.</p>
       <p><strong>5. 일정변동(보결·강사 등):</strong> 달력에서 날짜를 누르면 시작일이 자동 입력되고 교시(1교시)·대상(예: 3-4, 설정한 학년에 맞게 바뀜)이 기본 세팅되며 바꿀 수 있습니다. 사유는 보결/강사/직접입력, 교시는 1~6교시 또는 직접입력으로 고릅니다. 종료기간을 체크하면 반복(매일·매주·요일 체크)이 활성화됩니다. 목록은 시작·종료가 두 줄로, 반복 요일은 아래 가로로 표시됩니다.</p>
-      <p><strong>6. 출결 및 오늘 일정 요약:</strong> 명렬표(엑셀/PDF/붙여넣기)를 올리면 학년·반·성명·성별·비고 같은 항목명은 이름에서 자동 제외되고 이름 개별 추가·삭제가 가능합니다. 종료일은 시작일과 같은 날로 자동 입력되며 수정할 수 있습니다. 출결 탭의 <code>일괄삭제</code>는 기록과 명단을 모두 지웁니다. 오늘 일정에는 학생 출결 요약, 자녀 체육·방과후·학원, 배우자 전담 시간만 요약됩니다.</p>
+      <p><strong>6. 출결 및 오늘 일정 요약:</strong> 명렬표(엑셀/PDF/붙여넣기)를 올리면 학년·반·성명·성별·비고 같은 항목명은 이름에서 자동 제외되고 이름 개별 추가·삭제가 가능합니다. 종료일은 시작일과 같은 날로 자동 입력되며 수정할 수 있고, 종료일 옆 <code>+1일 +3일 +5일</code>을 누르면 그만큼 뒤로 옮겨집니다(두 번 누르면 누적). 출결 구분을 고르면 사유가 자동으로 들어갑니다(지각·조퇴=병원, 결석=감기, 교외체험=교외체험학습, 수정 가능). 월별 통계는 <code>◀ ▶</code>로 이전·다음 달을 볼 수 있습니다. 출결 탭의 <code>일괄삭제</code>는 기록과 명단을 모두 지웁니다. 오늘 일정에는 학생 출결 요약, 자녀 체육·방과후·학원, 배우자 전담 시간만 요약됩니다.</p>
       <p><strong>7. 학부모상담:</strong> 엑셀을 올리면 <b>학생명이 있는 행만</b> 불러오며 신청날짜→상담일, 신청자명→학부모, 전화번호→연락처, 상담방법→방문/전화로 들어갑니다(머리글 이름으로 열을 찾음). 비고에 상담 내용을 간단히 적고, 미루기는 삭제 옆 <code>미루기 ▸</code>에서 +1일/+7일로 옮깁니다. 완료되지 않은 상담은 <b>달력과 오늘 일정</b>에 표시되고(방문상담은 강조), <code>✔ 상담완료</code>를 누르면 달력에서 사라집니다(상담 탭에는 완료로 남음). 달력에서 <code>삭제</code>하면 상담 목록에서도 지워집니다.</p>
-      <p><strong>8. 학사일정 감축기·전담 마무리:</strong> 여름·겨울 감축은 시작일만 정하면 종료일이 방학 시작 전날로 자동 설정됩니다. <b>전담수업 마무리</b>는 과목(영어·과학·체육·직접적기)을 고르고 시작일(클릭한 날짜)·종료일(방학 전날 자동)과 매일/매주·요일 체크로 표시할 날만 정하면 달력에 투명줄로 반영됩니다. 여러 과목은 줄을 추가하세요. <b>방학 중 출근일</b>(내 것·배우자 것)을 등록하면 달력에 🏢 띠로 표시되고 그날 일정에도 나타납니다. <b>🚫 휴업일</b>(재량휴업일·개교기념일 등)을 등록하면 달력에 회색 띠로 표시되며, 일반 일정의 구분이 '휴업'·'휴일'이거나 제목에 '휴업'이 들어가도 휴업일로 봅니다.</p>
-      <p><strong>9. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러오면 반별로 인식합니다(글자가 들어 있는 PDF만 가능, 스캔본·사진은 불가). 전담과목을 일괄 선택하고 칸을 눌러 예외를 고친 뒤, 제외 요일·교시·블록을 피해 강사 수만큼 동시 배정합니다. 반별 배정 시수는 <b>1·2·3시간</b>(3시간은 2시간 묶음 + 1시간)이며, 강사별 시수 계산과 엑셀·한글용 문서·인쇄 배포를 지원합니다. <code>↩ 되돌리기</code>로 직전 자동배정을 취소할 수 있습니다(새로고침하면 기록 사라짐). 배우자 시간표에서도 전담 시간을 같은 방식으로 표시합니다.</p>
+      <p><strong>8. 학사일정 감축기·전담 마무리:</strong> 여름·겨울 감축은 시작일만 정하면 종료일이 방학 시작 전날로 자동 설정됩니다. <b>전담수업 마무리</b>는 과목(영어·과학·체육·직접적기)을 고르고 시작일(클릭한 날짜)·종료일(방학 전날 자동)과 매일/매주·요일 체크로 표시할 날만 정하면 달력에 투명줄로 반영됩니다. 여러 과목은 줄을 추가하세요. <b>방학 중 출근일</b>(내 것·배우자 것)을 등록하면 달력에 🏢 띠로 표시되고 그날 일정에도 나타납니다. <b>🚫 휴업일</b>(재량휴업일·개교기념일 등)을 등록하면 달력에 회색 띠로 표시되며, 일반 일정의 구분이 '휴업'·'휴일'이거나 제목에 '휴업'이 들어가도 휴업일로 봅니다. <b>🏫 학교 행사</b>는 휴업일 아래에서 체육대회(해당 학년 내용 입력)·학부모 공개수업·꿈끼 발표회·소방훈련 버튼으로 바로 추가하거나 <code>+ 직접 입력</code>으로 수기 입력하며, 달력에는 🏫 보라색으로 따로 표시됩니다.</p>
+      <p><strong>9. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러오면 반별로 인식합니다(글자가 들어 있는 PDF만 가능, 스캔본·사진은 불가). 전담과목을 일괄 선택하고 칸을 눌러 예외를 고친 뒤, 제외 요일·교시·블록을 피해 강사 수만큼 동시 배정합니다. 반별 배정 시수는 <b>1·2·3시간</b>(3시간은 2시간 묶음 + 1시간)이며, 강사별 시수 계산과 엑셀·한글용 문서·인쇄 배포를 지원합니다. <code>↩ 되돌리기</code>로 직전 자동배정을 취소할 수 있습니다(새로고침하면 기록 사라짐). 배우자 시간표에서도 전담 시간을 같은 방식으로 표시합니다. 처음에는 <b>강사 시간 넣기</b> 칸이 접혀 있어 학년 시간표가 바로 보이며, 눌러서 펼쳐 수정할 수 있습니다.</p>
       <p><strong>10. D-day와 출근일 계산:</strong> 맨 위 <code>+ D-day 추가</code>에서 날짜를 넣고 <b>출근일만 계산</b>을 고르면 주말·공휴일·휴업일·방학을 뺀 남은 출근일 수로 표시됩니다(방학 중 출근일로 등록한 날은 포함). 칩의 <code>출근일만</code>/<code>일반</code> 표시를 눌러 계산 방식을 언제든 바꿀 수 있습니다.</p>
       <p><strong>11. 학년 설정:</strong> ⚙️ 설정의 <b>학년</b>을 바꾸고 저장하면 담당 학급, 학년시간표의 반 이름, 배우자 전담 기본 표시(예: 3-1 전담), 일정변동 대상 기본값이 모두 그 학년으로 바뀝니다. 맨 위 왼쪽의 학년·학급 표시를 누르면 설정에서 바꾸라는 안내가 나옵니다. 호칭(자녀·배우자 이름)도 같은 설정에서 바꿉니다.</p>
-      <p><strong>12. 시간 입력:</strong> 업무·일정·상담·방과후·시정표의 시간 칸은 <b>숫자만 입력</b>하면 자동으로 <code>:</code>와 <code>~</code>가 들어갑니다(예: 15301620 → 15:30~16:20, 9301020 → 09:30~10:20). '3교시 후'처럼 글자를 섞어 쓰면 자동 변환 없이 그대로 입력됩니다.</p>
+      <p><strong>12. 시간 입력:</strong> 업무·일정·상담·방과후·시정표의 시간 칸은 <b>숫자만 입력</b>하면 자동으로 <code>:</code>와 <code>~</code>가 들어갑니다(예: 15301620 → 15:30~16:20, 9301020 → 09:30~10:20). 중요 메모·항공편·여행 일정의 시간은 한 개 시각만 들어갑니다(예: 0930 → 09:30).</p>
       <p><strong>13. 화면 모드:</strong> 맨 위 색상 점 옆의 <code>기본</code> / <code>이모티콘 😊</code>으로 화면 느낌을 고릅니다. 두 모드 모두 D-day가 카드형(큰 숫자)으로, 중요 메모가 노란 카드로, 시간표 과목이 과목별 파스텔 색으로 보입니다. <b>이모티콘 모드</b>에서는 일정 종류(업무 💼·회의 👥·행사 🎉·시험 📝 등)와 D-day 종류(방학 🏖️·시험 📝·여행 ✈️ 등)에 맞는 이모티콘이 붙고, 오늘 날짜 ⭐·완료 ✅·중요 일정 🔥 같은 꾸밈이 더해집니다. 선택은 이 기기에 기억되며 인쇄에는 영향이 없습니다.</p>
-      <p><strong>14. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
+      <p><strong>14. 업무·회의 입력:</strong> 장소는 <code>회의실·시청각실·교실·기타(직접입력)</code> 중에서 고르고, 내용은 기본으로 <code>회의</code>가 적혀 있으며 바꿀 수 있습니다.</p>
+      <p><strong>15. 중요 메모:</strong> 내용만 입력합니다(제목·분류·고정 구분은 없어졌습니다). <code>+ 내용 추가</code>로 여러 줄을 넣고, 줄마다 시간(숫자만)과 🔔을 체크하면 그날 그 시간에 알림이 나옵니다(브라우저 알림 허용 필요). 아래 <code>반복</code>에서 매일·매주·요일(월~일)을 체크하면 해당 날마다 알림이 나옵니다. 예전에 쓴 메모는 내용 줄로 자동 이전됩니다.</p>
+      <p><strong>16. 여행 계획:</strong> 여행 위쪽에 <b>호텔(이름·주소·체크인/아웃 날짜, 추가·수정·삭제)</b>과 <b>비행기 정보</b>를 적고, 아래 일차별 큰 틀 일정에서 <b>일차 버튼</b>을 누르면 시간대별 세부 일정 화면이 열립니다. 왼쪽 시간, 장소, 내용 순이며 기본은 1시간 칸(30분 단위 선택 가능)입니다. 일정 시작·마침 시간을 넣으면 그 밖의 시간은 😴 수면으로, 8시 🍳 아침·13시 🍱 점심·18시 🍽️ 저녁이 각 1시간씩 채워지고 모두 고칠 수 있습니다. <code>+ 시간 직접 추가</code>로 원하는 시각 칸도 넣을 수 있습니다.</p>
+      <p><strong>17. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -1905,6 +1915,7 @@ function normalizeState(p){
   const mergedAcad = {...base.academic, ...(p.academic||{})};
   if(!Array.isArray(mergedAcad.myVacationWorkDays)) mergedAcad.myVacationWorkDays = [];
   if(!Array.isArray(mergedAcad.closedDays)) mergedAcad.closedDays = [];
+  if(!Array.isArray(mergedAcad.schoolEvents)) mergedAcad.schoolEvents = [];
   if(!Array.isArray(mergedWife.workDays)) mergedWife.workDays = [];
   const _ps = p.settings || {};
   const _tl = {...DEFAULT_TAB_LABELS, ...(_ps.tabLabels||{})};
@@ -1925,7 +1936,7 @@ function normalizeState(p){
     wife:mergedWife,
     grade:mergedGrade,
     workMeetings:Array.isArray(p.workMeetings)?p.workMeetings:base.workMeetings,
-    memos:Array.isArray(p.memos)?p.memos:base.memos
+    memos:(Array.isArray(p.memos)?p.memos:base.memos).map(_memoMig)
   });
 }
 
@@ -2607,7 +2618,8 @@ function getEventsOnDate(ymd, opts){
     ...(on('sub') ? getSubstitutesOnDate(ymd) : []),
     ...(on('att') ? getAttendanceItemsOnDate(ymd) : []),
     ...(on('counsel') ? getCounselItemsOnDate(ymd) : []),
-    ...(on('vac') ? getVacWorkItemsOnDate(ymd) : [])
+    ...(on('vac') ? getVacWorkItemsOnDate(ymd) : []),
+    ...(on('vac') ? getSchoolEventItemsOnDate(ymd) : [])
   ];
   const rank = ev => ev.isSub ? (/^(보결|강사)/.test(ev.reason||'') ? 0 : 1) : (ev.isCounsel ? 1 : 2);
   combined.sort((a,b)=>((b.important?1:0)-(a.important?1:0)) || (rank(a)-rank(b)));
@@ -2815,7 +2827,7 @@ function renderCalendar(){
     const ymd = toYMD(cellDate);
     const holName = KOREAN_HOLIDAYS[ymd] || '';
     const dday = state.ddays.find(x=>x.date===ymd);
-    const evs = getEventsOnDate(ymd);
+    const evs = getEventsOnDate(ymd).filter(ev=>!ev.isSchoolEvent);
     const vac = getVacationInfoOnDate(ymd);
 
     const classes = ['cal-cell'];
@@ -2847,6 +2859,9 @@ function renderCalendar(){
     if(!sectorOn('vac')) ribbons = '';
     let kwHtml = '';
     if(holName) kwHtml += `<div class="cal-kw holiday-kw" title="${escapeHtml(holName)}">🇰🇷 ${escapeHtml(holName)}</div>`;
+    if(sectorOn('vac')) getSchoolEventsOn(ymd).forEach(se=>{
+      kwHtml += `<div class="cal-kw school-kw" title="${escapeHtml(schoolEvTitle(se))}" onclick="event.stopPropagation(); selectDate('${ymd}')">🏫 ${escapeHtml(schoolEvTitle(se))}</div>`;
+    });
     const maxKw = isFriSun ? Math.max(preset.maxKw, 4) : preset.maxKw;
     evs.slice(0,maxKw).forEach(ev=>{
       const draggableAttr = (ev.isWorkMeeting || ev.isSub || ev.isAtt || ev.isCounsel || ev.isVacWork) ? '' : `draggable="true" ondragstart="onEventDragStart(event,'${ev.id}')"`;
@@ -3005,7 +3020,7 @@ function renderDayPanel(){
       const meta = [ev.time, ev.place].filter(Boolean).join(' · ');
       let actionBtns = '';
       if(ev.isVacWork){
-        actionBtns = `<button class="sm" onclick="event.stopPropagation(); switchNavTab('${ev._vwWho==='my'?'acad':'wife'}');">${ev._vwWho==='my'?'학사탭':'배우자탭'}</button>`;
+        actionBtns = `<button class="sm" onclick="event.stopPropagation(); switchNavTab('${ev._vwWho==='wife'?'wife':'acad'}');">${ev._vwWho==='wife'?'배우자탭':'학사탭'}</button>`;
       } else if(ev.isWorkMeeting){
         actionBtns = `<button class="sm" onclick="event.stopPropagation(); switchNavTab('work');">업무탭</button>`;
       } else if(ev.isSub){
@@ -3329,6 +3344,39 @@ function onWmFormRepMode(which){
     dows.forEach(cb=>{ cb.disabled = false; });
   }
 }
+/* 업무 장소: 드롭다운(회의실·시청각실·교실·기타 직접입력) */
+const WM_PLACES = ['회의실','시청각실','교실'];
+function onWmPlaceChange(){
+  const sel = document.getElementById('wm-place-select'), inp = document.getElementById('wm-place');
+  if(!sel || !inp) return;
+  inp.style.display = sel.value === '기타' ? 'inline-block' : 'none';
+  if(sel.value === '기타') inp.focus();
+}
+function getWmFormPlace(){
+  const sel = document.getElementById('wm-place-select')?.value || '';
+  if(sel === '기타') return (document.getElementById('wm-place')?.value || '').trim();
+  return sel;
+}
+function wmPlaceHtml(i, w){
+  const place = w.place || '';
+  const isCustom = !!w.placeCustom || (place && !WM_PLACES.includes(place));
+  const val = isCustom ? '기타' : place;
+  return `<span class="row" style="gap:4px; flex-wrap:nowrap;">
+    <select onchange="wmPlaceSel(${i}, this.value)">
+      <option value="" ${val===''?'selected':''}>선택</option>
+      ${WM_PLACES.map(p=>`<option value="${p}" ${val===p?'selected':''}>${p}</option>`).join('')}
+      <option value="기타" ${val==='기타'?'selected':''}>기타(직접입력)</option>
+    </select>
+    ${isCustom ? `<input type="text" value="${escapeHtml(place)}" placeholder="직접 입력" onchange="wmSet(${i},'place',this.value,false)" />` : ''}
+  </span>`;
+}
+function wmPlaceSel(i, val){
+  const w = state.workMeetings[i]; if(!w) return;
+  pushUndoSnapshot();
+  if(val === '기타'){ w.placeCustom = true; if(WM_PLACES.includes(w.place)) w.place = ''; }
+  else { w.placeCustom = false; w.place = val; }
+  persistState(); renderWorkMeetingsTab(); renderCalendar(); renderDayPanel();
+}
 function resetWmForm(){
   ['wm-use-repeat','wm-alarm','wm-rep-daily','wm-rep-weekly','wm-skip-off','wm-important'].forEach(id=>{ const el=document.getElementById(id); if(el) el.checked=false; });
   document.querySelectorAll('.wm-form-dow').forEach(cb=>{ cb.checked=false; cb.disabled=false; });
@@ -3358,14 +3406,14 @@ function quickAddWorkMeeting(){
   state.workMeetings.push({
     id:'wm_'+Date.now(), date, type:getWorkFormType(),
     time:document.getElementById('wm-time').value.trim(),
-    place:document.getElementById('wm-place').value.trim(),
+    place:getWmFormPlace(),
     title, memo:'',
     syncCal:document.getElementById('wm-sync-cal').checked,
     repeatMode, days, endDate, skipOff,
     alarm, alarmMin: Number(document.getElementById('wm-alarm-min')?.value) || 10,
     important: !!document.getElementById('wm-important')?.checked
   });
-  document.getElementById('wm-title').value = '';
+  document.getElementById('wm-title').value = '회의';
   const customInp = document.getElementById('wm-type-custom');
   if(customInp) customInp.value = '';
   resetWmForm();
@@ -3580,7 +3628,7 @@ function renderWorkMeetingsTab(){
       </div>
       <div class="wm-r2">
         <div class="wm-f"><span class="wm-lb">시간</span><input type="text" data-timemask="1" value="${escapeHtml(w.time||'')}" placeholder="숫자만 입력 → 15:30~16:30" onchange="wmSet(${i},'time',this.value,false)" /></div>
-        <div class="wm-f"><span class="wm-lb">장소</span><input type="text" value="${escapeHtml(w.place||'')}" placeholder="예: 교무실" onchange="wmSet(${i},'place',this.value,false)" /></div>
+        <div class="wm-f"><span class="wm-lb">장소</span>${wmPlaceHtml(i, w)}</div>
       </div>
       <div class="wm-f"><span class="wm-lb">내용</span><textarea class="wm-ta" rows="2" placeholder="회의/업무 내용" onchange="wmSet(${i},'title',this.value,false)">${escapeHtml(w.title||'')}</textarea></div>
       <div class="wm-rep">
@@ -3615,105 +3663,129 @@ function handleRowWorkTypeChange(idx, selectEl){
 }
 
 /* 중요 메모 */
-function onMemoSelectChange(kind){
-  const sel = document.getElementById(kind==='cat' ? 'memo-cat-select' : 'memo-pin-select');
-  const inp = document.getElementById(kind==='cat' ? 'memo-cat-custom' : 'memo-pin-custom');
-  if(!sel || !inp) return;
-  inp.style.display = sel.value === '기타' ? 'inline-block' : 'none';
-  if(sel.value === '기타') inp.focus();
+/* ===== 중요 메모: 내용만 · 시간 · 알림 · 반복 ===== */
+const MEMO_DOWS = ['월','화','수','목','금','토','일'];
+let memoFormItems = [{text:'', time:'', alarm:false}];
+function _memoMig(m){
+  if(!m || Array.isArray(m.items)) return m;
+  const lines = String(m.content||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const items = [];
+  if(m.title && m.title !== m.category) items.push({text:m.title, time:'', alarm:false});
+  lines.forEach(t=>items.push({text:t, time:'', alarm:false}));
+  if(!items.length) items.push({text:m.title||'', time:'', alarm:false});
+  return {id:m.id, items, date:m.updatedAt||toYMD(new Date()), repeatMode:'none', days:[], updatedAt:m.updatedAt||toYMD(new Date())};
 }
-function getMemoSelectedValue(kind){
-  const sel = document.getElementById(kind==='cat' ? 'memo-cat-select' : 'memo-pin-select')?.value || '';
-  if(sel === '기타'){
-    return (document.getElementById(kind==='cat' ? 'memo-cat-custom' : 'memo-pin-custom')?.value || '').trim() || '기타';
-  }
-  return sel;
+function memoOccursOn(m, ymd){
+  const d0 = m.date || m.updatedAt || ymd;
+  if(m.repeatMode === 'daily') return ymd >= d0;
+  if(m.repeatMode === 'weekly') return ymd >= d0 && (m.days||[]).includes(getDowKo(ymd));
+  return d0 === ymd;
+}
+function renderMemoFormItems(){
+  const wrap = document.getElementById('memo-form-items'); if(!wrap) return;
+  wrap.innerHTML = memoFormItems.map((it,i)=>`<div class="row" style="gap:6px; flex-wrap:nowrap;">
+    <input type="text" value="${escapeHtml(it.text)}" placeholder="기억할 내용" style="flex:1; min-width:120px;" oninput="memoFormItems[${i}].text=this.value" />
+    <input type="text" data-timemask="single" value="${escapeHtml(it.time)}" placeholder="시간(숫자만)" style="width:92px;" onchange="memoFormItems[${i}].time=this.value" />
+    <label style="white-space:nowrap; font-size:12px;" title="그날 그 시간에 알림"><input type="checkbox" ${it.alarm?'checked':''} onchange="memoFormItems[${i}].alarm=this.checked; if(this.checked) askNotifPermission();" />🔔</label>
+    <button type="button" class="sm danger" onclick="memoFormDelItem(${i})">×</button>
+  </div>`).join('');
+}
+function memoFormAddItem(){ memoFormItems.push({text:'', time:'', alarm:false}); renderMemoFormItems(); }
+function memoFormDelItem(i){ memoFormItems.splice(i,1); if(!memoFormItems.length) memoFormItems.push({text:'',time:'',alarm:false}); renderMemoFormItems(); }
+function renderMemoFormDows(){
+  const w = document.getElementById('memo-form-dows'); if(!w || w.dataset.ready) return;
+  w.dataset.ready = '1';
+  w.innerHTML = MEMO_DOWS.map(d=>`<label><input type="checkbox" class="memo-form-dow" value="${d}" onchange="memoFormDowChange()" />${d}</label>`).join('');
+}
+function memoFormRepeatChange(kind){
+  const dl = document.getElementById('memo-rep-daily'), wk = document.getElementById('memo-rep-weekly');
+  if(kind === 'daily' && dl.checked){ wk.checked = false; document.querySelectorAll('.memo-form-dow').forEach(c=>c.checked=false); }
+  if(kind === 'weekly' && wk.checked){ dl.checked = false; }
+}
+function memoFormDowChange(){
+  const any = Array.from(document.querySelectorAll('.memo-form-dow')).some(c=>c.checked);
+  if(any){ document.getElementById('memo-rep-weekly').checked = true; document.getElementById('memo-rep-daily').checked = false; }
 }
 function addImportantMemo(){
-  const title = document.getElementById('memo-title').value.trim();
-  const content = document.getElementById('memo-content').value.trim();
-  if(!title && !content) return alert('메모 제목이나 내용을 입력하세요.');
-  const cat = getMemoSelectedValue('cat') || '기타';
-  const pinZone = getMemoSelectedValue('pin');
+  const items = memoFormItems.map(x=>({text:(x.text||'').trim(), time:(x.time||'').trim(), alarm:!!x.alarm})).filter(x=>x.text);
+  if(!items.length) return alert('메모 내용을 입력하세요.');
+  const date = document.getElementById('memo-date').value || selectedDate;
+  let repeatMode = 'none', days = [];
+  if(document.getElementById('memo-rep-daily').checked){ repeatMode = 'daily'; days = [...MEMO_DOWS]; }
+  else {
+    days = Array.from(document.querySelectorAll('.memo-form-dow:checked')).map(c=>c.value);
+    if(document.getElementById('memo-rep-weekly').checked || days.length){
+      repeatMode = 'weekly';
+      if(!days.length){ const dk = getDowKo(date); if(dk) days = [dk]; }
+    }
+  }
   pushUndoSnapshot();
-  state.memos.unshift({
-    id:'m_'+Date.now(), category:cat, pinZone:pinZone,
-    title:title || cat, content, updatedAt:toYMD(new Date())
-  });
-  document.getElementById('memo-title').value = '';
-  document.getElementById('memo-content').value = '';
-  const cCust = document.getElementById('memo-cat-custom');
-  const pCust = document.getElementById('memo-pin-custom');
-  if(cCust) cCust.value = '';
-  if(pCust) pCust.value = '';
-  persistState();
-  renderMemoTab();
+  state.memos.unshift({id:'m_'+Date.now(), items, date, repeatMode, days, updatedAt:toYMD(new Date())});
+  memoFormItems = [{text:'', time:'', alarm:false}];
+  document.getElementById('memo-rep-daily').checked = false;
+  document.getElementById('memo-rep-weekly').checked = false;
+  document.querySelectorAll('.memo-form-dow').forEach(c=>c.checked=false);
+  if(items.some(x=>x.alarm)) askNotifPermission();
+  persistState(); renderMemoTab(); checkAlarms();
 }
 function batchDeleteMemos(){
   if(!confirm('중요 메모를 모두 일괄삭제할까요?')) return;
   pushUndoSnapshot();
   state.memos = [];
-  persistState(); renderMemoTab();
+  persistState(); renderMemoTab(); checkAlarms();
+}
+function memoSetItem(idx, j, key, val){
+  const m = state.memos[idx]; if(!m || !m.items[j]) return;
+  m.items[j][key] = val;
+  if(key === 'alarm' && val) askNotifPermission();
+  persistState(); checkAlarms();
+}
+function memoAddItem(idx){ const m = state.memos[idx]; if(!m) return; pushUndoSnapshot(); m.items.push({text:'', time:'', alarm:false}); persistState(); renderMemoTab(); }
+function memoDelItem(idx, j){ const m = state.memos[idx]; if(!m) return; pushUndoSnapshot(); m.items.splice(j,1); if(!m.items.length) state.memos.splice(idx,1); persistState(); renderMemoTab(); checkAlarms(); }
+function memoRepeatSet(idx, kind, val, checked){
+  const m = state.memos[idx]; if(!m) return;
+  pushUndoSnapshot();
+  if(kind === 'daily'){ if(checked){ m.repeatMode='daily'; m.days=[...MEMO_DOWS]; } else { m.repeatMode='none'; m.days=[]; } }
+  else if(kind === 'weekly'){
+    if(checked){ m.repeatMode='weekly'; if(!m.days || !m.days.length || m.days.length===7){ const dk=getDowKo(m.date); m.days = dk ? [dk] : []; } }
+    else { m.repeatMode='none'; m.days=[]; }
+  } else {
+    let arr = (m.repeatMode==='weekly' && Array.isArray(m.days)) ? [...m.days] : [];
+    if(checked){ if(!arr.includes(val)) arr.push(val); } else arr = arr.filter(x=>x!==val);
+    m.days = MEMO_DOWS.filter(d=>arr.includes(d));
+    m.repeatMode = m.days.length ? 'weekly' : 'none';
+  }
+  persistState(); renderMemoTab(); checkAlarms();
 }
 function renderMemoTab(){
-  const fCat = document.getElementById('memo-filter-cat')?.value || 'ALL';
-  const fPin = document.getElementById('memo-filter-pin')?.value || 'ALL';
   const list = document.getElementById('memo-list');
   if(!list) return;
-  let items = [...(state.memos||[])];
-  if(fCat!=='ALL') items = items.filter(m=>(m.category||'기타')===fCat);
-  if(fPin==='NONE') items = items.filter(m=>!m.pinZone);
-  else if(fPin!=='ALL') items = items.filter(m=>m.pinZone===fPin);
-
-  if(!items.length){ list.innerHTML='<div class="empty">보관된 중요 메모가 없습니다.</div>'; return; }
-  list.innerHTML = items.map(m=>{
-    const realIdx = state.memos.findIndex(x=>x.id===m.id);
-    const stdCats = ['업무','학급','가정'];
-    const catSel = stdCats.includes(m.category) ? m.category : '기타';
-    const stdPins = ['','업무','학급','가정'];
-    const pinSel = stdPins.includes(m.pinZone||'') ? (m.pinZone||'') : '기타';
-    return `<div class="memo-card ${m.pinZone?'pinned':''}">
+  const dEl = document.getElementById('memo-date'); if(dEl && !dEl.value) dEl.value = selectedDate;
+  renderMemoFormDows(); renderMemoFormItems();
+  state.memos = (state.memos||[]).map(_memoMig);
+  const items = state.memos;
+  if(!items.length){ list.innerHTML = '<div class="empty">보관된 중요 메모가 없습니다.</div>'; return; }
+  list.innerHTML = items.map((m,idx)=>{
+    const rep = m.repeatMode === 'daily' ? '매일' : (m.repeatMode === 'weekly' ? '매주 ' + (m.days||[]).join('·') : '반복 없음');
+    return `<div class="memo-card">
       <div class="row" style="justify-content:space-between;">
-        <div class="row">
-          <select style="width:118px; padding:3px 6px; font-size:12px;" onchange="handleRowMemoChange(${realIdx},'category',this)">
-            <option value="업무" ${catSel==='업무'?'selected':''}>업무</option>
-            <option value="학급" ${catSel==='학급'?'selected':''}>학급</option>
-            <option value="가정" ${catSel==='가정'?'selected':''}>가정</option>
-            <option value="기타" ${catSel==='기타'?'selected':''}>기타(직접입력)</option>
-          </select>
-          ${catSel==='기타' ? `<input type="text" value="${escapeHtml(m.category||'')}" placeholder="분류입력" style="width:92px; padding:3px 6px; font-size:12px;" onchange="state.memos[${realIdx}].category=this.value.trim()||'기타'; persistState(); renderMemoTab();" />` : ''}
-
-          <select style="width:128px; padding:3px 6px; font-size:12px;" onchange="handleRowMemoChange(${realIdx},'pinZone',this)">
-            <option value="" ${pinSel===''?'selected':''}>고정:없음</option>
-            <option value="업무" ${pinSel==='업무'?'selected':''}>고정:업무</option>
-            <option value="학급" ${pinSel==='학급'?'selected':''}>고정:학급</option>
-            <option value="가정" ${pinSel==='가정'?'selected':''}>고정:가정</option>
-            <option value="기타" ${pinSel==='기타'?'selected':''}>고정:기타(직접입력)</option>
-          </select>
-          ${pinSel==='기타' ? `<input type="text" value="${escapeHtml(m.pinZone||'')}" placeholder="고정입력" style="width:92px; padding:3px 6px; font-size:12px;" onchange="state.memos[${realIdx}].pinZone=this.value.trim(); persistState(); renderMemoTab();" />` : ''}
-
-          <strong>${escapeHtml(m.title)}</strong>
-        </div>
-        <div class="row">
-          <span style="font-size:11px; color:var(--muted);">${escapeHtml(m.updatedAt||'')}</span>
-          <button class="sm danger" onclick="pushUndoSnapshot(); state.memos.splice(${realIdx},1); persistState(); renderMemoTab();">삭제</button>
-        </div>
+        <span style="font-size:11.5px; color:var(--muted);">📅 ${escapeHtml(toMDKo(m.date||m.updatedAt||''))} · 🔁 ${escapeHtml(rep)}</span>
+        <button class="sm danger" onclick="pushUndoSnapshot(); state.memos.splice(${idx},1); persistState(); renderMemoTab(); checkAlarms();">삭제</button>
       </div>
-      <div style="white-space:pre-wrap; font-size:13px; color:#1e293b;">${escapeHtml(m.content)}</div>
+      ${(m.items||[]).map((it,j)=>`<div class="row" style="gap:6px; flex-wrap:nowrap;">
+        <input type="text" value="${escapeHtml(it.text||'')}" style="flex:1; min-width:120px;" onchange="memoSetItem(${idx},${j},'text',this.value)" />
+        <input type="text" data-timemask="single" value="${escapeHtml(it.time||'')}" placeholder="시간" style="width:80px;" onchange="memoSetItem(${idx},${j},'time',this.value)" />
+        <label style="white-space:nowrap; font-size:12px;" title="그날 그 시간에 알림"><input type="checkbox" ${it.alarm?'checked':''} onchange="memoSetItem(${idx},${j},'alarm',this.checked)" />🔔</label>
+        <button type="button" class="sm danger" onclick="memoDelItem(${idx},${j})">×</button>
+      </div>`).join('')}
+      <div class="row" style="gap:10px; font-size:12px; margin-top:2px;">
+        <button class="sm" onclick="memoAddItem(${idx})">+ 내용 추가</button>
+        <label><input type="checkbox" ${m.repeatMode==='daily'?'checked':''} onchange="memoRepeatSet(${idx},'daily','',this.checked)" /> 매일</label>
+        <label><input type="checkbox" ${m.repeatMode==='weekly'?'checked':''} onchange="memoRepeatSet(${idx},'weekly','',this.checked)" /> 매주</label>
+        ${MEMO_DOWS.map(d=>`<label><input type="checkbox" ${(m.repeatMode==='weekly' && (m.days||[]).includes(d))?'checked':''} onchange="memoRepeatSet(${idx},'day','${d}',this.checked)" />${d}</label>`).join('')}
+      </div>
     </div>`;
   }).join('');
-}
-function handleRowMemoChange(idx, field, selectEl){
-  pushUndoSnapshot();
-  const baseList = field==='category' ? ['업무','학급','가정'] : ['','업무','학급','가정'];
-  if(selectEl.value === '기타'){
-    state.memos[idx][field] = (state.memos[idx][field] && !baseList.includes(state.memos[idx][field]))
-      ? state.memos[idx][field] : '기타';
-  } else {
-    state.memos[idx][field] = selectEl.value;
-  }
-  persistState();
-  renderMemoTab();
 }
 
 /* ===== 출결 관리 (명렬표 비이름 항목 필터링 + 이름 추가/삭제 + 시작일 변경 시 종료일 동기화) ===== */
@@ -3734,8 +3806,26 @@ function cleanRosterName(raw){
   return String(raw||'').replace(/^\d+[\.\)\-\s]*/,'').trim();
 }
 
+/* 출결 구분별 기본 사유 (선택하면 자동 입력, 수정 가능) */
+const ATT_REASON_DEFAULT = {조퇴:'병원', 지각:'병원', 결석:'감기', 교외체험:'교외체험학습'};
+let attMonthShift = 0;
+function fillAttReason(){
+  const el = document.getElementById('att-reason'); if(!el) return;
+  const cur = el.value.trim();
+  if(!cur || Object.values(ATT_REASON_DEFAULT).includes(cur)) el.value = ATT_REASON_DEFAULT[selectedAttType] || '';
+}
+function attEndAdd(n){
+  const e = document.getElementById('att-end'), st = document.getElementById('att-start');
+  const base = e.value || st.value; if(!base) return;
+  e.value = addDaysYMD(base, n);
+}
+function attShiftMonth(d){
+  if(d === 0) attMonthShift = 0; else attMonthShift += d;
+  renderAttendanceTab();
+}
 function selectAttType(type){
   selectedAttType = type;
+  fillAttReason();
   document.querySelectorAll('#att-type-buttons .chip-btn').forEach(b=>b.classList.toggle('active', b.dataset.att===type));
 }
 function setAttDatePickTarget(target){
@@ -3794,9 +3884,13 @@ function renderAttendanceTab(){
     </span>`;
   }).join('');
 
-  const [sy, sm] = selectedDate.split('-').map(Number);
+  if(window._attLastSel !== selectedDate){ window._attLastSel = selectedDate; attMonthShift = 0; }
+  const _bd = parseYMD(selectedDate);
+  const _tm = new Date(_bd.getFullYear(), _bd.getMonth() + attMonthShift, 1);
+  const sy = _tm.getFullYear(), sm = _tm.getMonth() + 1;
   const monthPrefix = `${sy}-${pad2(sm)}-`;
   document.getElementById('att-stat-month').textContent = `${sy}년 ${sm}월`;
+  fillAttReason();
 
   const counts = {조퇴:0, 지각:0, 결석:0, 교외체험:0};
   const whoDetail = [];
@@ -3828,7 +3922,7 @@ function renderAttendanceTab(){
   ).join('');
   document.getElementById('att-monthly-who-list').innerHTML = whoDetail.length
     ? whoDetail.map(x=>`<div>• ${escapeHtml(x)}</div>`).join('')
-    : '<div style="color:var(--muted);">이번 달 출결 세부 기록이 없습니다.</div>';
+    : '<div style="color:var(--muted);">선택한 달의 출결 세부 기록이 없습니다.</div>';
 
   const ftEntries = Object.entries(fieldtripCum);
   document.getElementById('att-fieldtrip-cum-list').innerHTML = ftEntries.length
@@ -4258,6 +4352,7 @@ function renderAcadTab(){
     <button class="sm danger" onclick="pushUndoSnapshot(); state.academic.myVacationWorkDays.splice(${i},1); persistState(); renderAcadTab(); renderCalendar();">×</button>
   </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">등록된 방학 중 출근일이 없습니다.</div>';
 
+  renderSchoolEventList();
   const cdWrap = document.getElementById('closed-day-list');
   if(cdWrap){
     const cds = ac.closedDays || [];
@@ -4298,6 +4393,47 @@ function renderAcadTab(){
   }).join('') : '<div style="font-size:12px; color:#0f766e;">등록된 전담수업 마무리가 없습니다. 달력에서 시작할 날짜를 누른 뒤 + 과목 추가를 눌러 주세요. (종료일은 방학 전날로 자동 설정)</div>';
 
   syncCutFoldIcon();
+}
+/* ===== 학교 행사 ===== */
+const SCHOOL_EV_KINDS = ['체육대회','학부모 공개수업','꿈끼 발표회','소방훈련','기타'];
+function schoolEvTitle(e){
+  const note = (e.note||'').trim();
+  if(e.kind === '기타') return note || '학교 행사';
+  return note ? `${e.kind} · ${note}` : e.kind;
+}
+function getSchoolEventsOn(ymd){
+  return ((state.academic||{}).schoolEvents||[]).filter(e=>e && e.date===ymd);
+}
+function addSchoolEvent(kind){
+  pushUndoSnapshot();
+  if(!Array.isArray(state.academic.schoolEvents)) state.academic.schoolEvents = [];
+  state.academic.schoolEvents.push({id:'se_'+Date.now()+Math.floor(Math.random()*99), date:selectedDate, kind, note:''});
+  persistState(); renderAcadTab(); renderCalendar(); renderDayPanel();
+}
+function schoolEvSet(i, k, v){
+  const e = state.academic.schoolEvents[i]; if(!e) return;
+  e[k] = v; persistState(); renderCalendar(); renderDayPanel();
+  if(k === 'kind') renderAcadTab();
+}
+function renderSchoolEventList(){
+  const w = document.getElementById('school-event-list'); if(!w) return;
+  const list = (state.academic.schoolEvents||[]);
+  w.innerHTML = list.length ? list.map((e,i)=>{
+    const ph = e.kind === '체육대회' ? '해당 학년 내용 입력 (예: 3학년 줄다리기·계주)' : (e.kind === '기타' ? '행사명 입력' : '내용(선택)');
+    return `<div class="row">
+      <input type="date" value="${escapeHtml(e.date||'')}" onchange="schoolEvSet(${i},'date',this.value)" />
+      <select onchange="schoolEvSet(${i},'kind',this.value)">${SCHOOL_EV_KINDS.map(k=>`<option value="${k}" ${e.kind===k?'selected':''}>${k==='기타'?'기타(직접입력)':k}</option>`).join('')}</select>
+      <input type="text" value="${escapeHtml(e.note||'')}" placeholder="${ph}" style="flex:1; min-width:140px;" onchange="schoolEvSet(${i},'note',this.value)" />
+      <button class="sm danger" onclick="pushUndoSnapshot(); state.academic.schoolEvents.splice(${i},1); persistState(); renderAcadTab(); renderCalendar(); renderDayPanel();">×</button>
+    </div>`;
+  }).join('') : '<div style="font-size:12px; color:var(--muted);">등록된 학교 행사가 없습니다.</div>';
+}
+function getSchoolEventItemsOnDate(ymd){
+  return getSchoolEventsOn(ymd).map(e=>({
+    id:'se_item_'+e.id, startDate:ymd, endDate:ymd, important:true, title:'🏫 '+schoolEvTitle(e),
+    category:'학교행사', color:'#7c3aed', time:'', place:'', memo:'학교 행사', repeat:'none',
+    isVacWork:true, isSchoolEvent:true, _vwWho:'school'
+  }));
 }
 function addClosedDay(){
   pushUndoSnapshot();
@@ -4527,34 +4663,210 @@ function exportCounselExcel(){
 
 /* 여행 */
 let currentTripId = null;
+let tripDayOpen = null;
+function ensureTripShape(t){
+  if(!Array.isArray(t.hotels)){
+    t.hotels = (t.hotel || t.address) ? [{name:t.hotel||'', address:t.address||'', checkin:'', checkout:''}] : [{name:'', address:'', checkin:'', checkout:''}];
+  }
+  delete t.hotel; delete t.address;
+  if(!Array.isArray(t.flights)) t.flights = [];
+  if(!Array.isArray(t.days) || !t.days.length) t.days = [{dayNo:1, schedule:'', memo:''}];
+}
+function tripDayDate(t, i){
+  return (t.startDate && /^\d{4}-\d{2}-\d{2}$/.test(t.startDate)) ? addDaysYMD(t.startDate, i) : '';
+}
+function tpToMin(v){ const m = /^(\d{1,2}):(\d{2})/.exec(String(v||'').trim()); return m ? (+m[1])*60 + (+m[2]) : null; }
+function tpFromMin(m){ return pad2(Math.floor(m/60)) + ':' + pad2(m%60); }
+function tpAuto(m, p){
+  if(m >= 480 && m < 540) return {t:'🍳 아침식사', k:'meal'};
+  if(m >= 780 && m < 840) return {t:'🍱 점심식사', k:'meal'};
+  if(m >= 1080 && m < 1140) return {t:'🍽️ 저녁식사', k:'meal'};
+  const st = tpToMin(p.start), en = tpToMin(p.end);
+  if(st !== null && en !== null && (m < st || m >= en)) return {t:'😴 수면', k:'sleep'};
+  return {t:'', k:''};
+}
+function tripDayPlan(d){
+  if(!d.plan) d.plan = {};
+  const p = d.plan;
+  if(p.start === undefined) p.start = '09:00';
+  if(p.end === undefined) p.end = '21:00';
+  if(!p.step) p.step = 60;
+  if(!p.rows) p.rows = {};
+  if(!Array.isArray(p.custom)) p.custom = [];
+  return p;
+}
+function tripPlanCount(d){
+  const p = d.plan; if(!p || !p.rows) return 0;
+  return Object.values(p.rows).filter(r=>(r.place||'').trim() || ((r.content||'').trim() && !/^(😴|🍳|🍱|🍽️)/.test(r.content))).length;
+}
 function renderTripTab(){
   const sel = document.getElementById('trip-select');
-  if(!state.trips.length) state.trips = [{id:'trip_'+Date.now(), title:'새 여행', startDate:selectedDate, endDate:selectedDate, hotel:'', address:'', tips:'', days:[{dayNo:1,schedule:'',memo:''}]}];
+  if(!state.trips.length) state.trips = [{id:'trip_'+Date.now(), title:'새 여행', startDate:selectedDate, endDate:selectedDate, hotels:[{name:'',address:'',checkin:'',checkout:''}], flights:[], tips:'', days:[{dayNo:1,schedule:'',memo:''}]}];
   if(!currentTripId || !state.trips.some(t=>t.id===currentTripId)) currentTripId = state.trips[0].id;
   sel.innerHTML = state.trips.map(t=>`<option value="${t.id}" ${t.id===currentTripId?'selected':''}>${escapeHtml(t.title)}</option>`).join('');
   const trip = state.trips.find(t=>t.id===currentTripId);
+  ensureTripShape(trip);
   const wrap = document.getElementById('trip-detail-wrap');
+  if(tripDayOpen !== null && trip.days[tripDayOpen]){ wrap.innerHTML = renderTripDayDetail(trip, tripDayOpen); return; }
+  tripDayOpen = null;
+
+  const hotelsHtml = trip.hotels.map((h,i)=>`<div class="card" style="padding:9px 10px; background:var(--surface);">
+    <div class="row" style="justify-content:space-between; margin-bottom:5px;"><strong style="font-size:12.5px;">🏨 호텔 ${i+1}</strong><button class="sm danger" onclick="delTripHotel(${i})">삭제</button></div>
+    <div class="row" style="gap:6px;">
+      <input type="text" value="${escapeHtml(h.name||'')}" placeholder="호텔명" style="flex:1; min-width:130px;" onchange="tripHotelSet(${i},'name',this.value)" />
+      <input type="text" value="${escapeHtml(h.address||'')}" placeholder="주소 (내비/지도 검색용)" style="flex:2; min-width:180px;" onchange="tripHotelSet(${i},'address',this.value)" />
+    </div>
+    <div class="row" style="gap:6px; margin-top:5px; font-size:12px;">
+      <label>체크인</label><input type="date" value="${escapeHtml(h.checkin||'')}" onchange="tripHotelSet(${i},'checkin',this.value)" />
+      <label>체크아웃</label><input type="date" value="${escapeHtml(h.checkout||'')}" onchange="tripHotelSet(${i},'checkout',this.value)" />
+    </div>
+  </div>`).join('');
+
+  const flightsHtml = trip.flights.length ? trip.flights.map((f,i)=>`<div class="card" style="padding:9px 10px; background:var(--surface);">
+    <div class="row" style="justify-content:space-between; margin-bottom:5px;">
+      <div class="row" style="gap:6px;">
+        <strong style="font-size:12.5px;">✈️ 항공편 ${i+1}</strong>
+        <select onchange="tripFlightSet(${i},'kind',this.value)">${['가는 편','오는 편','경유·기타'].map(k=>`<option ${f.kind===k?'selected':''}>${k}</option>`).join('')}</select>
+      </div>
+      <button class="sm danger" onclick="delTripFlight(${i})">삭제</button>
+    </div>
+    <div class="row" style="gap:6px;">
+      <input type="text" value="${escapeHtml(f.flightNo||'')}" placeholder="항공사·편명 (예: KE123)" style="flex:1; min-width:140px;" onchange="tripFlightSet(${i},'flightNo',this.value)" />
+      <input type="text" value="${escapeHtml(f.booking||'')}" placeholder="예약번호" style="flex:1; min-width:110px;" onchange="tripFlightSet(${i},'booking',this.value)" />
+    </div>
+    <div class="row" style="gap:6px; margin-top:5px; font-size:12px;">
+      <label>출발</label><input type="date" value="${escapeHtml(f.depDate||'')}" onchange="tripFlightSet(${i},'depDate',this.value)" />
+      <input type="text" data-timemask="single" value="${escapeHtml(f.depTime||'')}" placeholder="시간" style="width:72px;" onchange="tripFlightSet(${i},'depTime',this.value)" />
+      <input type="text" value="${escapeHtml(f.depPlace||'')}" placeholder="출발 공항" style="flex:1; min-width:90px;" onchange="tripFlightSet(${i},'depPlace',this.value)" />
+    </div>
+    <div class="row" style="gap:6px; margin-top:5px; font-size:12px;">
+      <label>도착</label><input type="date" value="${escapeHtml(f.arrDate||'')}" onchange="tripFlightSet(${i},'arrDate',this.value)" />
+      <input type="text" data-timemask="single" value="${escapeHtml(f.arrTime||'')}" placeholder="시간" style="width:72px;" onchange="tripFlightSet(${i},'arrTime',this.value)" />
+      <input type="text" value="${escapeHtml(f.arrPlace||'')}" placeholder="도착 공항" style="flex:1; min-width:90px;" onchange="tripFlightSet(${i},'arrPlace',this.value)" />
+    </div>
+  </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">등록된 항공편이 없습니다. (국내 여행이면 비워 두세요)</div>';
+
+  const daysHtml = trip.days.map((d,i)=>{
+    const dt = tripDayDate(trip, i);
+    const cnt = tripPlanCount(d);
+    return `<div class="card" style="padding:9px 10px; background:#fff;">
+      <div class="row" style="justify-content:space-between;">
+        <button type="button" class="sm primary" onclick="openTripDay(${i})" title="눌러서 이 날의 시간대별 세부 일정을 짭니다">${d.dayNo||i+1}일차${dt?' · '+escapeHtml(toMDKo(dt)):''} ▶ 세부 일정${cnt?` (${cnt}건)`:''}</button>
+        <button class="sm danger" onclick="deleteTripDay(${i})">×</button>
+      </div>
+      <div class="row" style="gap:6px; margin-top:6px;">
+        <input class="left-align" type="text" value="${escapeHtml(d.schedule||'')}" placeholder="이 날의 큰 틀 일정 (예: 이동 → 체크인 → 시내 관광)" style="flex:2; min-width:180px;" onchange="updateTripDay(${i},'schedule',this.value)" />
+        <input class="left-align" type="text" value="${escapeHtml(d.memo||'')}" placeholder="메모" style="flex:1; min-width:100px;" onchange="updateTripDay(${i},'memo',this.value)" />
+      </div>
+    </div>`;
+  }).join('');
+
   wrap.innerHTML = `<div class="fgrid">
     <div class="field"><label>여행 제목</label><input type="text" value="${escapeHtml(trip.title)}" onchange="updateTripField('title',this.value)" /></div>
-    <div class="field"><label>숙소명</label><input type="text" value="${escapeHtml(trip.hotel||'')}" onchange="updateTripField('hotel',this.value)" /></div>
-    <div class="field"><label>시작일</label><input type="date" value="${escapeHtml(trip.startDate||'')}" onchange="updateTripField('startDate',this.value)" /></div>
+    <div class="field"><label>시작일</label><input type="date" value="${escapeHtml(trip.startDate||'')}" onchange="updateTripField('startDate',this.value); renderTripTab();" /></div>
     <div class="field"><label>종료일</label><input type="date" value="${escapeHtml(trip.endDate||'')}" onchange="updateTripField('endDate',this.value)" /></div>
-    <div class="field full"><label>숙소 주소 (내비/지도 검색용)</label><input type="text" value="${escapeHtml(trip.address||'')}" onchange="updateTripField('address',this.value)" /></div>
     <div class="field full"><label>여행 팁 / 준비물</label><textarea rows="2" onchange="updateTripField('tips',this.value)">${escapeHtml(trip.tips||'')}</textarea></div>
   </div>
-  <div class="row" style="justify-content:space-between;"><strong>일차별 일정</strong><button class="sm" onclick="addTripDay()">+ 일차 추가</button></div>
-  <table class="grid"><thead><tr><th style="width:70px;">일차</th><th>일정</th><th>메모</th><th style="width:46px;">삭제</th></tr></thead>
-  <tbody>${(trip.days||[]).map((d,i)=>`<tr>
-    <td>${d.dayNo||i+1}일차</td>
-    <td><input class="left-align" type="text" value="${escapeHtml(d.schedule||'')}" onchange="updateTripDay(${i},'schedule',this.value)" /></td>
-    <td><input class="left-align" type="text" value="${escapeHtml(d.memo||'')}" onchange="updateTripDay(${i},'memo',this.value)" /></td>
-    <td><button class="sm danger" onclick="deleteTripDay(${i})">×</button></td>
-  </tr>`).join('')}</tbody></table>`;
+  <div class="row" style="justify-content:space-between;"><strong>🏨 숙소 (호텔 주소·날짜)</strong><button class="sm" onclick="addTripHotel()">+ 호텔 추가</button></div>
+  ${hotelsHtml}
+  <div class="row" style="justify-content:space-between; margin-top:4px;"><strong>✈️ 비행기 정보</strong><button class="sm" onclick="addTripFlight()">+ 항공편 추가</button></div>
+  ${flightsHtml}
+  <div class="row" style="justify-content:space-between; margin-top:4px;"><strong>🗓️ 일차별 일정 (일차를 누르면 세부 일정)</strong><button class="sm" onclick="addTripDay()">+ 일차 추가</button></div>
+  ${daysHtml}`;
 }
-function selectTrip(id){ currentTripId = id; renderTripTab(); }
+function renderTripDayDetail(trip, i){
+  const d = trip.days[i], p = tripDayPlan(d);
+  const dt = tripDayDate(trip, i);
+  const step = Number(p.step) === 30 ? 30 : 60;
+  const keys = [];
+  for(let m=0; m<1440; m+=step) keys.push({m, key:tpFromMin(m), custom:false});
+  p.custom.forEach(k=>{ const m = tpToMin(k); if(m !== null && !keys.some(x=>x.key===k)) keys.push({m, key:k, custom:true}); });
+  keys.sort((a,b)=>a.m-b.m);
+  const rows = keys.map(x=>{
+    const r = p.rows[x.key] || {};
+    const auto = tpAuto(x.m, p);
+    const hasC = ('content' in r);
+    const content = hasC ? r.content : auto.t;
+    const kind = hasC ? '' : auto.k;
+    const label = x.custom ? x.key : `${x.key}~${tpFromMin(Math.min(1440, x.m+step)===1440?0:x.m+step)}`;
+    return `<tr class="tp-${kind}">
+      <td class="tp-time">${label}</td>
+      <td><input class="left-align" type="text" value="${escapeHtml(r.place||'')}" placeholder="장소" onchange="tripPlanSet(${i},'${x.key}','place',this.value)" /></td>
+      <td><input class="left-align" type="text" value="${escapeHtml(content||'')}" placeholder="내용" onchange="tripPlanSet(${i},'${x.key}','content',this.value)" /></td>
+      <td>${x.custom ? `<button class="sm danger" onclick="tripPlanDelTime(${i},'${x.key}')">×</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="row" style="justify-content:space-between;">
+      <button class="sm" onclick="closeTripDay()">← 일차 목록</button>
+      <strong>${d.dayNo||i+1}일차${dt?' · '+escapeHtml(toMDKo(dt)):''} 세부 일정</strong>
+    </div>
+    ${d.schedule ? `<div style="font-size:12px; color:var(--muted);">큰 틀: ${escapeHtml(d.schedule)}</div>` : ''}
+    <div class="card" style="padding:9px 10px; background:var(--surface);">
+      <div class="row" style="gap:8px; font-size:12px;">
+        <label><b>일정 시작</b></label><input type="text" data-timemask="single" value="${escapeHtml(p.start||'')}" placeholder="숫자만 (0900)" style="width:84px;" onchange="tripPlanCfg(${i},'start',this.value)" />
+        <label><b>일정 마침</b></label><input type="text" data-timemask="single" value="${escapeHtml(p.end||'')}" placeholder="숫자만 (2100)" style="width:84px;" onchange="tripPlanCfg(${i},'end',this.value)" />
+        <label><b>칸 단위</b></label>
+        <select onchange="tripPlanCfg(${i},'step',this.value)"><option value="60" ${step===60?'selected':''}>1시간</option><option value="30" ${step===30?'selected':''}>30분</option></select>
+      </div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:5px;">시작·마침 밖의 시간은 😴 수면으로 채워지고, 8시 🍳 아침 · 13시 🍱 점심 · 18시 🍽️ 저녁(각 1시간)이 기본 들어갑니다. 모든 칸은 직접 고칠 수 있어요.</div>
+      <div class="row" style="margin-top:6px;">
+        <button class="sm" onclick="tripPlanAddTime(${i})">+ 시간 직접 추가</button>
+        <button class="sm danger" onclick="tripPlanReset(${i})">이 날 세부 일정 초기화</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;"><table class="grid"><thead><tr><th style="width:110px;">시간</th><th style="width:32%;">장소</th><th>내용</th><th style="width:40px;"></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function openTripDay(i){ tripDayOpen = i; renderTripTab(); }
+function closeTripDay(){ tripDayOpen = null; renderTripTab(); }
+function _curTrip(){ return state.trips.find(x=>x.id===currentTripId); }
+function tripPlanCfg(i,k,v){
+  const t = _curTrip(); if(!t) return; const d = t.days[i]; if(!d) return;
+  pushUndoSnapshot(); const p = tripDayPlan(d);
+  p[k] = (k==='step') ? Number(v) : v.trim();
+  persistState(); renderTripTab();
+}
+function tripPlanSet(i,key,field,val){
+  const t = _curTrip(); if(!t) return; const d = t.days[i]; if(!d) return;
+  pushUndoSnapshot(); const p = tripDayPlan(d);
+  if(!p.rows[key]) p.rows[key] = {};
+  p.rows[key][field] = val;
+  persistState();
+}
+function tripPlanAddTime(i){
+  const t = _curTrip(); if(!t) return; const d = t.days[i]; if(!d) return;
+  const v = prompt('추가할 시간을 입력하세요 (예: 10:30)'); if(!v) return;
+  const digits = v.replace(/\D/g,''); let k = '';
+  if(v.includes(':')){ const m = /^(\d{1,2}):(\d{2})$/.exec(v.trim()); if(m) k = pad2(+m[1]) + ':' + m[2]; }
+  else if(digits.length===4) k = digits.slice(0,2)+':'+digits.slice(2);
+  else if(digits.length===3) k = '0'+digits[0]+':'+digits.slice(1);
+  const mm = tpToMin(k); if(mm === null || mm >= 1440) return alert('시간 형식이 올바르지 않습니다. 예: 10:30');
+  pushUndoSnapshot(); const p = tripDayPlan(d);
+  if(!p.custom.includes(k)) p.custom.push(k);
+  persistState(); renderTripTab();
+}
+function tripPlanDelTime(i,key){
+  const t = _curTrip(); if(!t) return; const d = t.days[i]; if(!d) return;
+  pushUndoSnapshot(); const p = tripDayPlan(d);
+  p.custom = p.custom.filter(x=>x!==key); delete p.rows[key];
+  persistState(); renderTripTab();
+}
+function tripPlanReset(i){
+  const t = _curTrip(); if(!t) return; const d = t.days[i]; if(!d) return;
+  if(!confirm('이 날의 세부 일정을 모두 지우고 기본값으로 되돌릴까요? (↩ 되돌리기 가능)')) return;
+  pushUndoSnapshot(); d.plan = null; tripDayPlan(d);
+  persistState(); renderTripTab();
+}
+function addTripHotel(){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.hotels.push({name:'',address:'',checkin:'',checkout:''}); persistState(); renderTripTab(); }
+function delTripHotel(i){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.hotels.splice(i,1); persistState(); renderTripTab(); }
+function tripHotelSet(i,k,v){ const t=_curTrip(); if(!t||!t.hotels[i]) return; pushUndoSnapshot(); t.hotels[i][k]=v.trim?v.trim():v; persistState(); }
+function addTripFlight(){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.flights.push({kind:t.flights.length?'오는 편':'가는 편', flightNo:'', booking:'', depDate:t.startDate||'', depTime:'', depPlace:'', arrDate:'', arrTime:'', arrPlace:''}); persistState(); renderTripTab(); }
+function delTripFlight(i){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.flights.splice(i,1); persistState(); renderTripTab(); }
+function tripFlightSet(i,k,v){ const t=_curTrip(); if(!t||!t.flights[i]) return; pushUndoSnapshot(); t.flights[i][k]=v.trim?v.trim():v; persistState(); }
+function selectTrip(id){ currentTripId = id; tripDayOpen = null; renderTripTab(); }
 function createNewTrip(){
   pushUndoSnapshot();
-  const nt = {id:'trip_'+Date.now(), title:'새 여행', startDate:selectedDate, endDate:selectedDate, hotel:'', address:'', tips:'', days:[{dayNo:1,schedule:'',memo:''}]};
+  const nt = {id:'trip_'+Date.now(), title:'새 여행', startDate:selectedDate, endDate:selectedDate, hotels:[{name:'',address:'',checkin:'',checkout:''}], flights:[], tips:'', days:[{dayNo:1,schedule:'',memo:''}]};
+  tripDayOpen = null;
   state.trips.push(nt); currentTripId = nt.id; persistState(); renderTripTab();
 }
 function batchDeleteTrips(){
@@ -4573,7 +4885,7 @@ function deleteCurrentTrip(){
 function updateTripField(k,v){ pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t){ t[k]=v; persistState(); if(k==='title') renderTripTab(); } }
 function addTripDay(){ pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t){ t.days.push({dayNo:t.days.length+1,schedule:'',memo:''}); persistState(); renderTripTab(); } }
 function updateTripDay(i,k,v){ pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t && t.days[i]){ t.days[i][k]=v; persistState(); } }
-function deleteTripDay(i){ pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t){ t.days.splice(i,1); t.days.forEach((d,idx)=>d.dayNo=idx+1); persistState(); renderTripTab(); } }
+function deleteTripDay(i){ tripDayOpen = null; pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t){ t.days.splice(i,1); t.days.forEach((d,idx)=>d.dayNo=idx+1); persistState(); renderTripTab(); } }
 function downloadTripExcel(){
   const t = state.trips.find(x=>x.id===currentTripId) || state.trips[0];
   downloadExcelFromRows(`${t.title||'여행'}_일정.xlsx`, '여행', [['일차','일정','메모'], ...(t.days||[]).map((d,i)=>[`${d.dayNo||i+1}일차`,d.schedule||'',d.memo||''])]);
@@ -5918,8 +6230,10 @@ function renderSearch(){
     }
   });
   state.memos.forEach(m=>{
-    if((m.title||'').toLowerCase().includes(q) || (m.content||'').toLowerCase().includes(q)){
-      hits.push({type:'메모', date:selectedDate, title:m.title, sub:m.category||''});
+    const _mt = _memoMig(m);
+    const _mtxt = (_mt.items||[]).map(x=>x.text).join(' / ');
+    if(_mtxt.toLowerCase().includes(q)){
+      hits.push({type:'메모', date:_mt.date||selectedDate, title:_mtxt, sub:'중요 메모'});
     }
   });
   if(!hits.length){ list.innerHTML='<div class="empty">검색 결과가 없습니다.</div>'; return; }
@@ -6005,7 +6319,8 @@ document.addEventListener('input', function(e){
   const el = e.target;
   if(!el || !el.matches || !el.matches('input[data-timemask]')) return;
   if(e.isComposing) return;
-  const nv = fmtTimeMask(el.value);
+  let nv = fmtTimeMask(el.value);
+  if(el.dataset.timemask === 'single') nv = nv.split('~')[0];
   if(nv !== el.value) el.value = nv;
 });
 function onHdrClassClick(){
@@ -6232,6 +6547,22 @@ function checkAlarms(){
       else label = String(w.time).split('~')[0].trim();
     }
     items.push({w, urgent, label, key: w.id + '|' + today + '|' + (urgent ? 1 : 0)});
+  });
+  (state.memos || []).forEach((m0, mi)=>{
+    const m = _memoMig(m0);
+    if(!memoOccursOn(m, today)) return;
+    (m.items || []).forEach((mit, j)=>{
+      if(!mit.alarm) return;
+      const st = wmStartMinutes(mit.time);
+      let urgent = false, label = '오늘';
+      if(st !== null){
+        const diff = st - nowMin;
+        if(diff < 0) return;
+        if(diff <= 1){ urgent = true; label = diff === 0 ? '지금' : '1분 후'; }
+        else label = String(mit.time).split('~')[0].trim();
+      }
+      items.push({w:{id:m.id+'_'+j, title:'📌 ' + (mit.text||'메모'), time:mit.time||'', place:''}, urgent, label, key:m.id+'_'+j+'|'+today+'|'+(urgent?1:0)});
+    });
   });
   items.forEach(it=>{
     if(it.urgent && !alarmNotified[it.key]){
