@@ -136,7 +136,8 @@
 
   .todo-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; }
   .todo-row.drag-over { outline:2px dashed var(--primary); background:#eff6ff; }
-  .todo-row.done .todo-txt { text-decoration:line-through; color:var(--muted); }
+  .todo-row.done { background:#fee2e2 !important; border-color:#fca5a5 !important; }
+  .todo-row.done .todo-txt { text-decoration:none; color:#991b1b; }
   .drag-handle { cursor:grab; color:var(--muted); font-weight:800; padding:0 2px; user-select:none; }
 
   .student-chips { display:flex; flex-wrap:wrap; gap:5px; }
@@ -152,7 +153,8 @@
   .memo-card.pinned { border-color:#93c5fd; background:#f8fbff; }
 
   .card { border:1px solid var(--border); border-radius:9px; background:#fff; }
-  .counsel-done-txt { text-decoration:line-through; color:var(--muted); }
+  .counsel-done-txt { text-decoration:none; background:#fee2e2 !important; color:#991b1b; }
+  tr.counsel-done td { background:#fee2e2; }
 
   details.fold-box { border:1px solid #fcd34d; border-radius:9px; background:#fffbeb; overflow:hidden; margin-top:4px; }
   details.fold-box > summary { list-style:none; cursor:pointer; padding:11px 14px; font-weight:800; color:#92400e; display:flex; align-items:center; justify-content:space-between; }
@@ -439,7 +441,7 @@
 <header>
   <div class="row">
     <span class="app-title">🗓️ 나만의 캘린더(교사용)</span>
-    <span class="badge" id="hdr-class">3학년 1반</span>
+    <span class="badge" id="hdr-class" style="cursor:pointer;" onclick="onHdrClassClick()" title="학년·학급은 ⚙️ 설정에서 변경합니다">3학년 1반</span>
     <span class="sync-badge" id="sync-status" onclick="resyncNow()" title="클릭해 서버와 즉시 동기화">연결 확인 중...</span>
   </div>
   <div class="row">
@@ -622,7 +624,7 @@
                   <input type="text" id="wm-type-custom" placeholder="직접 입력" style="display:none; flex:1;" />
                 </div>
               </div>
-              <div class="field"><label>시간</label><input type="text" id="wm-time" placeholder="예: 15:30~16:30, 3교시 후" /></div>
+              <div class="field"><label>시간</label><input type="text" id="wm-time" data-timemask="1" placeholder="숫자만 입력 → 15:30~16:30 (3교시 후 등 글자도 가능)" /></div>
               <div class="field"><label>장소</label><input type="text" id="wm-place" placeholder="예: 교무실, 시청각실, 회의실" /></div>
               <div class="field full"><label>내용</label><textarea id="wm-title" class="wm-ta" rows="2" placeholder="예: 학년부 협의회 (안건·준비물도 함께 적어 주세요)"></textarea></div>
             </div>
@@ -1433,7 +1435,7 @@
         </datalist>
       </div>
       <div class="field"><label>색상</label><input type="color" id="ev-color" value="#2563eb" style="height:34px; padding:2px;" /></div>
-      <div class="field"><label>시간</label><input type="text" id="ev-time" placeholder="예: 09:00~10:30" /></div>
+      <div class="field"><label>시간</label><input type="text" id="ev-time" data-timemask="1" placeholder="숫자만 입력 → 09:00~10:30" /></div>
       <div class="field"><label>장소</label><input type="text" id="ev-place" placeholder="예: 3-1반, 시청각실" /></div>
       <div class="field"><label>반복</label>
         <select id="ev-repeat">
@@ -1489,7 +1491,7 @@
       <strong style="font-size:12.5px;">➕ 이 날 일정 추가</strong>
       <div class="row" style="gap:6px;">
         <input type="text" id="dd-new-title" placeholder="일정 내용" style="flex:1; min-width:140px;" onkeydown="if(event.key==='Enter') addDayDetailEvent()" />
-        <input type="text" id="dd-new-time" placeholder="시간 (예: 15:30~16:20)" style="width:150px;" onkeydown="if(event.key==='Enter') addDayDetailEvent()" />
+        <input type="text" id="dd-new-time" data-timemask="1" placeholder="시간 (숫자만 → 15:30~16:20)" style="width:150px;" onkeydown="if(event.key==='Enter') addDayDetailEvent()" />
         <button class="sm primary" onclick="addDayDetailEvent()">추가</button>
       </div>
       <div class="row" style="gap:6px;">
@@ -1545,6 +1547,11 @@
       <button class="sm" onclick="closeModal('modal-settings')">✕</button>
     </div>
     <div class="fgrid">
+      <div class="field"><label>학년 (바꾸고 저장하면 학급·시간표 기본값이 모두 이 학년으로 변경)</label>
+        <select id="set-grade" onchange="onSettingsGradeChange()">
+          <option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option>
+          <option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option>
+        </select></div>
       <div class="field"><label>담당 학급</label><input type="text" id="set-class" /></div>
       <div class="field"><label>자녀 이름</label><input type="text" id="set-child" /></div>
       <div class="field"><label>배우자 이름/호칭</label><input type="text" id="set-wife" /></div>
@@ -1584,16 +1591,19 @@
       <button class="sm" onclick="closeModal('modal-guide')">✕</button>
     </div>
     <div style="font-size:13px; display:flex; flex-direction:column; gap:8px; line-height:1.55;">
-      <p><strong>1. 달력과 삭제·되돌리기:</strong> 달력에는 탭 이름 없이 핵심 내용만 표시되며, 같은 날에는 <b>강조 → 보결·강사 → 상담 → 일반 일정</b> 순으로 먼저 보입니다. <code>이번 달 모든 일정 삭제</code> 옆 <code>↩ 되돌리기</code>와 각 탭의 <code>일괄삭제</code>로 정리·복구할 수 있습니다.</p>
-      <p><strong>2. 👁 보기(보고 싶은 내용만 보기):</strong> 달력 위 <code>👁 보기</code>에서 일정·업무·일정변동·출결·학부모 상담·할 일·방학/학사 표시를 체크해 원하는 것만 볼 수 있습니다. 필터가 적용 중이면 버튼에 ●가 표시되고 선택은 이 기기에 기억됩니다. 인쇄와 더블클릭 상세 보기는 필터와 상관없이 모두 나옵니다.</p>
+      <p><strong>1. 달력과 삭제·되돌리기:</strong> 달력에는 탭 이름 없이 핵심 내용만 표시되며, 같은 날에는 <b>강조 → 보결·강사 → 상담 → 일반 일정</b> 순으로 먼저 보입니다. 달력 위 오른쪽의 <code>이번 달 모든 일정 삭제</code>와 <code>↩ 되돌리기</code>, 각 탭의 <code>일괄삭제</code>로 정리·복구할 수 있습니다. 완료한 할 일·상담은 가운데 줄 대신 <b>붉은 음영</b>으로 표시됩니다.</p>
+      <p><strong>2. 👁 보기(보고 싶은 내용만 보기):</strong> 달력 위 <code>👁 보기</code>에서 일정·업무·일정변동·출결·학부모 상담·할 일·방학/학사 표시(방학·감축·출근일·휴업일 띠 포함)를 체크해 원하는 것만 볼 수 있습니다. 필터가 적용 중이면 버튼에 ●가 표시되고 선택은 이 기기에 기억됩니다. 인쇄와 더블클릭 상세 보기는 필터와 상관없이 모두 나옵니다.</p>
       <p><strong>3. 인쇄:</strong> <code>🖨️ 주간표</code>는 주간 일정표(토·일, 할 일, 출결·상담 포함 선택 가능), <code>🖨️ 월간표</code>(맨 위)는 현재 보는 달을 A4 가로로 인쇄합니다(주간표 화면 안에도 월간 인쇄 버튼이 있습니다).</p>
       <p><strong>4. 달력 날짜 더블클릭:</strong> 날짜(또는 그 날의 일정 글자)를 두 번 누르면(휴대폰은 두 번 탭) 그날 일정·할 일·출결을 자세히 보고 개별 삭제·수정, 일정 추가를 할 수 있습니다.</p>
-      <p><strong>5. 일정변동(보결·강사 등):</strong> 달력에서 날짜를 누르면 시작일이 자동 입력되고 교시(1교시)·대상(3-4)이 기본 세팅되며 바꿀 수 있습니다. 사유는 보결/강사/직접입력, 교시는 1~6교시 또는 직접입력으로 고릅니다. 종료기간을 체크하면 반복(매일·매주·요일 체크)이 활성화됩니다. 목록은 시작·종료가 두 줄로, 반복 요일은 아래 가로로 표시됩니다.</p>
+      <p><strong>5. 일정변동(보결·강사 등):</strong> 달력에서 날짜를 누르면 시작일이 자동 입력되고 교시(1교시)·대상(예: 3-4, 설정한 학년에 맞게 바뀜)이 기본 세팅되며 바꿀 수 있습니다. 사유는 보결/강사/직접입력, 교시는 1~6교시 또는 직접입력으로 고릅니다. 종료기간을 체크하면 반복(매일·매주·요일 체크)이 활성화됩니다. 목록은 시작·종료가 두 줄로, 반복 요일은 아래 가로로 표시됩니다.</p>
       <p><strong>6. 출결 및 오늘 일정 요약:</strong> 명렬표(엑셀/PDF/붙여넣기)를 올리면 학년·반·성명·성별·비고 같은 항목명은 이름에서 자동 제외되고 이름 개별 추가·삭제가 가능합니다. 종료일은 시작일과 같은 날로 자동 입력되며 수정할 수 있습니다. 출결 탭의 <code>일괄삭제</code>는 기록과 명단을 모두 지웁니다. 오늘 일정에는 학생 출결 요약, 자녀 체육·방과후·학원, 배우자 전담 시간만 요약됩니다.</p>
       <p><strong>7. 학부모상담:</strong> 엑셀을 올리면 <b>학생명이 있는 행만</b> 불러오며 신청날짜→상담일, 신청자명→학부모, 전화번호→연락처, 상담방법→방문/전화로 들어갑니다(머리글 이름으로 열을 찾음). 비고에 상담 내용을 간단히 적고, 미루기는 삭제 옆 <code>미루기 ▸</code>에서 +1일/+7일로 옮깁니다. 완료되지 않은 상담은 <b>달력과 오늘 일정</b>에 표시되고(방문상담은 강조), <code>✔ 상담완료</code>를 누르면 달력에서 사라집니다(상담 탭에는 완료로 남음). 달력에서 <code>삭제</code>하면 상담 목록에서도 지워집니다.</p>
-      <p><strong>8. 학사일정 감축기·전담 마무리:</strong> 여름·겨울 감축은 시작일만 정하면 종료일이 방학 시작 전날로 자동 설정됩니다. <b>전담수업 마무리</b>는 과목(영어·과학·체육·직접적기)을 고르고 시작일(클릭한 날짜)·종료일(방학 전날 자동)과 매일/매주·요일 체크로 표시할 날만 정하면 달력에 투명줄로 반영됩니다. 여러 과목은 줄을 추가하세요.</p>
+      <p><strong>8. 학사일정 감축기·전담 마무리:</strong> 여름·겨울 감축은 시작일만 정하면 종료일이 방학 시작 전날로 자동 설정됩니다. <b>전담수업 마무리</b>는 과목(영어·과학·체육·직접적기)을 고르고 시작일(클릭한 날짜)·종료일(방학 전날 자동)과 매일/매주·요일 체크로 표시할 날만 정하면 달력에 투명줄로 반영됩니다. 여러 과목은 줄을 추가하세요. <b>방학 중 출근일</b>(내 것·배우자 것)을 등록하면 달력에 🏢 띠로 표시되고 그날 일정에도 나타납니다. <b>🚫 휴업일</b>(재량휴업일·개교기념일 등)을 등록하면 달력에 회색 띠로 표시되며, 일반 일정의 구분이 '휴업'·'휴일'이거나 제목에 '휴업'이 들어가도 휴업일로 봅니다.</p>
       <p><strong>9. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러오면 반별로 인식합니다(글자가 들어 있는 PDF만 가능, 스캔본·사진은 불가). 전담과목을 일괄 선택하고 칸을 눌러 예외를 고친 뒤, 제외 요일·교시·블록을 피해 강사 수만큼 동시 배정합니다. 반별 배정 시수는 <b>1·2·3시간</b>(3시간은 2시간 묶음 + 1시간)이며, 강사별 시수 계산과 엑셀·한글용 문서·인쇄 배포를 지원합니다. <code>↩ 되돌리기</code>로 직전 자동배정을 취소할 수 있습니다(새로고침하면 기록 사라짐). 배우자 시간표에서도 전담 시간을 같은 방식으로 표시합니다.</p>
-      <p><strong>10. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
+      <p><strong>10. D-day와 출근일 계산:</strong> 맨 위 <code>+ D-day 추가</code>에서 날짜를 넣고 <b>출근일만 계산</b>을 고르면 주말·공휴일·휴업일·방학을 뺀 남은 출근일 수로 표시됩니다(방학 중 출근일로 등록한 날은 포함). 칩의 <code>출근일만</code>/<code>일반</code> 표시를 눌러 계산 방식을 언제든 바꿀 수 있습니다.</p>
+      <p><strong>11. 학년 설정:</strong> ⚙️ 설정의 <b>학년</b>을 바꾸고 저장하면 담당 학급, 학년시간표의 반 이름, 배우자 전담 기본 표시(예: 3-1 전담), 일정변동 대상 기본값이 모두 그 학년으로 바뀝니다. 맨 위 왼쪽의 학년·학급 표시를 누르면 설정에서 바꾸라는 안내가 나옵니다. 호칭(자녀·배우자 이름)도 같은 설정에서 바꿉니다.</p>
+      <p><strong>12. 시간 입력:</strong> 업무·일정·상담·방과후·시정표의 시간 칸은 <b>숫자만 입력</b>하면 자동으로 <code>:</code>와 <code>~</code>가 들어갑니다(예: 15301620 → 15:30~16:20, 9301020 → 09:30~10:20). '3교시 후'처럼 글자를 섞어 쓰면 자동 변환 없이 그대로 입력됩니다.</p>
+      <p><strong>13. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -1719,9 +1729,10 @@ function defaultTimetableRows(mode){
   }));
 }
 
-function defaultGradeClasses(){
+function defaultGradeClasses(g){
+  g = g || 3;
   return [1,2,3,4].map(n=>({
-    className:`3학년 ${n}반`,
+    className:`${g}학년 ${n}반`,
     rows:[1,2,3,4,5,6].map(p=>({period:p, mon:'', tue:'', wed:'', thu:'', fri:''})),
     specMarks:{},
     instMarks:{}
@@ -1854,7 +1865,7 @@ function normalizeState(p){
   const base = defaultState();
   p = p || {};
   const mergedGrade = {...base.grade, ...(p.grade||{})};
-  if(!Array.isArray(mergedGrade.classes) || !mergedGrade.classes.length) mergedGrade.classes = defaultGradeClasses();
+  if(!Array.isArray(mergedGrade.classes) || !mergedGrade.classes.length) mergedGrade.classes = defaultGradeClasses(Number((p.settings||{}).gradeNo)||3);
   if(!Array.isArray(mergedGrade.bellSchedule) || !mergedGrade.bellSchedule.length) mergedGrade.bellSchedule = defaultBellSchedule();
   if(!Array.isArray(mergedGrade.specSubjects)) mergedGrade.specSubjects = base.grade.specSubjects;
   if(!Array.isArray(mergedGrade.selectedSpecSubjects)) mergedGrade.selectedSpecSubjects = [];
@@ -3005,7 +3016,7 @@ function renderDayPanel(){
         <button class="sm" onclick="event.stopPropagation(); switchSubTab('todo');">할 일 탭</button>
       </div>
       <div style="font-size:12.5px; display:flex; flex-direction:column; gap:2px;">
-        ${dayTodos.map(t=>`<div>${t.done?'☑':'☐'} <span style="${t.done?'text-decoration:line-through;color:var(--muted);':''}">${escapeHtml(t.text)}</span></div>`).join('')}
+        ${dayTodos.map(t=>`<div>${t.done?'☑':'☐'} <span style="${t.done?'background:#fee2e2;color:#991b1b;border-radius:4px;padding:0 4px;':''}">${escapeHtml(t.text)}</span></div>`).join('')}
       </div>
     </div>`;
   }
@@ -3543,7 +3554,7 @@ function renderWorkMeetingsTab(){
         </div>
       </div>
       <div class="wm-r2">
-        <div class="wm-f"><span class="wm-lb">시간</span><input type="text" value="${escapeHtml(w.time||'')}" placeholder="예: 15:30~16:30" onchange="wmSet(${i},'time',this.value,false)" /></div>
+        <div class="wm-f"><span class="wm-lb">시간</span><input type="text" data-timemask="1" value="${escapeHtml(w.time||'')}" placeholder="숫자만 입력 → 15:30~16:30" onchange="wmSet(${i},'time',this.value,false)" /></div>
         <div class="wm-f"><span class="wm-lb">장소</span><input type="text" value="${escapeHtml(w.place||'')}" placeholder="예: 교무실" onchange="wmSet(${i},'place',this.value,false)" /></div>
       </div>
       <div class="wm-f"><span class="wm-lb">내용</span><textarea class="wm-ta" rows="2" placeholder="회의/업무 내용" onchange="wmSet(${i},'title',this.value,false)">${escapeHtml(w.title||'')}</textarea></div>
@@ -4386,7 +4397,7 @@ function renderCounselTab(){
     <td><div style="position:relative; font-weight:700; font-size:12.5px; text-align:center; cursor:pointer; white-space:nowrap;" title="눌러서 날짜 변경">${escapeHtml(counselShortDate(r.date))}<input type="date" value="${escapeHtml(r.date||'')}" style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer;" onchange="state.counsel.records[${i}].date=this.value; persistState(); renderCounselTab();" /></div></td>
     <td><input type="text" class="${r.done?'counsel-done-txt':''}" value="${escapeHtml(r.student||'')}" placeholder="학생명" onchange="${F(i,'student')}" /></td>
     <td><input type="text" class="${r.done?'counsel-done-txt':''}" value="${escapeHtml(r.parent||'')}" placeholder="학부모" onchange="${F(i,'parent')}" /></td>
-    <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.time||'')}" placeholder="14:30~14:50" onchange="${F(i,'time')}" /></td>
+    <td><input type="text" data-timemask="1" style="width:100%; min-width:108px;" value="${escapeHtml(r.time||'')}" placeholder="14:30~14:50" onchange="${F(i,'time')}" /></td>
     <td><input type="text" style="width:100%; min-width:108px;" value="${escapeHtml(r.phone||'')}" placeholder="[PHONE_NUMBER]" onchange="${F(i,'phone')}" /></td>
     <td><select class="${/방문/.test(r.method||'') ? 'visit-sel' : ''}" style="width:100%; min-width:58px;" onchange="${F(i,'method')} renderCounselTab(); renderCalendar(); renderDayPanel();"><option value="" ${!r.method?'selected':''}>-</option><option value="방문" ${r.method==='방문'?'selected':''}>방문</option><option value="전화" ${r.method==='전화'?'selected':''}>전화</option></select></td>
     <td><input class="left-align" type="text" value="${escapeHtml(r.memo||'')}" placeholder="상담내용 간단히" onchange="${F(i,'memo')}" /></td>
@@ -4570,7 +4581,7 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
         <button type="button" class="sm" title="아래로" onclick="moveTimetableRow(state.${stateKey}.timetable,${i},1); ${onAfterChangeFn}()">▼</button>
       </td>
       <td><input type="number" min="1" max="12" value="${pVal}" style="width:52px;" onchange="onPeriodInputChange(state.${stateKey}.timetable,${i},this.value); ${onAfterChangeFn}()" /></td>
-      <td><input type="text" value="${escapeHtml(r.time||'')}" placeholder="09:00~09:40" onchange="state.${stateKey}.timetable[${i}].time=this.value; persistState();" /></td>
+      <td><input type="text" data-timemask="1" value="${escapeHtml(r.time||'')}" placeholder="09:00~09:40" onchange="state.${stateKey}.timetable[${i}].time=this.value; persistState();" /></td>
       <td><input type="text"${spec('mon')} value="${escapeHtml(r.mon||'')}" onchange="state.${stateKey}.timetable[${i}].mon=this.value; persistState(); renderDayPanel();" /></td>
       <td><input type="text"${spec('tue')} value="${escapeHtml(r.tue||'')}" onchange="state.${stateKey}.timetable[${i}].tue=this.value; persistState(); renderDayPanel();" /></td>
       <td><input type="text"${spec('wed')} value="${escapeHtml(r.wed||'')}" onchange="state.${stateKey}.timetable[${i}].wed=this.value; persistState(); renderDayPanel();" /></td>
@@ -4608,7 +4619,7 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
     return `<tr>
       <td><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;">${dayChecks}</div></td>
       <td><label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer;"><input type="checkbox" ${repChecked} onchange="pushUndoSnapshot(); state.child.afterSchool[${i}].weeklyRepeat=this.checked; persistState();" />반복</label></td>
-      <td><input type="text" value="${escapeHtml(a.time||'')}" placeholder="14:30~15:30" onchange="state.child.afterSchool[${i}].time=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text" data-timemask="1" value="${escapeHtml(a.time||'')}" placeholder="14:30~15:30" onchange="state.child.afterSchool[${i}].time=this.value; persistState(); renderDayPanel();" /></td>
       <td><input type="text" value="${escapeHtml(a.name||'')}" placeholder="학원/방과후명" onchange="state.child.afterSchool[${i}].name=this.value; persistState(); renderDayPanel();" /></td>
       <td><input type="text" value="${escapeHtml(a.memo||'')}" placeholder="메모" onchange="state.child.afterSchool[${i}].memo=this.value; persistState();" /></td>
       <td><button class="sm danger" onclick="pushUndoSnapshot(); state.child.afterSchool.splice(${i},1); persistState(); renderChildTab(); renderDayPanel();">×</button></td>
@@ -4816,7 +4827,7 @@ function adjustGradeZoom(delta){
 function batchDeleteGrade(){
   if(!confirm('학년 시간표·반 목록·시정표를 초기화할까요?')) return;
   pushUndoSnapshot();
-  state.grade.classes = defaultGradeClasses();
+  state.grade.classes = defaultGradeClasses(getGradeNo());
   state.grade.bellSchedule = defaultBellSchedule();
   persistState(); renderGradeTab();
 }
@@ -4824,7 +4835,7 @@ function addGradeClassCard(){
   pushUndoSnapshot();
   const n = (state.grade.classes||[]).length + 1;
   state.grade.classes.push({
-    className:`3학년 ${n}반`,
+    className:`${getGradeNo()}학년 ${n}반`,
     rows:[1,2,3,4,5,6].map(p=>({period:p, mon:'', tue:'', wed:'', thu:'', fri:''})),
     specMarks:{}, instMarks:{}
   });
@@ -5613,7 +5624,7 @@ async function handleGradeExcel(ev){
   const classMap = new Map();
   rows.forEach((r, idx)=>{
     if(idx===0 && /반|교시|월/.test(r.join(' '))) return;
-    const clsName = String(r[0]||'3학년 1반').trim() || '3학년 1반';
+    const clsName = String(r[0]||`${getGradeNo()}학년 1반`).trim() || `${getGradeNo()}학년 1반`;
     const p = Number(r[1]) || ((classMap.get(clsName)?.length || 0) + 1);
     if(!classMap.has(clsName)) classMap.set(clsName, []);
     classMap.get(clsName).push({
@@ -5669,7 +5680,7 @@ function parseGradePagesItems(pages){
       const yBot = ri+1<rowYs.length ? rowYs[ri+1] : Infinity;
       const rowHeads = heads.filter(h=>Math.abs(h.y-yTop)<TOL).sort((a,b)=>a.x-b.x);
       const lineTxt = items.filter(it=>Math.abs(it.y-yTop)<TOL).sort((a,b)=>a.x-b.x).map(it=>it.s).join(' ');
-      const gm = lineTxt.match(/(\d+)\s*\)?\s*학년/); const grade = gm ? gm[1] : '3';
+      const gm = lineTxt.match(/(\d+)\s*\)?\s*학년/); const grade = gm ? gm[1] : String(getGradeNo());
       const band = items.filter(it=>it.y>yTop+TOL && it.y<yBot-TOL);
       const dayItems = band.filter(it=>DK.includes(it.s));
       if(!dayItems.length) return;
@@ -5809,7 +5820,7 @@ function renderDayDetail(){
     }).join('') : '<div class="empty">등록된 일정이 없습니다.</div>') + '</div></div>';
   if(todos.length){
     html += `<div><strong style="font-size:12.5px;">✅ 할 일 (${todos.length}건)</strong><div style="display:flex; flex-direction:column; gap:6px; margin-top:5px;">` +
-      todos.map(t=>card('#64748b', `<span style="${t.done?'text-decoration:line-through; color:var(--muted);':''}">${t.done?'☑':'☐'} ${escapeHtml(t.text)}</span>`,
+      todos.map(t=>card('#64748b', `<span style="${t.done?'background:#fee2e2; color:#991b1b; border-radius:4px; padding:0 4px;':''}">${t.done?'☑':'☐'} ${escapeHtml(t.text)}</span>`,
         `<button class="sm" onclick="toggleTodo('${t.id}'); renderDayDetail();">${t.done?'해제':'완료'}</button><button class="sm danger" onclick="deleteTodo('${t.id}'); renderDayDetail();">삭제</button>`)).join('') + '</div></div>';
   }
   if(atts.length){
@@ -5904,7 +5915,79 @@ function searchHitAction(i){
 }
 function clearSearch(){ document.getElementById('global-search').value=''; document.getElementById('search-box').style.display='none'; }
 
+/* ===== 학년 설정 ===== */
+function getGradeNo(){
+  try{
+    const g = Number(state.settings.gradeNo);
+    if(g>=1 && g<=6) return g;
+    const m = String(state.settings.className||'').match(/(\d+)\s*학년/);
+    if(m && Number(m[1])>=1 && Number(m[1])<=6) return Number(m[1]);
+  }catch(e){}
+  return 3;
+}
+function onSettingsGradeChange(){
+  const g = document.getElementById('set-grade').value;
+  const el = document.getElementById('set-class');
+  const v = el.value.trim();
+  el.value = /\d+\s*학년/.test(v) ? v.replace(/\d+\s*학년/, g+'학년') : `${g}학년 1반`;
+}
+function applyGradeToDefaults(oldG, newG){
+  if(oldG===newG) return;
+  const reCls = new RegExp('^\\s*'+oldG+'\\s*학년');
+  (state.grade.classes||[]).forEach(c=>{ if(c.className) c.className = c.className.replace(reCls, newG+'학년'); });
+  const reWife = new RegExp('^'+oldG+'-(\\d+)\\s*전담$');
+  (state.wife.timetable||[]).forEach(r=>['mon','tue','wed','thu','fri'].forEach(k=>{
+    if(typeof r[k]==='string' && reWife.test(r[k].trim())) r[k] = r[k].trim().replace(reWife, newG+'-$1 전담');
+  }));
+  (state.events||[]).forEach(ev=>{
+    if(ev.title==='학급 아침조회 및 생활안전 안내' && ev.place===oldG+'-1반') ev.place = newG+'-1반';
+  });
+  (state.substitutes||[]).forEach(sb=>{
+    if(sb.id==='sub1' && sb.target===oldG+'-4') sb.target = newG+'-4';
+  });
+  const t = document.getElementById('sub-form-target');
+  if(t && new RegExp('^'+oldG+'-\\d+$').test(t.value.trim())) t.value = newG+'-4';
+}
+/* 숫자만 입력하면 HH:MM~HH:MM 틀로 자동 정리 (글자가 섞이면 그대로 둠) */
+function fmtTimeMask(raw){
+  if(/[^\d:~\-\s.]/.test(raw)) return raw;
+  const ds = raw.replace(/\D/g,'').slice(0,12);
+  let i = 0, out = '';
+  for(let t=0; t<2 && i<ds.length; t++){
+    let h = ds[i++];
+    if(+h > 2){
+      if(i >= ds.length){ out += (t?'~':'') + h; break; }
+      h = '0' + h;
+    } else {
+      if(i >= ds.length){ out += (t?'~':'') + h; break; }
+      if(h==='2' && +ds[i] > 3) h = '02'; else h += ds[i++];
+    }
+    out += (t?'~':'') + h;
+    if(i >= ds.length) break;
+    let m = ds[i++];
+    if(+m > 5){
+      if(i >= ds.length){ out += ':' + m; break; }
+      m = '0' + m;
+    } else {
+      if(i >= ds.length){ out += ':' + m; break; }
+      m += ds[i++];
+    }
+    out += ':' + m;
+  }
+  return out;
+}
+document.addEventListener('input', function(e){
+  const el = e.target;
+  if(!el || !el.matches || !el.matches('input[data-timemask]')) return;
+  if(e.isComposing) return;
+  const nv = fmtTimeMask(el.value);
+  if(nv !== el.value) el.value = nv;
+});
+function onHdrClassClick(){
+  if(confirm('학년·학급을 바꾸려면 ⚙️ 설정에서 변경해 주세요.\n(학년을 바꾸면 학급·시간표 기본값도 함께 바뀝니다)\n\n지금 설정을 열까요?')) openModal('modal-settings');
+}
 function openSettingsModal(){
+  document.getElementById('set-grade').value = String(getGradeNo());
   document.getElementById('set-class').value = state.settings.className || '';
   document.getElementById('set-child').value = state.settings.childName || '';
   document.getElementById('set-wife').value = state.settings.wifeName || '';
@@ -5934,7 +6017,14 @@ function resetTabLabels(){
 }
 function saveSettings(){
   pushUndoSnapshot();
-  state.settings.className = document.getElementById('set-class').value.trim() || '3학년 1반';
+  const _oldG = getGradeNo();
+  const _selG = Number(document.getElementById('set-grade').value) || _oldG;
+  const _clsIn = document.getElementById('set-class').value.trim();
+  const _gm = _clsIn.match(/(\d+)\s*학년/);
+  const _newG = (_gm && Number(_gm[1])>=1 && Number(_gm[1])<=6) ? Number(_gm[1]) : _selG;
+  state.settings.className = _clsIn || `${_newG}학년 1반`;
+  state.settings.gradeNo = _newG;
+  applyGradeToDefaults(_oldG, _newG);
   state.settings.childName = document.getElementById('set-child').value.trim() || '자녀';
   state.settings.wifeName = document.getElementById('set-wife').value.trim() || '배우자';
   const prevPath = getFbPath();
@@ -5990,7 +6080,7 @@ function checkYearEndBackupBanner(){
   if(now.getMonth()===1 && now.getDate()>=20) document.getElementById('backup-banner').style.display='flex';
 }
 function renderAll(){
-  document.getElementById('hdr-class').textContent = state.settings.className || '3학년 1반';
+  document.getElementById('hdr-class').textContent = state.settings.className || `${getGradeNo()}학년 1반`;
   renderNavTabs();
   renderTopDdays();
   renderCalendar();
