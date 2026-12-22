@@ -459,6 +459,25 @@
   button.today-btn:hover { filter:brightness(1.06); transform:translateY(-1px); }
   tr.af-r1 td { border-bottom:none; padding-top:7px; }
   tr.af-r2 td { background:var(--tint3); border-top:none; border-bottom:3px solid var(--line2); padding-bottom:7px; text-align:left; }
+  .ch-view { width:100%; table-layout:fixed; border-collapse:collapse; font-size:12.5px; background:#fff; color:#1e293b; }
+  .ch-view th, .ch-view td { border:1px solid var(--border); padding:4px 2px; text-align:center; vertical-align:middle; word-break:break-all; }
+  .ch-view tr > :first-child { width:52px; }
+  .ch-view small { display:block; font-size:9.5px; font-weight:400; color:#64748b; }
+  .ch-view .ch-lunch > * { background:#fff7d6; }
+  .ch-view .ch-div td { border-top:3px solid var(--primary); font-weight:800; background:#eef2ff; }
+  .ch-item + .ch-item { border-top:1px dashed var(--border); margin-top:4px; padding-top:4px; }
+  @media(max-width:640px){
+    .tt-edit, .tt-edit tbody { display:block; }
+    .tt-edit thead { display:none; }
+    .tt-edit tr { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); border:1px solid var(--border); margin-bottom:8px; }
+    table.grid.tt-edit td { min-width:0; padding:3px 1px; }
+    .tt-edit td:nth-child(1) { display:none; }
+    .tt-edit td:nth-child(2) { grid-area:1/1/2/3; }
+    .tt-edit td:nth-child(3) { grid-area:1/3/2/5; }
+    .tt-edit td:nth-child(9) { grid-area:1/5/2/6; }
+    .tt-edit td[data-day]::before { content:attr(data-day); display:block; font-size:10.5px; color:var(--muted); }
+    table.grid.tt-edit input { padding:4px 1px; font-size:12px; }
+  }
 </style>
 </head>
 <body>
@@ -1140,6 +1159,18 @@
         </div>
         <div style="padding:14px; display:flex; flex-direction:column; gap:12px; overflow-x:auto;">
           <div class="card" style="padding:11px;">
+            <strong>⏰ 시정표 자동 설정</strong>
+            <div class="row" style="flex-wrap:wrap; gap:8px; margin-top:6px;">
+              <label style="font-size:12px;">수업 단위 <select id="ch-unit" onchange="chApplyBell()"><option value="40">40분</option><option value="45">45분</option><option value="50">50분</option><option value="60">60분</option><option value="90">90분</option><option value="custom">직접입력</option></select></label>
+              <input type="number" id="ch-unit-custom" placeholder="분" onchange="chApplyBell()" style="width:70px; display:none;" />
+              <label style="font-size:12px;">점심(분) <input id="ch-lunch" type="number" onchange="chApplyBell()" style="width:70px;" /></label><label style="font-size:12px;">최대 교시 <input id="ch-max" type="number" min="1" max="12" onchange="chApplyBell()" style="width:70px;" /></label><label style="font-size:12px;">점심: 몇 교시 뒤 <input id="ch-after" type="number" min="1" onchange="chApplyBell()" style="width:70px;" /></label><label style="font-size:12px;">쉬는 시간(분) <input id="ch-rest" type="number" min="0" onchange="chApplyBell()" style="width:70px;" /></label><label style="font-size:12px;">1교시 시작 <input type="time" id="ch-start" onchange="chApplyBell()" /></label>
+              <button class="sm primary" onclick="chApplyBell()">시정표 적용</button>
+            </div>
+          </div>
+          <strong>👀 한눈에 보기</strong>
+          <div id="ch-overview"></div>
+
+          <div class="card" style="padding:11px;">
             <div class="row" style="justify-content:space-between; margin-bottom:6px;">
               <strong>🏖️ 자녀 방학 기간</strong>
               <button class="sm" onclick="resetChildVacationToDefault()">기본 방학 따르기</button>
@@ -1165,7 +1196,7 @@
             <strong>📅 자녀 시간표 & 시정표 (체육은 오늘 일정에 자동 노출)</strong>
             <button class="sm" onclick="addChildPeriodRow()">+ 교시 추가</button>
           </div>
-          <table class="grid">
+          <table class="grid tt-edit">
             <thead>
               <tr>
                 <th style="width:74px;">이동</th>
@@ -2183,7 +2214,7 @@ function syncCalColModeBtn(){
 }
 
 /* 시간표 공통 */
-function renumberPeriods(arr){ arr.forEach((row, i)=>{ row.period = i + 1; }); }
+function renumberPeriods(arr){ let n=0; arr.forEach(row=>{ if(row.period==null || row.period==='' || !isNaN(Number(row.period))) row.period = ++n; }); }
 function moveTimetableRow(arr, idx, dir){
   const target = idx + dir;
   if(target < 0 || target >= arr.length) return;
@@ -3108,7 +3139,7 @@ function renderDayPanel(){
   if(colKey){
     const pePeriods = (state.child.timetable||[])
       .filter(r=>(r[colKey]||'').includes('체육'))
-      .map(r=>`${r.period}교시(${r[colKey]})`);
+      .map(r=>`${chLabel(r.period)}(${r[colKey]})`);
     if(pePeriods.length) cLines.push(`• ${dowKo} 체육: ${pePeriods.join(', ')}`);
 
     const afters = (state.child.afterSchool||[]).filter(a=>{
@@ -4963,13 +4994,13 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
         <button type="button" class="sm" title="위로" onclick="moveTimetableRow(state.${stateKey}.timetable,${i},-1); ${onAfterChangeFn}()">▲</button>
         <button type="button" class="sm" title="아래로" onclick="moveTimetableRow(state.${stateKey}.timetable,${i},1); ${onAfterChangeFn}()">▼</button>
       </td>
-      <td><input type="number" min="1" max="12" value="${pVal}" style="width:52px;" onchange="onPeriodInputChange(state.${stateKey}.timetable,${i},this.value); ${onAfterChangeFn}()" /></td>
+      <td>${stateKey==='child' ? chKindSelect(r,i) : `<input type="number" min="1" max="12" value="${pVal}" style="width:52px;" onchange="onPeriodInputChange(state.${stateKey}.timetable,${i},this.value); ${onAfterChangeFn}()" />`}</td>
       <td><input type="text" data-timemask="1" value="${escapeHtml(r.time||'')}" placeholder="09:00~09:40" onchange="state.${stateKey}.timetable[${i}].time=this.value; persistState();" /></td>
-      <td><input type="text" data-subj="1"${spec('mon')} value="${escapeHtml(r.mon||'')}" onchange="state.${stateKey}.timetable[${i}].mon=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" data-subj="1"${spec('tue')} value="${escapeHtml(r.tue||'')}" onchange="state.${stateKey}.timetable[${i}].tue=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" data-subj="1"${spec('wed')} value="${escapeHtml(r.wed||'')}" onchange="state.${stateKey}.timetable[${i}].wed=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" data-subj="1"${spec('thu')} value="${escapeHtml(r.thu||'')}" onchange="state.${stateKey}.timetable[${i}].thu=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" data-subj="1"${spec('fri')} value="${escapeHtml(r.fri||'')}" onchange="state.${stateKey}.timetable[${i}].fri=this.value; persistState(); renderDayPanel();" /></td>
+      <td data-day="월"><input type="text" data-subj="1"${spec('mon')} value="${escapeHtml(r.mon||'')}" onchange="state.${stateKey}.timetable[${i}].mon=this.value; persistState(); renderDayPanel();" /></td>
+      <td data-day="화"><input type="text" data-subj="1"${spec('tue')} value="${escapeHtml(r.tue||'')}" onchange="state.${stateKey}.timetable[${i}].tue=this.value; persistState(); renderDayPanel();" /></td>
+      <td data-day="수"><input type="text" data-subj="1"${spec('wed')} value="${escapeHtml(r.wed||'')}" onchange="state.${stateKey}.timetable[${i}].wed=this.value; persistState(); renderDayPanel();" /></td>
+      <td data-day="목"><input type="text" data-subj="1"${spec('thu')} value="${escapeHtml(r.thu||'')}" onchange="state.${stateKey}.timetable[${i}].thu=this.value; persistState(); renderDayPanel();" /></td>
+      <td data-day="금"><input type="text" data-subj="1"${spec('fri')} value="${escapeHtml(r.fri||'')}" onchange="state.${stateKey}.timetable[${i}].fri=this.value; persistState(); renderDayPanel();" /></td>
       <td><button type="button" class="sm danger" onclick="pushUndoSnapshot(); state.${stateKey}.timetable.splice(${i},1); renumberPeriods(state.${stateKey}.timetable); persistState(); ${onAfterChangeFn}(); renderDayPanel();">×</button></td>
     </tr>`;
   }).join('');
@@ -4991,6 +5022,7 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
   </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">방학 중 방과후·돌봄 일정이 없습니다.</div>';
 
   document.getElementById('child-tt-body').innerHTML = buildTimetableRowsHtml(state.child.timetable, 'child', 'renderChildTab');
+  chRenderTop();
 
   const afBody = document.getElementById('child-after-body');
   afBody.innerHTML = (state.child.afterSchool||[]).map((a,i)=>{
@@ -5014,6 +5046,7 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
     </tr>`;
   }).join('');
 }
+document.addEventListener('change', e=>{ if(e.target.closest && e.target.closest('#child-after-body, #child-tt-body')) setTimeout(chRenderTop,0); });
 function toggleChildAfterDay(idx, day, checked){
   pushUndoSnapshot();
   const item = state.child.afterSchool[idx];
@@ -5033,7 +5066,7 @@ function batchDeleteChild(){
 }
 function addChildPeriodRow(){
   pushUndoSnapshot();
-  const len = (state.child.timetable||[]).length;
+  const len = (state.child.timetable||[]).filter(r=>chIsClass(r.period)).length;
   state.child.timetable.push({period:len+1, time:'', mon:'', tue:'', wed:'', thu:'', fri:''});
   persistState(); renderChildTab();
 }
@@ -5057,13 +5090,7 @@ function resetChildVacationToDefault(){
 }
 function saveChild(){ pushUndoSnapshot(); persistState(); renderChildTab(); renderDayPanel(); alert('자녀 시간표·시정표·방과후/학원이 저장되었습니다.'); }
 function openChildWeekModal(){
-  const body = document.getElementById('child-week-body');
-  body.innerHTML = `<table class="grid"><thead><tr><th>교시</th><th>시간</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th></tr></thead>
-  <tbody>${(state.child.timetable||[]).map(r=>`<tr><td>${r.period}</td><td>${escapeHtml(r.time||'')}</td><td>${escapeHtml(r.mon||'')}</td><td>${escapeHtml(r.tue||'')}</td><td>${escapeHtml(r.wed||'')}</td><td>${escapeHtml(r.thu||'')}</td><td>${escapeHtml(r.fri||'')}</td></tr>`).join('')}</tbody></table>
-  <div style="margin-top:10px; font-size:12.5px;"><strong>방과후·학원:</strong> ${(state.child.afterSchool||[]).map(a=>{
-    const dStr = Array.isArray(a.days) ? a.days.join(',') : (a.day||'');
-    return `${dStr} ${a.time||''} ${a.name}${a.weeklyRepeat===true?'(반복)':''}`;
-  }).join(' / ') || '없음'}</div>`;
+  document.getElementById('child-week-body').innerHTML = chOverviewHtml();
   openModal('modal-child-week');
 }
 
@@ -5958,7 +5985,6 @@ async function handleBellExcel(ev){
 function downloadTimetableExcel(filename, rows){
   downloadExcelFromRows(filename, '시간표', [['교시','시간','월','화','수','목','금'], ...(rows||[]).map((r,i)=>[r.period||i+1,r.time||'',r.mon||'',r.tue||'',r.wed||'',r.thu||'',r.fri||''])]);
 }
-function downloadChildExcel(){ downloadTimetableExcel('자녀_시간표_시정표.xlsx', state.child.timetable); }
 function downloadWifeExcel(){ downloadTimetableExcel('배우자_전담_시정표.xlsx', state.wife.timetable); }
 function downloadGradeExcel(){ downloadGradeClassesExcel(); }
 function downloadSimplePDF(title, rows){
@@ -5975,7 +6001,6 @@ function downloadSimplePDF(title, rows){
   });
   doc.save(`${title}.pdf`);
 }
-function downloadChildPDF(){ downloadSimplePDF('Child Timetable', state.child.timetable||[]); }
 function downloadWifePDF(){ downloadSimplePDF('Wife Timetable', state.wife.timetable||[]); }
 function downloadGradePDF(){ downloadSimplePDF('Grade Timetable', state.grade.timetable||[]); }
 
@@ -5991,7 +6016,6 @@ async function applyTimetableExcelTo(file, targetKey, renderFn){
   state[targetKey].timetable = parsed;
   persistState(); renderFn(); renderDayPanel();
 }
-async function handleChildExcel(ev){ const f=ev.target.files[0]; if(f) await applyTimetableExcelTo(f,'child',renderChildTab); ev.target.value=''; }
 async function handleWifeExcel(ev){
   const f = ev.target.files[0];
   if(f){
@@ -6149,7 +6173,6 @@ async function handleGradePDF(ev){
   });
   persistState(); renderGradeTab(); ev.target.value = '';
 }
-async function handleChildPDF(ev){ const f=ev.target.files[0]; if(f){ const txt=await readPDFText(f); alert('PDF 텍스트 추출 완료:\n' + txt.slice(0,200)); } ev.target.value=''; }
 async function handleWifePDF(ev){
   const f = ev.target.files[0];
   if(f){
@@ -6826,6 +6849,140 @@ function ddIcon(title){
   const map = [[/방학/,'🏖️'],[/시험|고사|평가/,'📝'],[/여행|소풍/,'✈️'],[/생일/,'🎂'],[/졸업|종업/,'🎓'],[/운동회/,'🏃'],[/입학|개학/,'🎒'],[/공개수업/,'👀']];
   for(const [re,ico] of map){ if(re.test(t)) return ico + ' '; }
   return '⏳ ';
+}
+
+/* ===== 자녀 시정표 자동 설정 · 한눈에 보기 ===== */
+const CH_DAYS=[['mon','월'],['tue','화'],['wed','수'],['thu','목'],['fri','금']];
+const chIsClass = p => p==null || p==='' || !isNaN(Number(p));
+const chLabel = p => chIsClass(p) ? p+'교시' : p;
+const chIsAfter = p => /방과|학원/.test(String(p));
+function chBell(){ return Object.assign({unit:40, rest:10, start:'09:00', lunch:50, lunchAfter:4, max:6}, state.child.bell||{}); }
+function chSchedule(){
+  const b=chBell(); const [h,m]=String(b.start).split(':').map(Number); let t=h*60+(m||0); const out=[];
+  const f=x=>String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+  for(let n=1;n<=b.max;n++){
+    out.push({period:n, time:f(t)+'~'+f(t+b.unit)}); t+=b.unit;
+    if(n===b.lunchAfter && b.lunch>0){ out.push({period:'점심시간', time:f(t)+'~'+f(t+b.lunch)}); t+=b.lunch; }
+    else t+=b.rest;
+  }
+  return out;
+}
+function chApplyBell(){
+  const num=(id,d,min,max)=>{ const v=parseInt(document.getElementById(id).value,10); return isNaN(v)?d:Math.min(max,Math.max(min,v)); };
+  const sel=document.getElementById('ch-unit').value, cur=chBell();
+  document.getElementById('ch-unit-custom').style.display = sel==='custom'?'':'none';
+  if(sel==='custom' && !document.getElementById('ch-unit-custom').value) return;
+  const bell={unit: sel==='custom'?num('ch-unit-custom',cur.unit,1,300):Number(sel), rest:num('ch-rest',10,0,120),
+    start:document.getElementById('ch-start').value||'09:00', lunch:num('ch-lunch',50,0,180), lunchAfter:num('ch-after',4,1,12), max:num('ch-max',6,1,12)};
+  const old=state.child.timetable||[];
+  const classes=old.filter(r=>chIsClass(r.period));
+  const lost=classes.slice(bell.max).some(r=>CH_DAYS.some(([k])=>r[k]));
+  if(lost && !confirm(bell.max+'교시를 넘는 입력 내용은 삭제됩니다. 계속할까요?')){ renderChildTab(); return; }
+  pushUndoSnapshot();
+  state.child.bell=bell;
+  let c=0;
+  const main=chSchedule().map(s=>{
+    const prev = s.period==='점심시간' ? old.find(r=>r.period==='점심시간') : classes[c++];
+    return Object.assign({mon:'',tue:'',wed:'',thu:'',fri:''}, prev||{}, s);
+  });
+  state.child.timetable = main.concat(old.filter(r=>!chIsClass(r.period) && r.period!=='점심시간'));
+  persistState(); renderChildTab(); renderDayPanel();
+}
+function chSetKind(i,val){
+  if(val==='직접입력') val=(prompt('구분 이름을 입력하세요 (예: 아침활동)')||'').trim();
+  if(val){ pushUndoSnapshot(); state.child.timetable[i].period = val==='수업'?'':val; renumberPeriods(state.child.timetable); persistState(); }
+  renderChildTab(); renderDayPanel();
+}
+function chKindSelect(r,i){
+  const p=r.period, opts=[['수업',chIsClass(p)?p+'교시':'수업(교시)'],['점심시간','점심시간'],['방과후','방과후'],['학원','학원']];
+  if(!chIsClass(p) && !opts.some(o=>o[0]===p)) opts.push([p,p]);
+  opts.push(['직접입력','직접입력']);
+  return `<select onchange="chSetKind(${i},this.value)">${opts.map(([v,t])=>`<option value="${escapeHtml(v)}" ${(chIsClass(p)?v==='수업':v===p)?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`;
+}
+function chOverviewHtml(){
+  const tt=state.child.timetable||[];
+  const items=(state.child.afterSchool||[]).map(a=>({a, days:Array.isArray(a.days)?a.days:String(a.day||'').split(/[,·\s]+/)}));
+  const days=CH_DAYS.map(d=>d[1]).concat(['토','일'].filter(d=>items.some(x=>x.days.includes(d))));
+  const key=Object.fromEntries(CH_DAYS.map(([k,ko])=>[ko,k]));
+  const row=r=>`<tr class="${r.period==='점심시간'?'ch-lunch':''}"><th>${escapeHtml(chIsClass(r.period)?String(r.period):r.period)}<small>${escapeHtml(r.time||'').replace('~','<br>')}</small></th>${days.map(d=>{ const v=r[key[d]]||''; return `<td style="background:${chIsClass(r.period)?subjColor(v):''}">${escapeHtml(v)}</td>`; }).join('')}</tr>`;
+  const after=tt.filter(r=>chIsAfter(r.period));
+  let h=tt.filter(r=>!chIsAfter(r.period)).map(row).join('');
+  if(after.length||items.length) h+=`<tr class="ch-div"><td colspan="${days.length+1}">방과후 · 학원</td></tr>`+after.map(row).join('');
+  if(items.length) h+=`<tr><th>일정</th>${days.map(d=>`<td>${items.filter(x=>x.days.includes(d)).sort((x,y)=>String(x.a.time).localeCompare(String(y.a.time))).map(({a})=>`<div class="ch-item"><b>${escapeHtml(a.name||'')}</b><small>${escapeHtml(a.time||'').replace('~','~<br>')}</small>${a.memo?`<small>${escapeHtml(a.memo)}</small>`:''}</div>`).join('')}</td>`).join('')}</tr>`;
+  return `<table class="ch-view"><thead><tr><th>교시</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table>`;
+}
+function chRenderTop(){
+  const b=chBell(), std=[40,45,50,60,90].includes(b.unit);
+  document.getElementById('ch-unit').value = std?String(b.unit):'custom';
+  const cu=document.getElementById('ch-unit-custom'); cu.value=std?'':b.unit; cu.style.display=std?'none':'';
+  [['ch-rest',b.rest],['ch-start',b.start],['ch-lunch',b.lunch],['ch-after',b.lunchAfter],['ch-max',b.max]].forEach(([id,v])=>document.getElementById(id).value=v);
+  document.getElementById('ch-overview').innerHTML=chOverviewHtml();
+}
+function chParseKind(v){
+  v=String(v||'').trim(); if(/점심/.test(v)) return '점심시간'; if(/방과/.test(v)) return '방과후'; if(/학원/.test(v)) return '학원';
+  const m=/^(\d+)\s*(교시)?$/.exec(v); return m?Number(m[1]):v;
+}
+async function handleChildExcel(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const rows=await readSpreadsheetRows(f), sch=chSchedule();
+  const s=v=>String(v||'').trim();
+  const parsed=rows.slice(1).filter(r=>r.some(Boolean)).map(r=>{
+    const period=chParseKind(r[0]);
+    return {period, time:s(r[1])||(sch.find(x=>x.period===period)||{}).time||'', mon:s(r[2]), tue:s(r[3]), wed:s(r[4]), thu:s(r[5]), fri:s(r[6])};
+  });
+  let after=null;
+  if(typeof XLSX!=='undefined' && !/\.csv$/i.test(f.name)){
+    const ws=XLSX.read(await f.arrayBuffer(),{type:'array'}).Sheets['방과후학원'];
+    if(ws) after=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}).slice(1).filter(r=>r.some(Boolean)).map(r=>{
+      const days=s(r[3]).split(/[,·\s]+/).filter(Boolean);
+      return {time:s(r[0]), name:s(r[1]), memo:s(r[2]), days, day:days.join(','), weeklyRepeat:s(r[4])==='매주'};
+    });
+  }
+  ev.target.value='';
+  if(!parsed.length && !after) return;
+  pushUndoSnapshot();
+  if(parsed.length){ state.child.timetable=parsed; renumberPeriods(parsed); }
+  if(after) state.child.afterSchool=after;
+  persistState(); renderChildTab(); renderDayPanel();
+}
+function downloadChildExcel(){
+  downloadMultiSheetExcel('자녀_시간표_시정표.xlsx', [
+    {name:'시간표', rows:[['교시','시간','월','화','수','목','금'], ...(state.child.timetable||[]).map(r=>[r.period,r.time||'',...CH_DAYS.map(([k])=>r[k]||'')])]},
+    {name:'방과후학원', rows:[['시간','활동/학원명','메모','요일','반복'], ...(state.child.afterSchool||[]).map(a=>[a.time||'',a.name||'',a.memo||'',Array.isArray(a.days)?a.days.join(','):(a.day||''),a.weeklyRepeat===true?'매주':''])]}
+  ]);
+}
+/* 한글이 깨지지 않도록 화면 글꼴로 그려서 PDF에 넣음 */
+function downloadChildPDF(){
+  const lines=['자녀 시간표'];
+  (state.child.timetable||[]).forEach(r=>lines.push(`${chLabel(r.period)} ${r.time||''}  `+CH_DAYS.map(([k,ko])=>ko+':'+(r[k]||'-')).join('  ')));
+  lines.push('', '방과후 · 학원');
+  (state.child.afterSchool||[]).forEach(a=>lines.push(`${Array.isArray(a.days)?a.days.join(','):(a.day||'')} ${a.time||''} ${a.name||''} ${a.memo||''}`));
+  const {jsPDF}=window.jspdf, doc=new jsPDF();
+  for(let p=0;p*36<lines.length;p++){
+    const c=document.createElement('canvas'); c.width=1240; c.height=1754; const g=c.getContext('2d');
+    g.fillStyle='#fff'; g.fillRect(0,0,1240,1754); g.fillStyle='#000'; g.font='24px sans-serif';
+    lines.slice(p*36,p*36+36).forEach((t,i)=>g.fillText(t,60,90+i*44,1120));
+    if(p) doc.addPage();
+    doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297);
+  }
+  doc.save('자녀_시간표.pdf');
+}
+async function handleChildPDF(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  let parsed=[]; try{ parsed=parseGradePagesItems(await readPDFPages(f)); }catch(e){ console.warn(e); }
+  ev.target.value='';
+  if(!parsed.length){ alert('PDF에서 시간표를 읽지 못했습니다. 엑셀 업로드를 이용해 주세요.'); return; }
+  let pick=0;
+  if(parsed.length>1){ const a=prompt('가져올 반 번호를 입력하세요:\n'+parsed.map((c,i)=>`${i+1}) ${c.className}`).join('\n'),'1'); if(a===null) return; pick=Math.max(0,Math.min(parsed.length-1,(parseInt(a,10)||1)-1)); }
+  pushUndoSnapshot();
+  const sch=chSchedule();
+  (parsed[pick].rows||[]).forEach(src=>{
+    if(!CH_DAYS.some(([k])=>src[k])) return;
+    let row=state.child.timetable.find(r=>Number(r.period)===Number(src.period));
+    if(!row){ row={period:src.period, time:(sch.find(x=>x.period===src.period)||{}).time||''}; state.child.timetable.push(row); }
+    CH_DAYS.forEach(([k])=>row[k]=src[k]||'');
+  });
+  persistState(); renderChildTab(); renderDayPanel();
 }
 
 /* ===== 시간표 과목 파스텔 색 ===== */
