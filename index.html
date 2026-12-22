@@ -457,6 +457,8 @@
   .stat-item.stat-click.active { outline:2px solid #f59e0b; background:#fffbeb; }
   button.today-btn { background:linear-gradient(135deg,#ff7a59,#f43f5e); color:#fff; border:none; font-weight:800; font-size:14px; padding:7px 16px; border-radius:999px; box-shadow:0 3px 10px rgba(244,63,94,.38); letter-spacing:.02em; }
   button.today-btn:hover { filter:brightness(1.06); transform:translateY(-1px); }
+  tr.af-r1 td { border-bottom:none; padding-top:7px; }
+  tr.af-r2 td { background:var(--tint3); border-top:none; border-bottom:3px solid var(--line2); padding-bottom:7px; text-align:left; }
 </style>
 </head>
 <body>
@@ -1177,11 +1179,11 @@
           </table>
 
           <div class="row" style="justify-content:space-between; margin-top:4px;">
-            <strong>🏫 방과후·학원 (요일 다중선택 · 반복 체크)</strong>
+            <strong>🏫 방과후·학원 (위 줄: 시간·활동·메모 / 아래 줄: 요일·반복)</strong>
             <button class="sm" onclick="addChildAfterRow()">+ 추가</button>
           </div>
           <table class="grid">
-            <thead><tr><th style="min-width:190px;">요일 (여러 개 선택)</th><th style="width:74px;">매주반복</th><th style="width:110px;">시간</th><th>활동/학원명</th><th>메모</th><th style="width:44px;">삭제</th></tr></thead>
+            <thead><tr><th style="width:120px;">시간</th><th>활동/학원명</th><th>메모</th><th style="width:44px;">삭제</th></tr></thead>
             <tbody id="child-after-body"></tbody>
           </table>
         </div>
@@ -3102,7 +3104,7 @@ function renderDayPanel(){
   const cLines = [];
   if(vac.childSummer) cLines.push('• 자녀 여름방학 기간');
   if(vac.childWinter) cLines.push('• 자녀 겨울방학 기간');
-  if(vac.childAfter.length) cLines.push('• 방학 방과후: ' + vac.childAfter.map(x=>`${x.name}(${x.time})`).join(', '));
+  if(vac.childAfter.length) vac.childAfter.forEach(x=>cLines.push(`• 방학 방과후: ${x.name||''}${x.time?'('+x.time+')':''}${x.memo?' · 메모: '+x.memo:''}`));
   if(colKey){
     const pePeriods = (state.child.timetable||[])
       .filter(r=>(r[colKey]||'').includes('체육'))
@@ -3113,7 +3115,9 @@ function renderDayPanel(){
       const dList = Array.isArray(a.days) ? a.days : (a.day ? String(a.day).split(/[,·\s]+/) : []);
       return dList.includes(dowKo);
     });
-    if(afters.length) cLines.push('• 방과후/학원: ' + afters.map(a=>`${a.name}${a.time?'('+a.time+')':''}`).join(', '));
+    afters.forEach(a=>{
+      cLines.push(`• 방과후/학원: ${a.name||'(이름 없음)'}${a.time?'('+a.time+')':''}${a.memo?' · 메모: '+a.memo:''}`);
+    });
   }
   if(!cLines.length) cLines.push('• 오늘 체육·방과후·학원 일정 없음');
   document.getElementById('child-summary-lines').innerHTML = cLines.map(x=>`<div>${escapeHtml(x)}</div>`).join('');
@@ -4982,6 +4986,7 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
     <input type="date" value="${escapeHtml(v.date||'')}" onchange="state.child.vacationAfterSchool[${i}].date=this.value; persistState(); renderDayPanel();" />
     <input type="text" value="${escapeHtml(v.name||'')}" placeholder="방과후/돌봄명" style="flex:1;" onchange="state.child.vacationAfterSchool[${i}].name=this.value; persistState(); renderDayPanel();" />
     <input type="text" value="${escapeHtml(v.time||'')}" placeholder="시간" style="width:110px;" onchange="state.child.vacationAfterSchool[${i}].time=this.value; persistState(); renderDayPanel();" />
+    <input type="text" value="${escapeHtml(v.memo||'')}" placeholder="메모" style="flex:1; min-width:90px;" onchange="state.child.vacationAfterSchool[${i}].memo=this.value; persistState(); renderDayPanel();" />
     <button class="sm danger" onclick="pushUndoSnapshot(); state.child.vacationAfterSchool.splice(${i},1); persistState(); renderChildTab(); renderDayPanel();">×</button>
   </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">방학 중 방과후·돌봄 일정이 없습니다.</div>';
 
@@ -4995,13 +5000,17 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
       return `<label style="display:inline-flex;align-items:center;gap:2px;font-size:11px;cursor:pointer;"><input type="checkbox" ${chk} onchange="toggleChildAfterDay(${i},'${d}',this.checked)" />${d}</label>`;
     }).join('');
     const repChecked = a.weeklyRepeat === true ? 'checked' : '';
-    return `<tr>
-      <td><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;">${dayChecks}</div></td>
-      <td><label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer;"><input type="checkbox" ${repChecked} onchange="pushUndoSnapshot(); state.child.afterSchool[${i}].weeklyRepeat=this.checked; persistState();" />반복</label></td>
+    return `<tr class="af-r1">
       <td><input type="text" data-timemask="1" value="${escapeHtml(a.time||'')}" placeholder="14:30~15:30" onchange="state.child.afterSchool[${i}].time=this.value; persistState(); renderDayPanel();" /></td>
       <td><input type="text" value="${escapeHtml(a.name||'')}" placeholder="학원/방과후명" onchange="state.child.afterSchool[${i}].name=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" value="${escapeHtml(a.memo||'')}" placeholder="메모" onchange="state.child.afterSchool[${i}].memo=this.value; persistState();" /></td>
+      <td><input type="text" value="${escapeHtml(a.memo||'')}" placeholder="메모 (오늘 일정에도 표시)" onchange="state.child.afterSchool[${i}].memo=this.value; persistState(); renderDayPanel();" /></td>
       <td><button class="sm danger" onclick="pushUndoSnapshot(); state.child.afterSchool.splice(${i},1); persistState(); renderChildTab(); renderDayPanel();">×</button></td>
+    </tr>
+    <tr class="af-r2">
+      <td colspan="4"><div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <span style="font-size:11.5px; font-weight:700; color:var(--muted);">요일</span>${dayChecks}
+        <label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer; margin-left:6px;"><input type="checkbox" ${repChecked} onchange="pushUndoSnapshot(); state.child.afterSchool[${i}].weeklyRepeat=this.checked; persistState();" />매주 반복</label>
+      </div></td>
     </tr>`;
   }).join('');
 }
