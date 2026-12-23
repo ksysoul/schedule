@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky";document.documentElement.dataset.font=localStorage.getItem("cal_font")||"clear";document.documentElement.dataset.daycolor=localStorage.getItem("cal_daycolor")||"fixed";document.documentElement.dataset.skin=localStorage.getItem("cal_skin")||"basic"}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky";document.documentElement.dataset.font=localStorage.getItem("cal_font")||"clear";document.documentElement.dataset.daycolor=localStorage.getItem("cal_daycolor")||"fixed";document.documentElement.dataset.skin=localStorage.getItem("cal_skin")||"basic";document.documentElement.dataset.fs=localStorage.getItem("cal_fs")||"0"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>나만의 캘린더(교사용)</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -478,6 +478,20 @@
     .tt-edit td[data-day]::before { content:attr(data-day); display:block; font-size:10.5px; color:var(--muted); }
     table.grid.tt-edit input { padding:4px 1px; font-size:12px; }
   }
+  #child-after-table:not(.rep-open) tr.af-r2 { display:none; }
+  #child-after-table input.af-time { min-width:124px; white-space:nowrap; }
+  tr.af-r1 td { white-space:nowrap; }
+  tr.af-r1 td input[type="text"] { min-width:70px; }
+  button.subj-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); font-weight:800; }
+  .emph-line { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .emph-btn { font-size:10.5px; padding:1px 8px; border-radius:999px; border:1px solid var(--line2); background:#fff; color:var(--muted); cursor:pointer; box-shadow:none; }
+  .emph-btn.on { background:#fee2e2; color:#b91c1c; border-color:#fca5a5; }
+  .emph-panel { display:inline-flex; gap:9px; font-size:11.5px; background:#fff; border:1px solid var(--line2); border-radius:10px; padding:2px 9px; margin-left:4px; }
+  :root[data-fs="-2"] body { zoom:.84; }
+  :root[data-fs="-1"] body { zoom:.92; }
+  :root[data-fs="1"] body { zoom:1.1; }
+  :root[data-fs="2"] body { zoom:1.2; }
+  @media print { body { zoom:1 !important; } }
 </style>
 </head>
 <body>
@@ -501,6 +515,7 @@
     <span class="theme-dots" id="theme-dots" title="색상 테마"></span>
     <span class="skin-seg" id="skin-seg" title="화면 모드: 기본 / 이모티콘"></span>
     <button class="sm" id="font-btn" onclick="cycleFont()" title="글꼴 바꾸기"></button>
+    <span class="skin-seg" id="fs-seg" title="글씨 크기: 작게 2단계 / 기본 / 크게 2단계"></span>
     <button class="sm" id="daycolor-btn" onclick="toggleDayColor()"></button>
     <button class="sm" onclick="openWeeklyPrint()" title="주간 일정표 보기·인쇄">🖨️ 주간표</button>
     <button class="sm" onclick="printMonth()" title="월간 일정표 인쇄">🖨️ 월간표</button>
@@ -1196,6 +1211,14 @@
             <strong>📅 자녀 시간표 & 시정표 (체육은 오늘 일정에 자동 노출)</strong>
             <button class="sm" onclick="addChildPeriodRow()">+ 교시 추가</button>
           </div>
+          <div class="card" style="padding:9px 11px; background:var(--tint3);">
+            <div class="row" id="child-subj-tabs" style="gap:5px; flex-wrap:wrap;"></div>
+            <div class="row" id="child-subj-custom-wrap" style="display:none; margin-top:6px; gap:6px;">
+              <label style="font-size:12px; font-weight:700;">기타 과목명</label>
+              <input type="text" id="child-subj-custom" placeholder="예: 창체, 안전, 한자" style="width:160px;" />
+            </div>
+            <div id="child-subj-help" style="font-size:11.5px; color:var(--muted); margin-top:6px;"></div>
+          </div>
           <table class="grid tt-edit">
             <thead>
               <tr>
@@ -1210,11 +1233,14 @@
           </table>
 
           <div class="row" style="justify-content:space-between; margin-top:4px;">
-            <strong>🏫 방과후·학원 (위 줄: 시간·활동·메모 / 아래 줄: 요일·반복)</strong>
-            <button class="sm" onclick="addChildAfterRow()">+ 추가</button>
+            <strong>🏫 방과후·학원</strong>
+            <div class="row" style="gap:6px;">
+              <button type="button" class="sm" id="af-rep-btn" onclick="toggleAfRepeat()" title="요일·매주 반복 체크 칸을 보이거나 숨깁니다">🔁 반복일정 설정 ▾</button>
+              <button class="sm" onclick="addChildAfterRow()">+ 추가</button>
+            </div>
           </div>
-          <table class="grid">
-            <thead><tr><th style="width:120px;">시간</th><th>활동/학원명</th><th>메모</th><th style="width:44px;">삭제</th></tr></thead>
+          <table class="grid" id="child-after-table">
+            <thead><tr><th style="width:150px;">시간</th><th>활동/학원명</th><th>메모</th><th style="width:96px;">요일</th><th style="width:44px;">삭제</th></tr></thead>
             <tbody id="child-after-body"></tbody>
           </table>
         </div>
@@ -1624,6 +1650,11 @@
       <div class="field"><label>담당 학급</label><input type="text" id="set-class" /></div>
       <div class="field"><label>자녀 이름</label><input type="text" id="set-child" /></div>
       <div class="field"><label>배우자 이름/호칭</label><input type="text" id="set-wife" /></div>
+      <div class="field"><label>글씨 크기 (처음 열 때 크기)</label>
+        <select id="set-fs">
+          <option value="-2">가장 작게 (−2단계)</option><option value="-1">작게 (−1단계)</option><option value="0">기본</option>
+          <option value="1">크게 (+1단계)</option><option value="2">가장 크게 (+2단계)</option>
+        </select></div>
       <div class="field full"><label>Firebase 경로 (DB 규칙이 허용한 planner 아래 경로, 예: planner/main)</label><input type="text" id="set-fb-path" /></div>
     </div>
     <div class="card" style="padding:10px; background:var(--surface);">
@@ -1677,7 +1708,9 @@
       <p><strong>15. 중요 메모:</strong> 내용만 입력합니다(제목·분류·고정 구분은 없어졌습니다). <code>+ 내용 추가</code>로 여러 줄을 넣고, 줄마다 시간(숫자만)과 🔔을 체크하면 그날 그 시간에 알림이 나옵니다(브라우저 알림 허용 필요). 아래 <code>반복</code>에서 매일·매주·요일(월~일)을 체크하면 해당 날마다 알림이 나옵니다. 예전에 쓴 메모는 내용 줄로 자동 이전됩니다.</p>
       <p><strong>16. 여행 계획:</strong> 여행 위쪽에 <b>호텔(이름·주소·체크인/아웃 날짜, 추가·수정·삭제)</b>과 <b>비행기 정보</b>를 적고, 아래 일차별 큰 틀 일정에서 <b>일차 버튼</b>을 누르면 시간대별 세부 일정 화면이 열립니다. 왼쪽 시간, 장소, 내용 순이며 기본은 1시간 칸(30분 단위 선택 가능)입니다. 일정 시작·마침 시간을 넣으면 그 밖의 시간은 😴 수면으로, 8시 🍳 아침·13시 🍱 점심·18시 🍽️ 저녁이 각 1시간씩 채워지고 모두 고칠 수 있습니다. <code>+ 시간 직접 추가</code>로 원하는 시각 칸도 넣을 수 있습니다.</p>
       <p><strong>17. 오늘날짜·보기·학사 항목 수정:</strong> 달력 위 <code>📍 오늘날짜</code> 버튼을 누르면 오늘로 이동합니다. <code>👁 보기</code>의 체크, <code>목록/달력 보기</code>, 구분 필터는 바꾸면 저장되어 나갔다 들어와도 그대로 유지됩니다. 달력에서 <b>날짜를 두 번 누르면</b> 열리는 상세 창의 <b>학사·방학 항목</b>에서 여름·겨울방학, 감축, 영어 등 전담 마무리, 출근일, 휴업일, 학교 행사의 날짜를 고치거나 삭제할 수 있습니다.</p>
-      <p><strong>18. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
+      <p><strong>18. 자녀 시간표 과목 입력:</strong> 자녀 탭의 시간표 위에서 <b>과목</b>(국어·수학·사회·과학·음악·미술·체육·실과·도덕·영어·기타)을 누르고 <b>시간표 칸</b>을 누르면 그 과목이 들어갑니다. 계속 누르면 계속 채워지고, <code>기타(직접입력)</code>은 과목명을 적어 쓰며, <code>🧽 지우기</code>는 칸을 비웁니다. 선택한 과목을 다시 누르면 해제되어 칸에 직접 입력할 수 있습니다.</p>
+      <p><strong>19. 방과후·학원 · 오늘 일정 강조 · 글씨 크기:</strong> 방과후·학원은 한 줄(시간·활동·메모·요일)로 보이고, <code>🔁 반복일정 설정</code>을 누르면 요일·매주 반복 체크 칸이 나타나며 다시 누르면 숨겨집니다. 메모는 오늘 일정에 <code>*메모</code>처럼 앞에 *가 붙어 표시됩니다. 오늘 일정의 자녀·배우자 줄 옆 <code>✨ 강조</code>를 누르면 <b>붉게·굵게·밑줄</b>을 골라 강조할 수 있습니다. 맨 위 <code>가-- 가- 기본 가+ 가++</code>로 글씨를 작게 2단계·크게 2단계까지 바꿀 수 있고, ⚙️ 설정의 <b>글씨 크기</b>에서 처음 열 때의 크기를 정합니다.</p>
+      <p><strong>20. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -3050,6 +3083,40 @@ function onCalDrop(ev, targetYmd){
 let expandedEventId = null;
 function toggleEventExpand(id){ expandedEventId = expandedEventId===id ? null : id; renderDayPanel(); }
 
+/* ===== 오늘 일정 줄 강조 (붉게 · 굵게 · 밑줄) ===== */
+function emphStyle(e){ return e ? ((e.red?'color:#dc2626;':'') + (e.bold?'font-weight:800;':'') + (e.under?'text-decoration:underline;':'')) : ''; }
+function renderEmphLines(lines){
+  const em = (state.settings && state.settings.lineEmph) || {};
+  return lines.map(l=>{
+    if(l.plain) return `<div>${escapeHtml(l.text)}</div>`;
+    const e = em[l.key] || {};
+    const on = e.red || e.bold || e.under;
+    return `<div class="emph-line" data-key="${escapeHtml(l.key)}"><span class="emph-text" style="${emphStyle(e)}">${escapeHtml(l.text)}</span>
+      <span class="emph-ctl" onclick="event.stopPropagation()">
+        <button type="button" class="emph-btn ${on?'on':''}" onclick="event.stopPropagation(); toggleEmphPanel(this)" title="붉게·굵게·밑줄로 강조">✨ 강조</button>
+        <span class="emph-panel" style="display:none;">
+          <label><input type="checkbox" ${e.red?'checked':''} onchange="setEmph(this,'red',this.checked)" />붉게</label>
+          <label><input type="checkbox" ${e.bold?'checked':''} onchange="setEmph(this,'bold',this.checked)" />굵게</label>
+          <label><input type="checkbox" ${e.under?'checked':''} onchange="setEmph(this,'under',this.checked)" />밑줄</label>
+        </span>
+      </span></div>`;
+  }).join('');
+}
+function toggleEmphPanel(btn){
+  const p = btn.parentElement.querySelector('.emph-panel');
+  if(p) p.style.display = (p.style.display === 'none') ? 'inline-flex' : 'none';
+}
+function setEmph(el, flag, checked){
+  const line = el.closest('.emph-line'); if(!line) return;
+  const key = line.dataset.key;
+  if(!state.settings.lineEmph) state.settings.lineEmph = {};
+  const e = state.settings.lineEmph[key] || {};
+  e[flag] = !!checked;
+  if(!e.red && !e.bold && !e.under) delete state.settings.lineEmph[key]; else state.settings.lineEmph[key] = e;
+  line.querySelector('.emph-text').setAttribute('style', emphStyle(e));
+  line.querySelector('.emph-btn').classList.toggle('on', !!(e.red || e.bold || e.under));
+  persistState();
+}
 function renderDayPanel(){
   const hol = KOREAN_HOLIDAYS[selectedDate];
   document.getElementById('sel-date-title').textContent = `${selectedDate} (${getDowKo(selectedDate)}) ${hol?'· '+hol:''}`;
@@ -3133,41 +3200,43 @@ function renderDayPanel(){
   const colKey = colMap[dow];
 
   const cLines = [];
-  if(vac.childSummer) cLines.push('• 자녀 여름방학 기간');
-  if(vac.childWinter) cLines.push('• 자녀 겨울방학 기간');
-  if(vac.childAfter.length) vac.childAfter.forEach(x=>cLines.push(`• 방학 방과후: ${x.name||''}${x.time?'('+x.time+')':''}${x.memo?' · 메모: '+x.memo:''}`));
+  const afId = a=>{ if(!a.id) a.id = 'af_' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); return a.id; };
+  const memoTxt = m => m ? ' *' + m : '';
+  if(vac.childSummer) cLines.push({key:'c|vs', text:'• 자녀 여름방학 기간'});
+  if(vac.childWinter) cLines.push({key:'c|vw', text:'• 자녀 겨울방학 기간'});
+  (vac.childAfter||[]).forEach(x=>cLines.push({key:`c|va|${x.name||''}|${x.time||''}`, text:`• 방학 방과후: ${x.name||''}${x.time?'('+x.time+')':''}${memoTxt(x.memo)}`}));
   if(colKey){
     const pePeriods = (state.child.timetable||[])
       .filter(r=>(r[colKey]||'').includes('체육'))
       .map(r=>`${chLabel(r.period)}(${r[colKey]})`);
-    if(pePeriods.length) cLines.push(`• ${dowKo} 체육: ${pePeriods.join(', ')}`);
+    if(pePeriods.length) cLines.push({key:`c|pe|${dowKo}`, text:`• ${dowKo} 체육: ${pePeriods.join(', ')}`});
 
     const afters = (state.child.afterSchool||[]).filter(a=>{
       const dList = Array.isArray(a.days) ? a.days : (a.day ? String(a.day).split(/[,·\s]+/) : []);
       return dList.includes(dowKo);
     });
     afters.forEach(a=>{
-      cLines.push(`• 방과후/학원: ${a.name||'(이름 없음)'}${a.time?'('+a.time+')':''}${a.memo?' · 메모: '+a.memo:''}`);
+      cLines.push({key:'c|af|'+afId(a), text:`• 방과후/학원: ${a.name||'(이름 없음)'}${a.time?'('+a.time+')':''}${memoTxt(a.memo)}`});
     });
   }
-  if(!cLines.length) cLines.push('• 오늘 체육·방과후·학원 일정 없음');
-  document.getElementById('child-summary-lines').innerHTML = cLines.map(x=>`<div>${escapeHtml(x)}</div>`).join('');
+  if(!cLines.length) cLines.push({key:'', text:'• 오늘 체육·방과후·학원 일정 없음', plain:true});
+  document.getElementById('child-summary-lines').innerHTML = renderEmphLines(cLines);
 
   /* 3) 배우자: 전담 시간만 노출 */
   const wLines = [];
-  if(vac.wifeSummer) wLines.push('• 배우자 여름방학 기간');
-  if(vac.wifeWinter) wLines.push('• 배우자 겨울방학 기간');
-  if(vac.wifeWork) wLines.push(`• 방학 중 출근: ${vac.wifeWork.note||'출근'}`);
+  if(vac.wifeSummer) wLines.push({key:'w|vs', text:'• 배우자 여름방학 기간'});
+  if(vac.wifeWinter) wLines.push({key:'w|vw', text:'• 배우자 겨울방학 기간'});
+  if(vac.wifeWork) wLines.push({key:'w|work', text:`• 방학 중 출근: ${vac.wifeWork.note||'출근'}`});
   if(colKey){
     const wMarks = state.wife.specMarks || {};
     const wHasMarks = Object.values(wMarks).some(Boolean);
     const wClasses = (state.wife.timetable||[])
       .filter(r=>(r[colKey]||'').trim() && (!wHasMarks || wMarks[`${r.period}_${colKey}`]))
       .map(r=>`${r.period}교시 ${r[colKey]}`);
-    if(wClasses.length) wLines.push(`• ${dowKo} 전담: ${wClasses.join(' · ')}`);
+    if(wClasses.length) wLines.push({key:`w|cls|${dowKo}`, text:`• ${dowKo} 전담: ${wClasses.join(' · ')}`});
   }
-  if(!wLines.length) wLines.push('• 오늘 배우자 전담 시간 없음');
-  document.getElementById('wife-summary-lines').innerHTML = wLines.map(x=>`<div>${escapeHtml(x)}</div>`).join('');
+  if(!wLines.length) wLines.push({key:'', text:'• 오늘 배우자 전담 시간 없음', plain:true});
+  document.getElementById('wife-summary-lines').innerHTML = renderEmphLines(wLines);
 }
 
 function quickAddEvent(){
@@ -5023,6 +5092,7 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
 
   document.getElementById('child-tt-body').innerHTML = buildTimetableRowsHtml(state.child.timetable, 'child', 'renderChildTab');
   chRenderTop();
+  renderChildSubjPalette();
 
   const afBody = document.getElementById('child-after-body');
   afBody.innerHTML = (state.child.afterSchool||[]).map((a,i)=>{
@@ -5032,21 +5102,71 @@ function buildTimetableRowsHtml(arr, stateKey, onAfterChangeFn){
       return `<label style="display:inline-flex;align-items:center;gap:2px;font-size:11px;cursor:pointer;"><input type="checkbox" ${chk} onchange="toggleChildAfterDay(${i},'${d}',this.checked)" />${d}</label>`;
     }).join('');
     const repChecked = a.weeklyRepeat === true ? 'checked' : '';
+    const sum = (curDays.length ? curDays.join('·') : '요일 없음') + (a.weeklyRepeat === true ? ' 🔁' : '');
     return `<tr class="af-r1">
-      <td><input type="text" data-timemask="1" value="${escapeHtml(a.time||'')}" placeholder="14:30~15:30" onchange="state.child.afterSchool[${i}].time=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text" data-timemask="1" class="af-time" value="${escapeHtml(a.time||'')}" placeholder="14:30~15:30" onchange="state.child.afterSchool[${i}].time=this.value; persistState(); renderDayPanel();" /></td>
       <td><input type="text" value="${escapeHtml(a.name||'')}" placeholder="학원/방과후명" onchange="state.child.afterSchool[${i}].name=this.value; persistState(); renderDayPanel();" /></td>
-      <td><input type="text" value="${escapeHtml(a.memo||'')}" placeholder="메모 (오늘 일정에도 표시)" onchange="state.child.afterSchool[${i}].memo=this.value; persistState(); renderDayPanel();" /></td>
+      <td><input type="text" value="${escapeHtml(a.memo||'')}" placeholder="메모 (오늘 일정에 *로 표시)" onchange="state.child.afterSchool[${i}].memo=this.value; persistState(); renderDayPanel();" /></td>
+      <td style="white-space:nowrap; font-size:12px; font-weight:700; color:var(--primary);">${escapeHtml(sum)}</td>
       <td><button class="sm danger" onclick="pushUndoSnapshot(); state.child.afterSchool.splice(${i},1); persistState(); renderChildTab(); renderDayPanel();">×</button></td>
     </tr>
     <tr class="af-r2">
-      <td colspan="4"><div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <td colspan="5"><div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
         <span style="font-size:11.5px; font-weight:700; color:var(--muted);">요일</span>${dayChecks}
-        <label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer; margin-left:6px;"><input type="checkbox" ${repChecked} onchange="pushUndoSnapshot(); state.child.afterSchool[${i}].weeklyRepeat=this.checked; persistState();" />매주 반복</label>
+        <label style="display:inline-flex;align-items:center;gap:3px;font-size:11.5px;cursor:pointer; margin-left:6px;"><input type="checkbox" ${repChecked} onchange="pushUndoSnapshot(); state.child.afterSchool[${i}].weeklyRepeat=this.checked; persistState(); renderChildTab();" />매주 반복</label>
       </div></td>
     </tr>`;
   }).join('');
 }
 document.addEventListener('change', e=>{ if(e.target.closest && e.target.closest('#child-after-body, #child-tt-body')) setTimeout(chRenderTop,0); });
+/* ===== 자녀 시간표: 과목을 고른 뒤 시간표 칸을 누르면 그 과목이 들어감 ===== */
+const CHILD_SUBJECTS = ['국어','수학','사회','과학','음악','미술','체육','실과','도덕','영어'];
+const SUBJ_DESC = {국어:'읽기·쓰기·말하기', 수학:'수와 연산·도형·측정', 사회:'우리 고장·역사·지리', 과학:'실험·관찰·탐구', 음악:'노래·악기·감상', 미술:'그리기·만들기·감상', 체육:'운동·놀이·건강 (오늘 일정에 자동 표시)', 실과:'생활·기술·진로', 도덕:'바른 생활·인성', 영어:'듣기·말하기·읽기'};
+let childBrush = null;   // {name} | {custom:true} | {erase:true} | null
+function renderChildSubjPalette(){
+  const wrap = document.getElementById('child-subj-tabs'); if(!wrap) return;
+  const b = childBrush;
+  const tab = (label, active, arg, tip)=>`<button type="button" class="sm subj-tab ${active?'active':''}" title="${tip}" onclick="pickChildSubj('${arg}')">${label}</button>`;
+  wrap.innerHTML = CHILD_SUBJECTS.map(n=>tab(n, b && b.name===n, n, SUBJ_DESC[n])).join('')
+    + tab('기타(직접입력)', b && b.custom, '__custom', '원하는 과목명을 직접 입력')
+    + tab('🧽 지우기', b && b.erase, '__erase', '누른 칸을 비웁니다');
+  const cw = document.getElementById('child-subj-custom-wrap'); if(cw) cw.style.display = (b && b.custom) ? 'flex' : 'none';
+  const h = document.getElementById('child-subj-help');
+  if(h){
+    if(!b) h.innerHTML = '① 위에서 <b>과목</b>을 누르고 ② 아래 <b>시간표 칸</b>을 누르면 그 과목이 들어갑니다. 계속 누르면 계속 채워져요. 과목을 다시 누르면 선택이 풀려 칸에 <b>직접 입력</b>할 수 있어요.';
+    else if(b.erase) h.innerHTML = '🧽 <b>지우기</b> 선택 중 — 시간표 칸을 누르면 비워집니다.';
+    else if(b.custom) h.innerHTML = '✏️ <b>기타</b> 선택 중 — 위 칸에 과목명을 적고, 시간표 칸을 누르면 들어갑니다.';
+    else h.innerHTML = `✅ <b>${b.name}</b> 선택 중 (${SUBJ_DESC[b.name]||''}) — 시간표 칸을 누르면 ${b.name}이(가) 들어갑니다.`;
+  }
+  document.querySelectorAll('#child-tt-body input[data-subj]').forEach(el=>{
+    if(b){ el.setAttribute('readonly','readonly'); el.style.cursor = 'pointer'; }
+    else { el.removeAttribute('readonly'); el.style.cursor = ''; }
+  });
+}
+function pickChildSubj(n){
+  if(n === '__custom') childBrush = (childBrush && childBrush.custom) ? null : {custom:true};
+  else if(n === '__erase') childBrush = (childBrush && childBrush.erase) ? null : {erase:true};
+  else childBrush = (childBrush && childBrush.name === n) ? null : {name:n};
+  renderChildSubjPalette();
+  if(childBrush && childBrush.custom){ const i = document.getElementById('child-subj-custom'); if(i) i.focus(); }
+}
+document.addEventListener('click', function(e){
+  const el = e.target;
+  if(!childBrush || !el || !el.matches || !el.matches('#child-tt-body input[data-subj]')) return;
+  let v;
+  if(childBrush.erase) v = '';
+  else if(childBrush.custom){
+    v = (document.getElementById('child-subj-custom').value || '').trim();
+    if(!v){ document.getElementById('child-subj-custom').focus(); return; }
+  } else v = childBrush.name;
+  el.value = v;
+  el.dispatchEvent(new Event('change', {bubbles:true}));
+});
+function toggleAfRepeat(){
+  const t = document.getElementById('child-after-table'); if(!t) return;
+  const open = t.classList.toggle('rep-open');
+  const b = document.getElementById('af-rep-btn'); if(b) b.textContent = open ? '🔁 반복일정 설정 ▴' : '🔁 반복일정 설정 ▾';
+}
 function toggleChildAfterDay(idx, day, checked){
   pushUndoSnapshot();
   const item = state.child.afterSchool[idx];
@@ -6471,6 +6591,7 @@ function openSettingsModal(){
   document.getElementById('set-class').value = state.settings.className || '';
   document.getElementById('set-child').value = state.settings.childName || '';
   document.getElementById('set-wife').value = state.settings.wifeName || '';
+  document.getElementById('set-fs').value = String(currentFs());
   document.getElementById('set-fb-path').value = getFbPath();
   const grid = document.getElementById('set-tab-labels-grid');
   grid.innerHTML = getNavOrder().map(id=>{
@@ -6507,6 +6628,7 @@ function saveSettings(){
   applyGradeToDefaults(_oldG, _newG);
   state.settings.childName = document.getElementById('set-child').value.trim() || '자녀';
   state.settings.wifeName = document.getElementById('set-wife').value.trim() || '배우자';
+  setFontLevel(document.getElementById('set-fs').value);
   const prevPath = getFbPath();
   state.settings.firebasePath = normFbPath(document.getElementById('set-fb-path').value);
   const nextLabels = {...DEFAULT_TAB_LABELS};
@@ -6569,6 +6691,28 @@ function renderAll(){
   renderActivePanel();
 }
 
+/* ===== 글씨 크기 (작게 2단계 · 기본 · 크게 2단계) ===== */
+const FS_LEVELS = [-2,-1,0,1,2];
+const FS_LABEL = {'-2':'가--','-1':'가-','0':'기본','1':'가+','2':'가++'};
+const FS_TIP = {'-2':'가장 작게 (−2단계)','-1':'작게 (−1단계)','0':'기본 크기','1':'크게 (+1단계)','2':'가장 크게 (+2단계)'};
+function currentFs(){ const v = Number(document.documentElement.dataset.fs); return FS_LEVELS.includes(v) ? v : 0; }
+function setFontLevel(n){
+  n = Number(n); if(!FS_LEVELS.includes(n)) n = 0;
+  document.documentElement.dataset.fs = String(n);
+  try { localStorage.setItem('cal_fs', String(n)); } catch(e){}
+  try { state.settings.fontLevel = n; persistState(); } catch(e){}
+  renderFsSeg();
+  const sel = document.getElementById('set-fs'); if(sel) sel.value = String(n);
+}
+function renderFsSeg(){
+  const el = document.getElementById('fs-seg'); if(!el) return;
+  el.innerHTML = FS_LEVELS.map(n=>`<button type="button" class="${n===currentFs()?'active':''}" title="${FS_TIP[n]}" onclick="setFontLevel(${n})">${FS_LABEL[n]}</button>`).join('');
+}
+function restoreFontLevel(){
+  let v = null; try { v = localStorage.getItem('cal_fs'); } catch(e){}
+  if(v === null){ const sv = state.settings && state.settings.fontLevel; if(FS_LEVELS.includes(Number(sv))) document.documentElement.dataset.fs = String(Number(sv)); }
+  renderFsSeg();
+}
 const FONT_MODES = [{id:'clear',name:'또렷함'},{id:'cute',name:'귀여움'},{id:'round',name:'둥근 고딕'}];
 function currentFont(){ return document.documentElement.dataset.font || 'clear'; }
 function setFont(id){
@@ -7010,6 +7154,7 @@ new MutationObserver(()=>{ clearTimeout(_tintTimer); _tintTimer = setTimeout(()=
 
 renderThemeDots();
 renderFontBtn();
+restoreFontLevel();
 restoreViewPrefs();
 renderSkinSeg();
 renderDayColorBtn();
