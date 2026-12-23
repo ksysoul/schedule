@@ -461,7 +461,8 @@
   tr.af-r2 td { background:var(--tint3); border-top:none; border-bottom:3px solid var(--line2); padding-bottom:7px; text-align:left; }
   .ch-view { width:100%; table-layout:fixed; border-collapse:collapse; font-size:12.5px; background:#fff; color:#1e293b; }
   .ch-view th, .ch-view td { border:1px solid var(--border); padding:4px 2px; text-align:center; vertical-align:middle; word-break:break-all; }
-  .ch-view tr > :first-child { width:52px; }
+  .ch-view tr > :first-child { width:66px; }
+  .ch-view small.ch-time { white-space:nowrap; word-break:keep-all; font-size:9px; letter-spacing:-.2px; }
   .ch-view small { display:block; font-size:9.5px; font-weight:400; color:#64748b; }
   .ch-view .ch-lunch > * { background:#fff7d6; }
   .ch-view .ch-div td { border-top:3px solid var(--primary); font-weight:800; background:#eef2ff; }
@@ -7048,11 +7049,11 @@ function chOverviewHtml(){
   const items=(state.child.afterSchool||[]).map(a=>({a, days:Array.isArray(a.days)?a.days:String(a.day||'').split(/[,·\s]+/)}));
   const days=CH_DAYS.map(d=>d[1]).concat(['토','일'].filter(d=>items.some(x=>x.days.includes(d))));
   const key=Object.fromEntries(CH_DAYS.map(([k,ko])=>[ko,k]));
-  const row=r=>`<tr class="${r.period==='점심시간'?'ch-lunch':''}"><th>${escapeHtml(chIsClass(r.period)?String(r.period):r.period)}<small>${escapeHtml(r.time||'').replace('~','<br>')}</small></th>${days.map(d=>{ const v=r[key[d]]||''; return `<td style="background:${chIsClass(r.period)?subjColor(v):''}">${escapeHtml(v)}</td>`; }).join('')}</tr>`;
+  const row=(r,one)=>`<tr class="${r.period==='점심시간'?'ch-lunch':''}"><th>${escapeHtml(chIsClass(r.period)?String(r.period):r.period)}<small${one?' class="ch-time"':''}>${escapeHtml(r.time||'').replace('~',one?'~':'<br>')}</small></th>${days.map(d=>{ const v=r[key[d]]||''; return `<td style="background:${chIsClass(r.period)?subjColor(v):''}">${escapeHtml(v)}</td>`; }).join('')}</tr>`;
   const after=tt.filter(r=>chIsAfter(r.period));
-  let h=tt.filter(r=>!chIsAfter(r.period)).map(row).join('');
-  if(after.length||items.length) h+=`<tr class="ch-div"><td colspan="${days.length+1}">방과후 · 학원</td></tr>`+after.map(row).join('');
-  if(items.length) h+=`<tr><th>일정</th>${days.map(d=>`<td>${items.filter(x=>x.days.includes(d)).sort((x,y)=>String(x.a.time).localeCompare(String(y.a.time))).map(({a})=>`<div class="ch-item"><b>${escapeHtml(a.name||'')}</b><small>${escapeHtml(a.time||'').replace('~','~<br>')}</small>${a.memo?`<small>${escapeHtml(a.memo)}</small>`:''}</div>`).join('')}</td>`).join('')}</tr>`;
+  let h=tt.filter(r=>!chIsAfter(r.period)).map(r=>row(r,false)).join('');
+  if(after.length||items.length) h+=`<tr class="ch-div"><td colspan="${days.length+1}">방과후 · 학원</td></tr>`+after.map(r=>row(r,true)).join('');
+  if(items.length) h+=`<tr><th>일정</th>${days.map(d=>`<td>${items.filter(x=>x.days.includes(d)).sort((x,y)=>String(x.a.time).localeCompare(String(y.a.time))).map(({a})=>`<div class="ch-item"><b>${escapeHtml(a.name||'')}</b><small class="ch-time">${escapeHtml(a.time||'')}</small>${a.memo?`<small>*${escapeHtml(a.memo)}</small>`:''}</div>`).join('')}</td>`).join('')}</tr>`;
   return `<table class="ch-view"><thead><tr><th>교시</th>${days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table>`;
 }
 function chRenderTop(){
