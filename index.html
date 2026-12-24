@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky";document.documentElement.dataset.font=localStorage.getItem("cal_font")||"clear";document.documentElement.dataset.daycolor=localStorage.getItem("cal_daycolor")||"fixed";document.documentElement.dataset.skin=localStorage.getItem("cal_skin")||"basic";document.documentElement.dataset.fs=localStorage.getItem("cal_fs")||"0";document.documentElement.dataset.fw=localStorage.getItem("cal_fw")||"0"}catch(e){}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("cal_theme")||"sky";document.documentElement.dataset.font=localStorage.getItem("cal_font")||"clear";document.documentElement.dataset.daycolor=localStorage.getItem("cal_daycolor")||"fixed";document.documentElement.dataset.skin=localStorage.getItem("cal_skin")||"basic";document.documentElement.dataset.fs=localStorage.getItem("cal_fs")||"0";document.documentElement.dataset.fw=localStorage.getItem("cal_fw")||"0";var _tc=localStorage.getItem("cal_tc");if(_tc)document.documentElement.style.setProperty("--text",_tc)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>나만의 캘린더(교사용)</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -545,6 +545,69 @@
   details.fold-persist:not([open]) > summary.fold-sum::before { content:'▸ '; }
   details.fold-persist[open] > summary.fold-sum { margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed var(--line2); }
   .brush-on .mini-cell { cursor:pointer; outline:1px dashed var(--primary); outline-offset:-2px; }
+  /* --- D-day 한 줄 --- */
+  .top-dday-bar { display:block; padding:5px 12px; }
+  .dd-line { display:flex; align-items:center; gap:10px; }
+  .dd-label { font-size:12.5px; font-weight:800; color:#1e3a8a; white-space:nowrap; }
+  .dd-label #dd-count { font-weight:600; font-size:11px; color:var(--muted); margin-left:2px; }
+  .dd-scroll { flex:1 1 auto; min-width:0; display:flex; gap:6px; overflow-x:auto; padding:2px 1px; scrollbar-width:thin; align-items:center; }
+  .dd-empty { font-size:12px; color:var(--muted); white-space:nowrap; }
+  .dd-chip { flex:0 0 auto; display:inline-flex; align-items:center; gap:6px; background:#fff; border:1.5px solid var(--line2); border-radius:999px; padding:2px 11px; font-size:12.5px; line-height:1.5; }
+  .dd-chip .dd-t { font-weight:700; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dd-chip .dd-n { font-size:14.5px; font-weight:900; color:var(--deep); letter-spacing:.01em; }
+  .dd-chip.warm { border-color:#fdba74; background:#fff7ed; } .dd-chip.warm .dd-n { color:#c2410c; }
+  .dd-chip.hot { border-color:#fca5a5; background:#fef2f2; } .dd-chip.hot .dd-n { color:#dc2626; }
+  .dd-chip.past { opacity:.6; } .dd-chip.past .dd-n { color:#64748b; }
+  .dd-chip.folded .dd-t { display:none; }
+  .dd-chip.is-hidden { opacity:.45; border-style:dashed; }
+  .dd-chip .dd-chk, .dd-chip .dd-tag, .dd-chip .dd-mini { display:none; }
+  .dd-manage-on .dd-chip .dd-chk { display:inline-block; margin:0; }
+  .dd-manage-on .dd-chip .dd-tag, .dd-manage-on .dd-chip .dd-mini { display:inline-block; }
+  .dd-tag { font-size:10.5px; padding:0 7px; border-radius:999px; background:#f1f5f9; color:#475569; border:1px solid var(--line2); box-shadow:none; }
+  .dd-mini { padding:0 6px; font-size:11px; border-radius:8px; box-shadow:none; background:#fff; color:var(--muted); border:1px solid var(--line2); }
+  .dd-mini.dd-del { color:#b91c1c; }
+  .dd-more { flex:0 0 auto; font-size:11.5px; padding:2px 10px; border-radius:999px; background:transparent; border:1.5px dashed var(--line2); color:var(--muted); box-shadow:none; }
+  .dd-ctrl { display:flex; gap:5px; flex:0 0 auto; }
+  .dd-btn { height:26px; padding:0 11px; font-size:12px; font-weight:700; border-radius:999px; background:#fff; border:1.5px solid var(--line2); color:var(--text); box-shadow:none; white-space:nowrap; }
+  .dd-btn:hover { background:var(--tint); }
+  .dd-btn.on { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .dd-btn.dd-add { background:linear-gradient(135deg,var(--grad1),var(--primary)); color:#fff; border-color:transparent; }
+  .dd-btn:disabled { opacity:.45; }
+  .dd-manage { display:none; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px; padding:6px 10px; background:#fff; border:1.5px dashed var(--line2); border-radius:12px; font-size:12px; }
+  .dd-hint { font-size:11px; color:var(--muted); }
+  .dd-selall { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:700; cursor:pointer; }
+  /* --- 글자 색 --- */
+  .tc-seg { display:inline-flex; align-items:center; gap:5px; }
+  .tc-dot { width:20px; height:20px; padding:0; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1.5px var(--line3); cursor:pointer; font-size:0; }
+  .tc-dot.tc-def { width:auto; padding:0 8px; border-radius:999px; font-size:11px; font-weight:700; background:#fff; color:var(--text); }
+  .tc-dot.active { box-shadow:0 0 0 2.5px var(--primary); }
+  .tc-pick { position:relative; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; }
+  .tc-pick input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; padding:0; border:none; }
+  /* --- 달력 위 버튼 정리 --- */
+  .box-head.cal-bar2 { display:flex; flex-direction:column; align-items:stretch; gap:7px; padding:9px 12px; }
+  .cb-row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+  .cb-grp { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .cb-title { font-size:16px; min-width:104px; text-align:center; }
+  .cb-btn { height:30px; padding:0 13px; border:1.5px solid var(--line2); background:#fff; border-radius:999px; font-size:12.5px; font-weight:700; color:var(--text); box-shadow:none; display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .cb-btn.icon { padding:0 11px; }
+  .cb-btn:hover { background:var(--tint); }
+  .cb-btn.cb-danger { color:#b91c1c; border-color:#fecaca; }
+  .cb-btn.cb-danger:hover { background:#fef2f2; }
+  .cal-bar2 .skin-seg { border:1.5px solid var(--line2); padding:2px; background:#fff; }
+  .cal-bar2 .skin-seg button { height:24px; padding:0 12px; font-size:12.5px; }
+  .cal-bar2 .today-btn { height:30px; padding:0 15px; font-size:13px; }
+  .ai-paste { border:1.5px dashed var(--line2); border-radius:12px; padding:7px 10px; background:var(--tint3); }
+  .ai-ghead { font-weight:800; font-size:13.5px; margin-bottom:5px; }
+  .ai-gcount { font-weight:600; font-size:11.5px; color:var(--primary); margin-left:4px; }
+  .ai-gnote { font-weight:400; font-size:11px; color:var(--muted); margin-left:4px; }
+  .ai-list { display:flex; flex-direction:column; gap:6px; }
+  .ai-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:6px 10px; border:1.5px solid var(--line2); border-radius:12px; background:#fff; }
+  .ai-row.off { opacity:.5; }
+  .ai-main { display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1 1 360px; min-width:0; }
+  .ai-main input[type="date"] { min-width:132px; }
+  .ai-src { flex:1 1 100%; font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ai-badge { font-size:10.5px; background:#fef3c7; color:#92400e; border-radius:999px; padding:0 8px; }
+  .ai-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; position:sticky; bottom:-16px; background:#fff; padding:9px 0 2px; border-top:1.5px solid var(--line2); }
 </style>
 </head>
 <body>
@@ -578,6 +641,7 @@
     <div class="tool-group"><label class="tcap">글꼴</label><span class="skin-seg" id="font-seg" title="글꼴 (다시 누르면 기본으로)"></span></div>
     <div class="tool-group"><label class="tcap">글씨 크기</label><span class="skin-seg" id="fs-seg" title="글씨 크기 (다시 누르면 기본으로)"></span></div>
     <div class="tool-group"><label class="tcap">글씨 진하기</label><span class="skin-seg" id="fw-seg" title="흐린 글씨가 안 보일 때 진하게 (다시 누르면 기본으로)"></span></div>
+    <div class="tool-group"><label class="tcap">글자 색</label><span class="tc-seg" id="tc-seg" title="기본 글자 색 (같은 색을 다시 누르면 기본으로)"></span></div>
     <div class="tool-group"><label class="tcap">달력 크기</label>
       <button type="button" class="sm" onclick="adjustCalScale(-1)" title="달력 줄이기">−</button>
       <button type="button" class="sm" id="btn-cal-scale" onclick="resetCalScale()" title="누르면 원래 크기(100%)로">100%</button>
@@ -604,46 +668,48 @@
 
 <div class="container">
   <div class="top-dday-bar">
-    <div class="dd-head">
-      <strong style="font-size:12.5px; color:#1e3a8a;">⏳ 주요 D-DAY <span id="dd-count" style="font-weight:600; color:var(--muted);"></span></strong>
-      <div class="row" style="gap:6px;">
-        <label class="dd-selall" title="D-day 카드를 모두 체크/해제"><input type="checkbox" id="dd-sel-all" onchange="ddSelectAll(this.checked)" /> 전체선택</label>
-        <button class="sm" id="dd-fold-sel" onclick="ddFoldSelected()" title="체크한 D-day만 접거나 펼칩니다">선택 접기</button>
-        <button class="sm" id="dd-fold-all" onclick="ddFoldAll()" title="모든 D-day를 한꺼번에 접거나 펼칩니다">일괄 접기</button>
-        <button class="sm" id="dd-bar-toggle" onclick="toggleDdayBar()" title="D-day 영역 전체를 접거나 펼칩니다">▴ D-day 접기</button>
-        <button class="sm btn-accent" onclick="promptAddDday()">+ D-day 추가</button>
+    <div class="dd-line">
+      <span class="dd-label">⏳ D-DAY <span id="dd-count"></span></span>
+      <div class="dd-scroll" id="top-dday-chips"></div>
+      <div class="dd-ctrl">
+        <button type="button" class="dd-btn dd-add" onclick="promptAddDday()" title="D-day 추가">＋ 추가</button>
+        <button type="button" class="dd-btn" id="dd-manage-btn" onclick="toggleDdayManage()" title="선택해서 숨기기·접기, 삭제 등을 관리합니다">⚙ 관리</button>
+        <button type="button" class="dd-btn" id="dd-bar-toggle" onclick="toggleDdayBar()" title="D-day 줄 전체를 접거나 펼칩니다">▴ 접기</button>
       </div>
     </div>
-    <div class="dd-scroll" id="top-dday-chips"></div>
+    <div class="dd-manage" id="dd-manage-bar">
+      <label class="dd-selall"><input type="checkbox" id="dd-sel-all" onchange="ddSelectAll(this.checked)" /> 전체선택</label>
+      <button type="button" class="dd-btn" id="dd-hide-sel" onclick="ddHideSelected()">선택 숨기기</button>
+      <button type="button" class="dd-btn" id="dd-fold-sel" onclick="ddFoldSelected()">선택 접기</button>
+      <button type="button" class="dd-btn" id="dd-fold-all" onclick="ddFoldAll()">일괄 접기</button>
+      <span class="dd-hint">카드를 체크하고 위 버튼을 누르세요. 숨긴 D-day는 <b>관리</b>를 열면 다시 보여 복원할 수 있어요.</span>
+    </div>
   </div>
 
   <div class="main-grid">
     <!-- 좌측: 월간 달력 -->
     <div class="box">
-      <div class="box-head cal-bar">
-        <div class="cal-grp">
-          <button class="sm" onclick="changeMonth(-1)" title="이전 달">◀</button>
-          <strong id="cal-title" style="font-size:15px; min-width:92px; text-align:center;"></strong>
-          <button class="sm" onclick="changeMonth(1)" title="다음 달">▶</button>
-          <button type="button" class="today-btn" onclick="goToday()" title="오늘 날짜로 이동">📍 오늘날짜</button>
+      <div class="box-head cal-bar2">
+        <div class="cb-row">
+          <div class="cb-grp">
+            <button type="button" class="cb-btn icon" onclick="changeMonth(-1)" title="이전 달">◀</button>
+            <strong id="cal-title" class="cb-title"></strong>
+            <button type="button" class="cb-btn icon" onclick="changeMonth(1)" title="다음 달">▶</button>
+            <button type="button" class="today-btn" onclick="goToday()" title="오늘 날짜로 이동">📍 오늘날짜</button>
+          </div>
+          <div class="cb-grp">
+            <button type="button" class="cb-btn chip-btn" id="btn-multi-mode" onclick="toggleMultiSelectMode()" title="켜고 끌 수 있어요. 여러 날짜를 눌러 한꺼번에 선택">☑️ 여러 날 선택</button>
+          </div>
         </div>
-        <div class="cal-grp">
-          <button class="sm chip-btn" id="btn-multi-mode" onclick="toggleMultiSelectMode()" title="켜고 끌 수 있어요. 여러 날짜를 눌러 한꺼번에 선택">☑️ 여러 날</button>
-          <span class="skin-seg" id="view-seg" title="달력형 / 일정 목록형 (다시 누르면 달력형으로)"></span>
-          <button class="sm chip-btn" id="btn-sector" onclick="toggleSectorPop(event)" title="달력에 보여 줄 내용(업무·출결·상담 등)을 고릅니다">👁 표시 항목</button>
-        </div>
-        <div class="cal-grp">
-          <label class="tcap" style="font-size:10.5px; font-weight:800; color:var(--muted);">구분</label>
-          <input type="text" id="filter-cat" list="filter-cat-datalist" placeholder="전체" title="특정 구분(업무·회의 등)만 보기" style="width:78px; padding:3px 7px; font-size:12px;" onchange="saveViewPrefs(); renderCalendar()" />
-          <button type="button" class="sm" onclick="clearCatFilter()" title="구분 필터 해제(전체 보기)">✕</button>
-          <datalist id="filter-cat-datalist">
-            <option value="ALL"></option><option value="업무"></option><option value="회의"></option>
-            <option value="가정"></option><option value="행사"></option><option value="수업"></option><option value="휴일"></option>
-          </datalist>
-        </div>
-        <div class="cal-grp" style="margin-left:auto;">
-          <button class="sm danger" onclick="deleteCurrentMonthEvents()" title="지금 보는 달의 일정을 모두 지웁니다 (되돌리기 가능)">🗑 이번 달 삭제</button>
-          <button class="sm" onclick="undoLastChange()" title="직전 삭제/변경 되돌리기">↩ 되돌리기</button>
+        <div class="cb-row">
+          <div class="cb-grp">
+            <span class="skin-seg" id="view-seg" title="달력형 / 일정 목록형 (다시 누르면 달력형으로)"></span>
+            <button type="button" class="cb-btn chip-btn" id="btn-sector" onclick="toggleSectorPop(event)" title="달력에 보여 줄 내용(업무·출결·상담·구분 등)을 고릅니다">👁 표시 항목</button>
+          </div>
+          <div class="cb-grp">
+            <button type="button" class="cb-btn" onclick="undoLastChange()" title="직전 삭제/변경 되돌리기">↩ 되돌리기</button>
+            <button type="button" class="cb-btn cb-danger" onclick="deleteCurrentMonthEvents()" title="지금 보는 달의 일정을 모두 지웁니다 (되돌리기 가능)">🗑 이번 달 일정 삭제</button>
+          </div>
         </div>
       </div>
 
@@ -1074,8 +1140,9 @@
           <strong>📅 학사일정 · 방학 · 종업 교시</strong>
           <div class="row">
             <button class="sm" onclick="downloadAcademicExcel()">📥 다운로드 양식</button>
-            <button class="sm" onclick="triggerFile('file-acad-xls')">📤 업로드 엑셀</button>
-            <button class="sm" onclick="triggerFile('file-acad-pdf')">📤 업로드 PDF</button>
+            <button class="sm" onclick="triggerFile('file-acad-xls')" title="엑셀·CSV·텍스트 파일을 올리면 방학·휴업일·학교행사를 자동으로 찾아 체크 화면으로 보여줘요">📤 업로드 엑셀</button>
+            <button class="sm" onclick="triggerFile('file-acad-pdf')" title="PDF를 올리면 방학·휴업일·학교행사를 자동으로 찾아 체크 화면으로 보여줘요">📤 업로드 PDF</button>
+            <button class="sm" onclick="openAcadImport()" title="학교 홈페이지·나이스에서 복사한 글을 붙여넣어 분석">📋 붙여넣기</button>
             <button class="sm danger" onclick="batchDeleteAcademic()">일괄삭제</button>
             <button class="sm primary" onclick="saveAcadSettings()">저장</button>
           </div>
@@ -1575,7 +1642,7 @@
 <input type="file" id="file-roster-pdf" accept=".pdf" style="display:none" onchange="handleRosterPDF(event)" />
 <input type="file" id="file-sub-xls" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleSubExcel(event)" />
 <input type="file" id="file-sub-pdf" accept=".pdf" style="display:none" onchange="handleSubPDF(event)" />
-<input type="file" id="file-acad-xls" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleAcadExcel(event)" />
+<input type="file" id="file-acad-xls" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="handleAcadExcel(event)" />
 <input type="file" id="file-acad-pdf" accept=".pdf" style="display:none" onchange="handleAcadPDF(event)" />
 <input type="file" id="file-counsel-xls" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleCounselExcel(event)" />
 <input type="file" id="file-counsel-pdf" accept=".pdf" style="display:none" onchange="handleCounselPDF(event)" />
@@ -1765,6 +1832,27 @@
   </div>
 </div>
 
+<!-- 모달: 학사일정 자동 인식 결과 -->
+<div class="modal-bg" id="modal-acad-import">
+  <div class="modal" style="max-width:880px;">
+    <div class="modal-head">
+      <strong>📥 학사일정 자동 인식 결과</strong>
+      <button class="sm" onclick="closeModal('modal-acad-import')">✕</button>
+    </div>
+    <div id="ai-status" style="font-size:12.5px; color:var(--muted);"></div>
+    <details id="ai-paste" class="ai-paste">
+      <summary class="fold-sum">📋 파일 대신 글을 붙여넣어 분석하기</summary>
+      <textarea id="ai-text" rows="5" style="width:100%;" placeholder="예) 7.20.~8.18. 여름방학&#10;5월 8일(금) 체육대회&#10;10.5 개교기념일 …"></textarea>
+      <div class="row" style="justify-content:flex-end; margin-top:5px;"><button class="sm primary" onclick="analyzeAcadPaste()">분석하기</button></div>
+    </details>
+    <div id="ai-body" style="display:flex; flex-direction:column; gap:12px;"></div>
+    <div class="ai-foot">
+      <div class="row" style="gap:6px;"><button class="sm" onclick="aiSelectAll(true)">전체 선택</button><button class="sm" onclick="aiSelectAll(false)">전체 해제</button></div>
+      <div class="row" style="gap:6px;"><button class="sm" onclick="closeModal('modal-acad-import')">취소</button><button class="sm primary" id="ai-apply-btn" onclick="applyAcadImport()">✅ 달력에 반영</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- 모달 7: 사용 설명서 -->
 <div class="modal-bg" id="modal-guide">
   <div class="modal">
@@ -1789,14 +1877,15 @@
       <p><strong>14. 업무·회의 입력:</strong> 장소는 <code>회의실·시청각실·교실·기타(직접입력)</code> 중에서 고르고, 내용은 기본으로 <code>회의</code>가 적혀 있으며 바꿀 수 있습니다.</p>
       <p><strong>15. 중요 메모:</strong> 내용만 입력합니다(제목·분류·고정 구분은 없어졌습니다). <code>+ 내용 추가</code>로 여러 줄을 넣고, 줄마다 시간(숫자만)과 🔔을 체크하면 그날 그 시간에 알림이 나옵니다(브라우저 알림 허용 필요). 아래 <code>반복</code>에서 매일·매주·요일(월~일)을 체크하면 해당 날마다 알림이 나옵니다. 예전에 쓴 메모는 내용 줄로 자동 이전됩니다.</p>
       <p><strong>16. 여행 계획:</strong> 여행 위쪽에 <b>호텔(이름·주소·체크인/아웃 날짜, 추가·수정·삭제)</b>과 <b>비행기 정보</b>를 적고, 아래 일차별 큰 틀 일정에서 <b>일차 버튼</b>을 누르면 시간대별 세부 일정 화면이 열립니다. 왼쪽 시간, 장소, 내용 순이며 기본은 1시간 칸(30분 단위 선택 가능)입니다. 일정 시작·마침 시간을 넣으면 그 밖의 시간은 😴 수면으로, 8시 🍳 아침·13시 🍱 점심·18시 🍽️ 저녁이 각 1시간씩 채워지고 모두 고칠 수 있습니다. <code>+ 시간 직접 추가</code>로 원하는 시각 칸도 넣을 수 있습니다.</p>
-      <p><strong>17. 오늘날짜·보기·학사 항목 수정:</strong> 달력 위 <code>📍 오늘날짜</code> 버튼을 누르면 오늘로 이동합니다. <code>👁 표시 항목</code>의 체크, <code>보기 방식(달력형/목록형)</code>, <code>구분만 보기</code>는 바꾸면 저장되어 나갔다 들어와도 그대로 유지됩니다. 달력에서 <b>날짜를 두 번 누르면</b> 열리는 상세 창의 <b>학사·방학 항목</b>에서 여름·겨울방학, 감축, 영어 등 전담 시수종료, 출근일, 휴업일, 학교 행사의 날짜를 고치거나 삭제할 수 있습니다.</p>
+      <p><strong>17. 오늘날짜·보기·학사 항목 수정:</strong> 달력 위 <code>📍 오늘날짜</code> 버튼을 누르면 오늘로 이동합니다. <code>👁 표시 항목</code>의 체크, <code>보기 방식(달력형/목록형)</code>은 바꾸면 저장되어 나갔다 들어와도 그대로 유지됩니다. 달력에서 <b>날짜를 두 번 누르면</b> 열리는 상세 창의 <b>학사·방학 항목</b>에서 여름·겨울방학, 감축, 영어 등 전담 시수종료, 출근일, 휴업일, 학교 행사의 날짜를 고치거나 삭제할 수 있습니다.</p>
       <p><strong>18. 자녀 시간표 과목 입력:</strong> 자녀 탭과 학년 시간표 탭의 시간표 위에서 <b>과목</b>(국어·수학·사회·과학·음악·미술·체육·실과·도덕·영어·점심·방과후·기타)을 누르고 <b>시간표 칸</b>을 누르면 그 과목이 들어갑니다. 계속 누르면 계속 채워지고, <code>기타(직접입력)</code>은 과목명을 적어 쓰며, <code>🧽 지우기</code>는 칸을 비웁니다. 선택한 과목을 다시 누르면 해제되어 칸에 직접 입력할 수 있습니다.</p>
       <p><strong>19. 방과후·학원 · 오늘 일정 강조 · 글씨 크기:</strong> 방과후·학원은 한 줄(시간·활동·메모·요일)로 보이고, <code>🔁 반복일정 설정</code>을 누르면 요일·매주 반복 체크 칸이 나타나며 다시 누르면 숨겨집니다. 메모는 오늘 일정에 <code>*메모</code>처럼 앞에 *가 붙어 표시됩니다. 오늘 일정의 자녀·배우자 줄 옆 <code>✨ 강조</code>를 누르면 <b>붉게·굵게·밑줄</b>을 골라 강조할 수 있습니다. <b>🎨 화면설정</b>의 <b>글씨 크기</b> <code>가</code> 버튼 5개(왼쪽 두 개는 작게, 오른쪽 두 개는 크게)로 글씨를 2단계씩 바꿀 수 있고(누른 버튼을 다시 누르면 기본 크기), ⚙️ 설정의 <b>글씨 크기</b>에서 처음 열 때의 크기를 정합니다.</p>
-      <p><strong>20. 화면설정 · 버튼 정리:</strong> 맨 위의 <code>🎨 화면설정</code>을 누르면 <b>색상 · 요일별 색 · 글꼴 · 글씨 크기 · 달력 크기 · 화면 꾸미기</b> 버튼이 펼쳐지고, 다시 누르거나 <code>▲ 접기</code>를 누르면 닫힙니다. 인쇄(주간표·월간표), 되돌리기, 설명서, 설정은 맨 위 줄에 있습니다. 달력 위에는 <b>달 이동 · 📍 오늘날짜</b>, <b>여러 날 · 보기 방식(🗓️ 달력형 / 📋 목록형) · 👁 표시 항목</b>, <b>구분(필터)</b>, <b>🗑 이번 달 삭제 · ↩ 되돌리기</b>가 최소한의 줄에 모여 있습니다. 켜고 끄는 버튼(화면 꾸미기·글꼴·글씨 크기·보기 방식·요일별 색·여러 날·반복일정 설정)은 <b>같은 버튼을 다시 누르면 원래 모습</b>으로 돌아옵니다. 전담 과목은 달력에 <code>영어 (시수종료)</code>처럼 표시됩니다.</p>
-      <p><strong>21. D-day 카드 · 강조 일괄선택:</strong> 맨 위 D-day는 카드형으로 <b>내용(제목)이 윗줄, D-숫자가 아랫줄</b>에 나오고 새로 추가하면 옆으로 이어집니다. 카드의 <code>▾</code>를 누르면 그 카드만 접히고(다시 누르면 펼침), 카드 앞 체크 후 <code>선택 접기</code>, 모든 카드는 <code>일괄 접기</code>, 영역 전체는 <code>▴ D-day 접기</code>로 접고 펼 수 있으며 같은 버튼을 다시 누르면 원래대로 돌아옵니다. 오늘 일정의 <code>✨ 강조</code>에서는 붉게·굵게·밑줄을 함께 체크할 수 있고, <code>모두</code>를 체크하면 세 가지가 한꺼번에 적용됩니다.</p>
+      <p><strong>20. 화면설정 · 버튼 정리:</strong> 맨 위의 <code>🎨 화면설정</code>을 누르면 <b>색상 · 요일별 색 · 글꼴 · 글씨 크기 · 글씨 진하기 · 글자 색 · 달력 크기 · 화면 꾸미기</b> 버튼이 펼쳐지고, 다시 누르거나 <code>▲ 접기</code>를 누르면 닫힙니다. 인쇄(주간표·월간표), 되돌리기, 설명서, 설정은 맨 위 줄에 있습니다. 달력 위는 두 줄로 정리되어 있습니다. 첫 줄은 <b>◀ 달 ▶ · 📍 오늘날짜 · ☑️ 여러 날 선택</b>, 둘째 줄은 <b>보기 방식(🗓️ 달력형 / 📋 목록형) · 👁 표시 항목</b>(왼쪽)과 <b>↩ 되돌리기 · 🗑 이번 달 일정 삭제</b>(오른쪽)입니다. 업무·출결 같은 구분은 <b>👁 표시 항목</b>에서 고릅니다. 켜고 끄는 버튼(화면 꾸미기·글꼴·글씨 크기·보기 방식·요일별 색·여러 날·반복일정 설정)은 <b>같은 버튼을 다시 누르면 원래 모습</b>으로 돌아옵니다. 전담 과목은 달력에 <code>영어 (시수종료)</code>처럼 표시됩니다.</p>
+      <p><strong>21. D-day 줄 · 글자 색 · 강조 일괄선택:</strong> 맨 위 D-day는 <b>한 줄</b>로 <code>제목 D-숫자</code> 모양이며 임박할수록 주황·빨강으로 눈에 띄고 지난 날은 흐리게 보입니다. <code>⚙ 관리</code>를 누르면 카드에 체크칸·접기(▾)·삭제(×)·계산 방식(출근일만/일반)이 나타나고, 체크한 카드는 <code>선택 숨기기</code>·<code>선택 접기</code>, 전체는 <code>일괄 접기</code>로 정리합니다(숨긴 D-day는 <code>숨긴 N개 보기</code> 또는 관리 모드에서 다시 보이게 할 수 있음). <code>▴ 접기</code>로 D-day 줄 전체를 접고 펼 수 있으며 접은 상태는 저장됩니다. <code>🎨 화면설정</code>의 <b>글자 색</b>에서 기본 글자 색을 바꿀 수 있고(같은 색을 다시 누르거나 <code>기본</code>을 누르면 원래대로), 🎨 아이콘으로 원하는 색을 직접 고를 수도 있습니다. 오늘 일정의 <code>✨ 강조</code>에서는 붉게·굵게·밑줄을 함께 체크할 수 있고, <code>모두</code>를 체크하면 세 가지가 한꺼번에 적용됩니다.</p>
       <p><strong>22. 글꼴 · 반복 일정에서 주말·공휴일 제외:</strong> <code>🎨 화면설정</code>의 글꼴에 <code>나눔고딕</code>·<code>나눔명조</code>·<code>손글씨</code>가 추가되었습니다(글꼴은 인터넷에 연결되어 있을 때 불러옵니다). 일정을 반복으로 등록할 때 <b>🔁 반복할 때 주말·공휴일 제외</b>를 체크하면 토·일·공휴일에는 반복 일정이 들어가지 않습니다(처음 지정한 날짜는 그대로 표시). 업무 반복에는 <code>주말 제외</code>·<code>공휴일·방학 제외</code>, 중요 메모 반복에는 <code>주말·공휴일 제외</code> 체크가 있습니다.</p>
       <p><strong>23. 과목 추가 · 접기/펼치기 · 글씨 진하기:</strong> 과목 탭 맨 끝의 <code>+ 과목 추가</code>로 나만의 과목(예: 창체, 한자)을 쉼표로 여러 개 한꺼번에 추가할 수 있고, 추가한 과목 옆 <code>×</code>로 삭제합니다(자녀·학년 시간표에서 함께 쓰입니다). 학년 시간표도 과목을 고른 뒤 칸을 누르면 연속으로 들어가며, 엑셀·PDF 업로드는 그대로 쓸 수 있습니다. 과목을 선택하지 않으면 기존 칸 클릭 방식(전담/과목수정/강사배정)대로 동작합니다. 자녀 탭에서는 <b>한눈에 보기</b>만 항상 보이고 <b>시정표 자동 설정 · 방학 기간 · 시간표 · 방과후</b> 설정은 제목을 눌러 접고 펼 수 있으며(맨 위 <code>⚙️ 설정 모두 접기</code>로 한꺼번에), 접은 상태는 저장됩니다. <code>🎨 화면설정</code>의 <b>글씨 진하기</b>(기본/진하게/더 진하게)는 흐린 글씨도 또렷하게 보이게 하며 다시 누르면 기본으로 돌아옵니다.</p>
-      <p><strong>24. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
+      <p><strong>24. 학사일정 파일 자동 인식:</strong> 학사일정 탭의 <code>📤 업로드 엑셀</code>(엑셀·CSV·텍스트)·<code>📤 업로드 PDF</code>로 파일을 올리거나 <code>📋 붙여넣기</code>로 글을 붙여넣으면, <b>여름방학·겨울방학·감축기·휴업일·학교 행사(체육대회·학부모 공개수업·꿈끼 발표회·소방훈련·현장체험학습 등)</b>를 자동으로 찾아 체크 화면으로 보여줍니다. 날짜·내용은 화면에서 고칠 수 있고, <b>체크한 항목만</b> <code>✅ 선택한 N개 달력에 반영</code>을 눌러 한꺼번에 반영합니다(↩ 되돌리기 가능). 방학은 하나만 선택되며, 방학식·개학식 날짜만 있으면 방학 기간을 계산해 <code>계산됨</code>으로 제안합니다. 입학식·종업식 같은 의식 행사는 기본으로 체크되어 있지 않습니다. 사진·스캔 PDF는 글자를 읽을 수 없으니 엑셀이나 텍스트로 올려 주세요.</p>
+      <p><strong>25. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -2595,7 +2684,7 @@ function toggleDdayMode(id){
   d.workOnly = !d.workOnly;
   persistState(); renderTopDdays();
 }
-let ddSel = new Set();
+let ddSel = new Set(), ddManage = false, ddShowHidden = false;
 function renderTopDdays(){
   const wrap = document.getElementById('top-dday-chips');
   if(!wrap) return;
@@ -2603,45 +2692,59 @@ function renderTopDdays(){
   const t0 = parseYMD(today);
   const list = state.ddays || [];
   ddSel = new Set([...ddSel].filter(id=>list.some(d=>d.id===id)));
-  const cnt = document.getElementById('dd-count'); if(cnt) cnt.textContent = list.length ? `(${list.length}개)` : '';
-  if(!list.length){ wrap.innerHTML='<span style="font-size:12px; color:var(--muted);">등록된 D-day가 없습니다. 오른쪽 위 <b>+ D-day 추가</b>를 눌러 보세요.</span>'; ddSyncButtons(); return; }
-  wrap.innerHTML = list.map(d=>{
+  const hiddenN = list.filter(d=>d.hidden).length;
+  const cnt = document.getElementById('dd-count');
+  if(cnt) cnt.textContent = list.length ? `${list.length - hiddenN}${hiddenN ? ' +숨김'+hiddenN : ''}` : '';
+  if(!list.length){ wrap.innerHTML = '<span class="dd-empty">오른쪽 <b>＋ 추가</b>로 D-day를 만들어 보세요</span>'; ddSyncButtons(); return; }
+  const vis = list.filter(d=>!d.hidden || ddManage || ddShowHidden);
+  wrap.innerHTML = vis.map(d=>{
     let diff;
     if(d.workOnly) diff = countWorkdaysBetween(today, d.date);
     else diff = Math.round((parseYMD(d.date)-t0)/86400000);
     const lbl = d.date===today ? 'D-Day' : (diff===0 && d.workOnly ? (d.date>today?'D-0':'D+0') : (diff>0 ? `D-${diff}` : (diff===0 ? 'D-Day' : `D+${Math.abs(diff)}`)));
-    const tag = d.workOnly ? `<span class="dd-tag" title="클릭하면 일반 날짜 계산으로 바꿉니다" style="cursor:pointer; font-size:10.5px; background:#dcfce7; color:#166534; border-radius:999px; padding:0 6px;" onclick="toggleDdayMode('${d.id}')">출근일만</span>`
-                           : `<span class="dd-tag" title="클릭하면 출근일만 계산으로 바꿉니다 (주말·공휴일·휴업일·방학 제외)" style="cursor:pointer; font-size:10.5px; background:#f1f5f9; color:#64748b; border-radius:999px; padding:0 6px;" onclick="toggleDdayMode('${d.id}')">일반</span>`;
-    return `<div class="dd-card ${d.folded?'folded':''}" data-id="${d.id}">
-      <input type="checkbox" class="dd-chk" ${ddSel.has(d.id)?'checked':''} onchange="ddToggleSel('${d.id}',this.checked)" title="선택(선택 접기에 사용)" />
-      <div class="dd-main">
-        <div class="dd-title" title="${escapeHtml(d.title)} · ${escapeHtml(d.date)}">${ddIcon(d.title)}${escapeHtml(d.title)}</div>
-        <div class="dd-num"><strong>${lbl}</strong> ${tag}</div>
-      </div>
-      <div class="dd-act">
-        <button type="button" class="dd-mini" onclick="ddFoldOne('${d.id}')" title="${d.folded?'펼치기':'접기'}">${d.folded?'▸':'▾'}</button>
-        <button type="button" class="dd-mini dd-del" onclick="removeDday('${d.id}')" title="삭제">×</button>
-      </div>
+    const urg = d.date===today ? 'hot' : (diff<0 ? 'past' : (diff<=3 ? 'hot' : (diff<=7 ? 'warm' : '')));
+    const tag = `<button type="button" class="dd-tag" title="계산 방식 바꾸기 (출근일만 ↔ 일반 날짜)" onclick="toggleDdayMode('${d.id}')">${d.workOnly?'출근일만':'일반'}</button>`;
+    return `<div class="dd-chip ${urg} ${d.folded?'folded':''} ${d.hidden?'is-hidden':''}" data-id="${d.id}" title="${escapeHtml(d.title)} · ${escapeHtml(d.date)}${d.workOnly?' · 출근일만 계산':''}">
+      <input type="checkbox" class="dd-chk" ${ddSel.has(d.id)?'checked':''} onchange="ddToggleSel('${d.id}',this.checked)" />
+      <span class="dd-t">${ddIcon(d.title)}${escapeHtml(d.title)}</span>
+      <b class="dd-n">${lbl}</b>
+      ${tag}
+      <button type="button" class="dd-mini" onclick="ddFoldOne('${d.id}')" title="${d.folded?'펼치기':'접기 (D-숫자만 표시)'}">${d.folded?'▸':'▾'}</button>
+      <button type="button" class="dd-mini dd-del" onclick="removeDday('${d.id}')" title="삭제">×</button>
     </div>`;
-  }).join('');
+  }).join('') + ((hiddenN && !ddManage) ? `<button type="button" class="dd-more" onclick="toggleDdayHiddenView()">${ddShowHidden ? '숨긴 항목 가리기' : `숨긴 ${hiddenN}개 보기`}</button>` : '');
   ddSyncButtons();
 }
 function ddSyncButtons(){
   const list = state.ddays || [];
-  const all = document.getElementById('dd-sel-all'); if(all){ all.checked = list.length>0 && list.every(d=>ddSel.has(d.id)); }
+  const bar = document.querySelector('.top-dday-bar');
+  if(bar) bar.classList.toggle('dd-manage-on', ddManage);
+  const all = document.getElementById('dd-sel-all'); if(all) all.checked = list.length>0 && list.every(d=>ddSel.has(d.id));
   const selList = list.filter(d=>ddSel.has(d.id));
+  const bh = document.getElementById('dd-hide-sel');
+  if(bh){ const allH = selList.length>0 && selList.every(d=>d.hidden); bh.textContent = allH ? '선택 다시 보이기' : '선택 숨기기'; bh.disabled = selList.length===0; }
   const bs = document.getElementById('dd-fold-sel');
   if(bs){ const allF = selList.length>0 && selList.every(d=>d.folded); bs.textContent = allF ? '선택 펼치기' : '선택 접기'; bs.disabled = selList.length===0; }
   const ba = document.getElementById('dd-fold-all');
   if(ba){ const allF = list.length>0 && list.every(d=>d.folded); ba.textContent = allF ? '일괄 펼치기' : '일괄 접기'; ba.disabled = list.length===0; }
-  const wrap = document.getElementById('top-dday-chips'), bt = document.getElementById('dd-bar-toggle');
+  const mb = document.getElementById('dd-manage-btn'); if(mb){ mb.textContent = ddManage ? '✔ 관리 끝' : '⚙ 관리'; mb.classList.toggle('on', ddManage); }
   const barFolded = !!(state.settings && state.settings.ddayBarFolded);
+  const wrap = document.getElementById('top-dday-chips'), bt = document.getElementById('dd-bar-toggle'), mg = document.getElementById('dd-manage-bar');
   if(wrap) wrap.style.display = barFolded ? 'none' : '';
-  if(bt) bt.textContent = barFolded ? '▾ D-day 펼치기' : '▴ D-day 접기';
+  if(mg) mg.style.display = (ddManage && !barFolded) ? 'flex' : 'none';
+  if(bt) bt.textContent = barFolded ? '▾ 펼치기' : '▴ 접기';
 }
+function toggleDdayManage(){ ddManage = !ddManage; if(!ddManage) ddSel = new Set(); renderTopDdays(); }
+function toggleDdayHiddenView(){ ddShowHidden = !ddShowHidden; renderTopDdays(); }
 function ddToggleSel(id, c){ if(c) ddSel.add(id); else ddSel.delete(id); ddSyncButtons(); }
 function ddSelectAll(c){ ddSel = c ? new Set((state.ddays||[]).map(d=>d.id)) : new Set(); renderTopDdays(); }
 function ddFoldOne(id){ const d = state.ddays.find(x=>x.id===id); if(!d) return; d.folded = !d.folded; persistState(); renderTopDdays(); }
+function ddHideSelected(){
+  const sel = (state.ddays||[]).filter(d=>ddSel.has(d.id)); if(!sel.length) return;
+  const hide = !sel.every(d=>d.hidden);
+  sel.forEach(d=>d.hidden = hide);
+  ddSel = new Set(); persistState(); renderTopDdays();
+}
 function ddFoldSelected(){
   const sel = (state.ddays||[]).filter(d=>ddSel.has(d.id)); if(!sel.length) return;
   const fold = !sel.every(d=>d.folded);
@@ -4833,34 +4936,334 @@ function downloadAcademicExcel(){
     ['수 종업', ac.endPeriods?.wed??5], ['목 종업', ac.endPeriods?.thu??6], ['금 종업', ac.endPeriods?.fri??5]
   ]);
 }
-async function handleAcadExcel(ev){
-  const f = ev.target.files[0]; if(!f) return;
-  const rows = await readSpreadsheetRows(f);
+/* ===== 학사일정 파일 자동 인식 (여름·겨울방학 · 휴업일 · 학교행사) ===== */
+let acadImportItems = [], acadImportSeq = 0;
+const AI_GROUPS = [
+  {id:'summer', icon:'🏖️', name:'여름방학', note:'하나만 선택돼요'},
+  {id:'winter', icon:'❄️', name:'겨울방학', note:'하나만 선택돼요'},
+  {id:'cut', icon:'✂️', name:'감축기', note:''},
+  {id:'closed', icon:'🚫', name:'휴업일', note:'기간이면 하루씩 모두 등록돼요'},
+  {id:'event', icon:'🏫', name:'학교 행사', note:'달력에 🏫 보라색으로 표시돼요'}
+];
+const AI_EVENT_RULES = [
+  [/체육\s*(대회|한마당)|운동회/, '체육대회'],
+  [/공개\s*수업|수업\s*공개/, '학부모 공개수업'],
+  [/꿈\s*[·ㆍ.\s]?\s*끼|학예\s*(회|발표)|발표회/, '꿈끼 발표회'],
+  [/소방\s*훈련|대피\s*훈련|화재\s*대피|재난\s*대피|안전\s*훈련/, '소방훈련']
+];
+const AI_ETC_RE = /현장\s*체험|체험\s*학습|소풍|수학\s*여행|학부모\s*(총회|상담|연수)|상담\s*주간|학교\s*설명회|안전\s*교육|독서\s*(행사|주간)|과학\s*(행사|의\s*날)|축제|기초\s*학력|학업\s*성취도|입학식|시업식|종업식|개학식|방학식|졸업식/;
+const AI_CEREMONY_RE = /입학식|시업식|종업식|개학식|방학식|졸업식/;
+const AI_CLOSED_RE = /휴업\s*일|재량\s*휴(업|일)|임시\s*휴업|개교\s*기념일|학교장\s*재량/;
+const AI_DATE_RE = /(20\d{2})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*일?|(\d{1,2})\s*(?:월\s*|[.\/]\s*)(\d{1,2})\s*일?(?![\d:])/g;
+
+function aiYearOf(m, sy){ return m >= 3 ? sy : sy + 1; }
+function aiYmd(y,m,d){ return `${y}-${pad2(m)}-${pad2(d)}`; }
+function aiValid(y,m,d){ if(m<1||m>12||d<1||d>31) return false; const dt = new Date(y, m-1, d); return dt.getMonth() === m-1; }
+function aiStripWeekday(line){ return line.replace(/[\(\[（]\s*[월화수목금토일]\s*(?:요일)?\s*[\)\]）]/g,' ').replace(/\s+/g,' ').trim(); }
+function aiSchoolYear(text){
+  const m = String(text).match(/(20\d{2})\s*학년도/); if(m) return +m[1];
+  const d = parseYMD(selectedDate) || new Date();
+  return d.getMonth() >= 2 ? d.getFullYear() : d.getFullYear() - 1;
+}
+function aiCellText(v){
+  if(v === null || v === undefined) return '';
+  if(v instanceof Date){ const t = new Date(v.getTime() + 12*3600*1000); return `${t.getFullYear()}-${pad2(t.getMonth()+1)}-${pad2(t.getDate())}`; }
+  if(typeof v === 'number'){
+    if(v > 30000 && v < 80000){ const d = new Date(Math.round((v-25569)*86400000)); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}-${pad2(d.getUTCDate())}`; }
+    return String(v);
+  }
+  return String(v).trim();
+}
+async function aiReadPdfLines(file){
+  if(!window.pdfjsLib) throw new Error('PDF 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({data: await file.arrayBuffer()}).promise;
+  const out = [];
+  for(let p = 1; p <= pdf.numPages; p++){
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    const items = tc.items.filter(it=>it.str && it.str.trim()).map(it=>({s:it.str.trim(), x:it.transform[4], y:it.transform[5]}));
+    items.sort((a,b)=>(b.y - a.y) || (a.x - b.x));
+    const lines = []; let cur = null;
+    items.forEach(it=>{ if(cur && Math.abs(cur.y - it.y) <= 3) cur.parts.push(it); else { cur = {y:it.y, parts:[it]}; lines.push(cur); } });
+    lines.forEach(l=>out.push(l.parts.sort((a,b)=>a.x-b.x).map(x=>x.s).join(' ')));
+  }
+  return out;
+}
+async function aiReadRows(file){
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  if(ext === 'pdf') return (await aiReadPdfLines(file)).map(l=>[l]);
+  if(ext === 'xlsx' || ext === 'xls'){
+    if(typeof XLSX === 'undefined') throw new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+    const wb = XLSX.read(await file.arrayBuffer(), {type:'array', cellDates:true});
+    const rows = [];
+    wb.SheetNames.forEach(n=>{ XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, defval:'', raw:true}).forEach(r=>rows.push(r.map(aiCellText))); });
+    return rows;
+  }
+  const lines = (await file.text()).split(/\r?\n/);
+  if(ext === 'csv') return lines.filter(l=>l.trim()).map(parseCSVLine).map(r=>r.map(x=>String(x).trim()));
+  return lines.map(l=>[l]);
+}
+/* 기존 '양식' 형식(여름방학 시작/종료 …)도 그대로 인식 */
+function aiTemplateItems(rows){
+  const keyRe = /^(여름|겨울)(방학|감축)(시작|종료)$|^감축기최대교시$/;
+  const map = {}, rest = [];
+  rows.forEach(r=>{
+    const k = String(r[0] || '').replace(/\s+/g,'');
+    if(keyRe.test(k)) map[k] = String(r[1] || '').trim(); else rest.push(r);
+  });
+  const items = [];
+  const D = v=>normCounselDate(v);
+  const pair = (kw, group, sub)=>{
+    const st = D(map[kw+'시작']), en = D(map[kw+'종료']);
+    if(st && en) items.push({group, sub, start:st, end:en, src:'학사일정 양식', checked:true});
+  };
+  pair('여름방학','summer'); pair('겨울방학','winter'); pair('여름감축','cut','cutS'); pair('겨울감축','cut','cutW');
+  const cm = Number(map['감축기최대교시']); if(cm) items.filter(x=>x.group==='cut').forEach(x=>x.cutMax = cm);
+  return {items, rest};
+}
+function parseAcadLines(lines, sy){
+  const out = [];
+  const cand = {sumBegin:[], sumEnd:[], winBegin:[], winEnd:[], ex:{summer:{}, winter:{}}};
+  let curMonth = 0, curYear = 0;
+  lines.forEach(raw=>{
+    const line = aiStripWeekday(String(raw || '').replace(/[\u00a0\u3000]/g,' '));
+    if(!line) return;
+    const mh = line.match(/^(?:(20\d{2})\s*년\s*)?(\d{1,2})\s*월(?:\s*(?:학사\s*일정|일정|행사))?\s*$/);
+    if(mh){ curMonth = +mh[2]; curYear = mh[1] ? +mh[1] : 0; return; }
+    const toks = []; let m;
+    AI_DATE_RE.lastIndex = 0;
+    while((m = AI_DATE_RE.exec(line))){
+      let y = 0, mo, d;
+      if(m[1]){ y = +m[1]; mo = +m[2]; d = +m[3]; } else { mo = +m[4]; d = +m[5]; }
+      if(!aiValid(y || 2000, mo, d)) continue;
+      toks.push({y, mo, d, i:m.index, e:m.index + m[0].length});
+    }
+    if(!toks.length && curMonth){
+      const dm = line.match(/^(\d{1,2})\s*일?\s+(.+)$/);
+      if(dm && +dm[1] >= 1 && +dm[1] <= 31 && aiValid(2000, curMonth, +dm[1])){
+        toks.push({y:curYear, mo:curMonth, d:+dm[1], i:0, e:line.length - dm[2].length});
+      }
+    }
+    if(!toks.length) return;
+    const exprs = [];
+    for(let k = 0; k < toks.length; k++){
+      const a = toks[k]; let end = null, x = a.e;
+      const nxt = toks[k+1];
+      if(nxt && /^[\s.]*(?:[~∼～–—\-]|부터)[\s.]*$/.test(line.slice(a.e, nxt.i))){ end = nxt; x = nxt.e; k++; }
+      else {
+        const tail = line.slice(a.e).match(/^[\s.]*[~∼～–—\-][\s.]*(\d{1,2})\s*일(?![\d:])/);
+        if(tail){ end = {y:a.y, mo:a.mo, d:+tail[1]}; x = a.e + tail[0].length; }
+      }
+      exprs.push({s:a, e:end, i:a.i, x});
+    }
+    exprs.forEach(ex=>{
+      const a = ex.s;
+      const sYear = a.y || curYear || aiYearOf(a.mo, sy);
+      const start = aiYmd(sYear, a.mo, a.d);
+      let end = '';
+      if(ex.e){
+        let eYear = ex.e.y || (a.y ? sYear : (curYear || aiYearOf(ex.e.mo, sy)));
+        end = aiYmd(eYear, ex.e.mo, ex.e.d);
+        if(end < start && !ex.e.y) end = aiYmd(eYear + 1, ex.e.mo, ex.e.d);
+        if(end < start) end = '';
+      }
+      let text = (line.slice(0, ex.i) + ' ' + line.slice(ex.x)).replace(/(?:까지|부터)/g,' ');
+      toks.forEach(t=>{ if(t.i >= ex.x || t.e <= ex.i){ /* 다른 날짜 표현은 글자에서만 제거 */ text = text.replace(line.slice(t.i, t.e), ' '); } });
+      text = text.replace(/[\s:·ㆍ,~∼～–—\-\/\[\]()]+/g,' ').trim();
+      const src = line.slice(0, 80);
+      const range = end && end !== start;
+      const mo = +start.slice(5,7);
+      if(!text) return;
+      if(/(여름|겨울)\s*방학\s*(시작|개시)/.test(text)){ cand.ex[/여름/.test(text)?'summer':'winter'].start = start; return; }
+      if(/(여름|겨울)\s*방학\s*(종료|끝|마침)/.test(text)){ cand.ex[/여름/.test(text)?'summer':'winter'].end = start; return; }
+      if(/여름\s*방학/.test(text) && !/방학\s*식/.test(text) && range){ out.push({group:'summer', start, end, src}); return; }
+      if(/겨울\s*방학/.test(text) && !/방학\s*식/.test(text) && range){ out.push({group:'winter', start, end, src}); return; }
+      if(/감축/.test(text) && range){ out.push({group:'cut', sub:(/여름/.test(text) || (mo>=6 && mo<=9)) ? 'cutS' : 'cutW', start, end, src}); return; }
+      if(AI_CLOSED_RE.test(text)){ out.push({group:'closed', start, end:end || start, note:text.slice(0,30), src}); return; }
+      if(/방학\s*식/.test(text) && mo>=6 && mo<=8) cand.sumBegin.push(start);
+      if(/개학/.test(text) && mo>=8 && mo<=9) cand.sumEnd.push(start);
+      if(/겨울\s*방학\s*식|종업\s*식|방학\s*식/.test(text) && (mo===12 || mo<=2)) cand.winBegin.push(start);
+      if(/개학|시업\s*식|입학\s*식/.test(text) && (mo===2 || mo===3)) cand.winEnd.push(start);
+      let any = false;
+      AI_EVENT_RULES.forEach(([re, kind])=>{
+        if(re.test(text)){
+          any = true;
+          const note = text.replace(re,' ').replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);
+          out.push({group:'event', start, end:end, kind, note, src});
+        }
+      });
+      if(!any && AI_ETC_RE.test(text)){
+        out.push({group:'event', start, end:end, kind:'기타', note:text.slice(0,40), ceremony:AI_CEREMONY_RE.test(text), src});
+      }
+    });
+  });
+  ['summer','winter'].forEach(g=>{
+    const ex = cand.ex[g];
+    if(ex.start && ex.end && ex.end >= ex.start && !out.some(x=>x.group===g)) out.push({group:g, start:ex.start, end:ex.end, src:'시작·종료 날짜 글'});
+  });
+  if(!out.some(x=>x.group==='summer') && cand.sumBegin.length && cand.sumEnd.length){
+    const b = cand.sumBegin[0], e = cand.sumEnd.find(x=>x > b);
+    if(e) out.push({group:'summer', start:addDaysYMD(b,1), end:addDaysYMD(e,-1), inferred:true, src:'방학식 다음날 ~ 개학 전날로 계산 (날짜를 확인하세요)'});
+  }
+  if(!out.some(x=>x.group==='winter') && cand.winBegin.length && cand.winEnd.length){
+    const b = cand.winBegin.find(x=>cand.winEnd.some(e=>e > x));
+    if(b){ const e = cand.winEnd.find(x=>x > b); out.push({group:'winter', start:addDaysYMD(b,1), end:addDaysYMD(e,-1), inferred:true, src:'종업식·방학식 다음날 ~ 개학(시업식) 전날로 계산 (날짜를 확인하세요)'}); }
+  }
+  return out;
+}
+function aiFinalize(items){
+  const seen = new Set(), res = [];
+  items.forEach(it=>{
+    const k = [it.group, it.sub||'', it.start, it.end||'', it.kind||'', it.note||''].join('|');
+    if(seen.has(k)) return; seen.add(k);
+    it.id = 'ai' + (++acadImportSeq);
+    if(it.checked === undefined) it.checked = it.group === 'event' ? !it.ceremony : true;
+    if(it.group === 'closed' && !it.note) it.note = '휴업일';
+    res.push(it);
+  });
+  res.sort((a,b)=>(a.start > b.start ? 1 : a.start < b.start ? -1 : 0));
+  ['summer','winter'].forEach(g=>{ let first = true; res.filter(x=>x.group===g).forEach(x=>{ x.checked = first && x.checked; if(x.checked) first = false; }); });
+  return res;
+}
+function openAcadImport(){
+  acadImportItems = [];
+  document.getElementById('ai-status').textContent = '학교 홈페이지·나이스에서 복사한 글을 아래에 붙여넣고 분석하세요. (파일은 위의 📤 업로드 버튼을 이용)';
+  document.getElementById('ai-paste').open = true;
+  aiRender();
+  document.getElementById('modal-acad-import').classList.add('open');
+}
+async function startAcadImportFile(f){
+  if(!f) return;
+  acadImportItems = [];
+  document.getElementById('ai-paste').open = false;
+  document.getElementById('ai-status').textContent = `「${f.name}」 분석 중…`;
+  aiRender();
+  document.getElementById('modal-acad-import').classList.add('open');
+  try{
+    const rows = await aiReadRows(f);
+    runAcadAnalysis(rows, f.name);
+  }catch(e){
+    document.getElementById('ai-status').textContent = '파일을 읽지 못했어요: ' + (e && e.message ? e.message : e);
+  }
+}
+function analyzeAcadPaste(){
+  const t = document.getElementById('ai-text').value;
+  if(!t.trim()) return alert('분석할 글을 붙여넣어 주세요.');
+  runAcadAnalysis(t.split(/\r?\n/).map(l=>[l]), '붙여넣은 글');
+}
+function runAcadAnalysis(rows, label){
+  const tpl = aiTemplateItems(rows);
+  const lines = tpl.rest.map(r=>r.filter(x=>String(x).trim() !== '').join(' ').trim()).filter(Boolean);
+  const sy = aiSchoolYear(lines.join(' ') + ' ' + label);
+  acadImportItems = aiFinalize([...tpl.items, ...parseAcadLines(lines, sy)]);
+  const cnt = g=>acadImportItems.filter(x=>x.group===g).length;
+  const st = document.getElementById('ai-status');
+  if(!acadImportItems.length){
+    st.innerHTML = `「${escapeHtml(label)}」에서 방학·휴업일·학교 행사를 찾지 못했어요. 스캔한 그림 파일이거나 날짜 형식이 달라서일 수 있어요. 엑셀·텍스트로 올리거나 아래에 글을 붙여넣어 보세요.`;
+    document.getElementById('ai-paste').open = true;
+  } else {
+    st.innerHTML = `「${escapeHtml(label)}」에서 <b>${acadImportItems.length}개</b>를 찾았어요 (${sy}학년도 기준) — 여름방학 ${cnt('summer')} · 겨울방학 ${cnt('winter')} · 감축기 ${cnt('cut')} · 휴업일 ${cnt('closed')} · 학교 행사 ${cnt('event')}. <b>달력에 넣을 것만 체크</b>하고 날짜·내용은 고쳐도 돼요.`;
+  }
+  aiRender();
+}
+function aiRowHtml(it){
+  const id = it.id;
+  const di = (f, v)=>`<input type="date" value="${escapeHtml(v||'')}" onchange="aiSet('${id}','${f}',this.value)" />`;
+  let main = '';
+  if(it.group==='summer' || it.group==='winter') main = `${di('start',it.start)} ~ ${di('end',it.end)}`;
+  else if(it.group==='cut') main = `<select onchange="aiSet('${id}','sub',this.value)"><option value="cutS" ${it.sub==='cutS'?'selected':''}>여름 감축</option><option value="cutW" ${it.sub==='cutW'?'selected':''}>겨울 감축</option></select> ${di('start',it.start)} ~ ${di('end',it.end)}${it.cutMax?` <span class="ai-gnote">최대 ${it.cutMax}교시</span>`:''}`;
+  else if(it.group==='closed') main = `${di('start',it.start)} ~ ${di('end',it.end||it.start)} <input type="text" value="${escapeHtml(it.note||'')}" placeholder="사유" style="width:150px;" onchange="aiSet('${id}','note',this.value)" />`;
+  else main = `${di('start',it.start)}${it.end && it.end!==it.start ? ' ~ '+di('end',it.end) : ''} <select onchange="aiSet('${id}','kind',this.value)">${SCHOOL_EV_KINDS.map(k=>`<option value="${k}" ${it.kind===k?'selected':''}>${k==='기타'?'기타(직접입력)':k}</option>`).join('')}</select> <input type="text" value="${escapeHtml(it.note||'')}" placeholder="${it.kind==='체육대회'?'해당 학년 내용':'내용(선택)'}" style="flex:1; min-width:140px;" onchange="aiSet('${id}','note',this.value)" />`;
+  return `<div class="ai-row ${it.checked?'':'off'}" data-id="${id}"><input type="checkbox" ${it.checked?'checked':''} onchange="aiToggle('${id}',this.checked)" /><div class="ai-main">${main}</div>${it.inferred?'<span class="ai-badge">계산됨</span>':''}<div class="ai-src" title="${escapeHtml(it.src||'')}">원문: ${escapeHtml(it.src||'')}</div></div>`;
+}
+function aiRender(){
+  const body = document.getElementById('ai-body'); if(!body) return;
+  const html = AI_GROUPS.map(g=>{
+    const list = acadImportItems.filter(x=>x.group===g.id); if(!list.length) return '';
+    return `<div><div class="ai-ghead">${g.icon} ${g.name}<span class="ai-gcount">${list.length}개</span><span class="ai-gnote">${g.note}</span></div><div class="ai-list">${list.map(aiRowHtml).join('')}</div></div>`;
+  }).join('');
+  body.innerHTML = html;
+  aiUpdateCount();
+}
+function aiUpdateCount(){
+  const n = acadImportItems.filter(x=>x.checked).length;
+  const b = document.getElementById('ai-apply-btn');
+  if(b){ b.textContent = `✅ 선택한 ${n}개 달력에 반영`; b.disabled = n === 0; }
+}
+function aiToggle(id, c){
+  const it = acadImportItems.find(x=>x.id===id); if(!it) return;
+  it.checked = c;
+  if(c && (it.group==='summer' || it.group==='winter')){
+    acadImportItems.forEach(x=>{ if(x.group===it.group && x.id!==id) x.checked = false; });
+    aiRender(); return;
+  }
+  const row = document.querySelector(`.ai-row[data-id="${id}"]`); if(row) row.classList.toggle('off', !c);
+  aiUpdateCount();
+}
+function aiSet(id, f, v){ const it = acadImportItems.find(x=>x.id===id); if(it) it[f] = v; }
+function aiSelectAll(v){
+  const seen = {};
+  acadImportItems.forEach(x=>{
+    if(x.group==='summer' || x.group==='winter'){ x.checked = v && !seen[x.group]; if(x.checked) seen[x.group] = true; }
+    else x.checked = v;
+  });
+  aiRender();
+}
+function aiEachDay(start, end, cap){
+  const out = []; let cur = start, n = 0;
+  while(cur <= (end || start) && n < cap){ out.push(cur); cur = addDaysYMD(cur, 1); n++; }
+  return out;
+}
+function applyAcadImport(){
+  const sel = acadImportItems.filter(x=>x.checked);
+  if(!sel.length) return alert('달력에 넣을 항목을 체크해 주세요.');
+  const bad = sel.find(x=>!x.start || ((x.group==='summer'||x.group==='winter'||x.group==='cut') && (!x.end || x.end < x.start)));
+  if(bad) return alert('날짜가 비었거나 종료일이 시작일보다 빠른 항목이 있어요. 확인해 주세요.');
   pushUndoSnapshot();
-  const map = {};
-  rows.forEach(r=>{ const k = String(r[0]||'').trim(); if(k) map[k] = String(r[1]||'').trim(); });
-  if(map['여름방학 시작']) state.academic.summerStart = map['여름방학 시작'];
-  if(map['여름방학 종료']) state.academic.summerEnd = map['여름방학 종료'];
-  if(map['겨울방학 시작']) state.academic.winterStart = map['겨울방학 시작'];
-  if(map['겨울방학 종료']) state.academic.winterEnd = map['겨울방학 종료'];
-  if(map['여름감축 시작']) state.academic.cutSummerStart = map['여름감축 시작'];
-  if(map['여름감축 종료']) state.academic.cutSummerEnd = map['여름감축 종료'];
-  if(map['겨울감축 시작']) state.academic.cutWinterStart = map['겨울감축 시작'];
-  if(map['겨울감축 종료']) state.academic.cutWinterEnd = map['겨울감축 종료'];
-  if(map['감축기 최대교시']) state.academic.cutMaxPeriod = Number(map['감축기 최대교시'])||5;
-  persistState(); renderAcadTab(); renderCalendar(); ev.target.value = '';
+  const ac = state.academic;
+  if(!Array.isArray(ac.closedDays)) ac.closedDays = [];
+  if(!Array.isArray(ac.schoolEvents)) ac.schoolEvents = [];
+  const cnt = {summer:0, winter:0, cut:0, closed:0, event:0};
+  sel.forEach(it=>{
+    if(it.group === 'summer'){ ac.summerStart = it.start; ac.summerEnd = it.end; cnt.summer++; }
+    else if(it.group === 'winter'){ ac.winterStart = it.start; ac.winterEnd = it.end; cnt.winter++; }
+    else if(it.group === 'cut'){
+      if(it.sub === 'cutW'){ ac.cutWinterStart = it.start; ac.cutWinterEnd = it.end; }
+      else { ac.cutSummerStart = it.start; ac.cutSummerEnd = it.end; }
+      if(it.cutMax) ac.cutMaxPeriod = Number(it.cutMax) || ac.cutMaxPeriod;
+      cnt.cut++;
+    }
+    else if(it.group === 'closed'){
+      aiEachDay(it.start, it.end || it.start, 40).forEach(d=>{
+        if(!ac.closedDays.some(x=>x.date===d)){ ac.closedDays.push({date:d, note:(it.note||'휴업일')}); cnt.closed++; }
+      });
+    }
+    else if(it.group === 'event'){
+      aiEachDay(it.start, it.end || it.start, 10).forEach(d=>{
+        const note = (it.note||'').trim();
+        if(!ac.schoolEvents.some(x=>x.date===d && x.kind===it.kind && (x.note||'')===note)){
+          ac.schoolEvents.push({id:'se_'+Date.now()+Math.floor(Math.random()*9999), date:d, kind:it.kind||'기타', note});
+          cnt.event++;
+        }
+      });
+    }
+  });
+  persistState(); renderAcadTab(); renderCalendar(); renderDayPanel();
+  closeModal('modal-acad-import');
+  const parts = [];
+  if(cnt.summer) parts.push('여름방학'); if(cnt.winter) parts.push('겨울방학');
+  if(cnt.cut) parts.push(`감축기 ${cnt.cut}건`);
+  if(cnt.closed) parts.push(`휴업일 ${cnt.closed}일`);
+  if(cnt.event) parts.push(`학교 행사 ${cnt.event}건`);
+  alert('달력에 반영했어요 — ' + (parts.join(', ') || '새로 추가된 항목이 없어요(이미 같은 내용이 있어요)') + '\n(↩ 되돌리기로 취소할 수 있어요)');
+}
+async function handleAcadExcel(ev){
+  const f = ev.target.files[0]; ev.target.value = '';
+  if(f) await startAcadImportFile(f);
 }
 async function handleAcadPDF(ev){
-  const f = ev.target.files[0]; if(!f) return;
-  const txt = await readPDFText(f);
-  const dates = txt.match(/\d{4}-\d{2}-\d{2}/g) || [];
-  if(dates.length >= 2){
-    pushUndoSnapshot();
-    state.academic.summerStart = dates[0];
-    state.academic.summerEnd = dates[1];
-    persistState(); renderAcadTab(); renderCalendar();
-  }
-  ev.target.value = '';
+  const f = ev.target.files[0]; ev.target.value = '';
+  if(f) await startAcadImportFile(f);
 }
 
 /* 학부모상담 */
@@ -6984,6 +7387,29 @@ function restoreFontWeight(){
   if(v === null){ const sv = state.settings && state.settings.fontWeightLevel; if(FW_LEVELS.includes(Number(sv))) document.documentElement.dataset.fw = String(Number(sv)); }
   renderFwSeg();
 }
+/* ===== 글자 색 ===== */
+const TC_PRESETS = [['검정','#111827'],['남색','#1e3a8a'],['갈색','#5b3a29'],['진녹색','#14532d'],['자주','#701a75'],['진회색','#374151']];
+function currentTc(){ return (document.documentElement.style.getPropertyValue('--text') || '').trim(); }
+function setTextColor(c){
+  c = (c || '').trim();
+  if(c && c.toLowerCase() === currentTc().toLowerCase()) c = '';          // 같은 색을 다시 누르면 기본
+  if(c) document.documentElement.style.setProperty('--text', c); else document.documentElement.style.removeProperty('--text');
+  try { if(c) localStorage.setItem('cal_tc', c); else localStorage.removeItem('cal_tc'); } catch(e){}
+  try { state.settings.textColor = c; persistState(); } catch(e){}
+  renderTcSeg();
+}
+function renderTcSeg(){
+  const el = document.getElementById('tc-seg'); if(!el) return;
+  const cur = currentTc().toLowerCase();
+  el.innerHTML = `<button type="button" class="tc-dot tc-def ${cur?'':'active'}" title="기본 글자 색" onclick="setTextColor('')">기본</button>`
+    + TC_PRESETS.map(([n,c])=>`<button type="button" class="tc-dot ${cur===c?'active':''}" style="background:${c};" title="${n}${cur===c?' · 다시 누르면 기본':''}" onclick="setTextColor('${c}')"></button>`).join('')
+    + `<label class="tc-pick" title="원하는 색 직접 고르기">🎨<input type="color" value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#111827'}" onchange="setTextColor(this.value)" /></label>`;
+}
+function restoreTextColor(){
+  let v = ''; try { v = localStorage.getItem('cal_tc') || ''; } catch(e){}
+  if(!v){ const sv = state.settings && state.settings.textColor; if(sv){ v = sv; document.documentElement.style.setProperty('--text', v); } }
+  renderTcSeg();
+}
 function renderFsSeg(){
   const el = document.getElementById('fs-seg'); if(!el) return;
   const FS_PX = {'-2':10.5,'-1':12,'0':13.5,'1':15.5,'2':17.5};
@@ -7449,6 +7875,7 @@ renderThemeDots();
 renderFontBtn();
 restoreFontLevel();
 restoreFontWeight();
+restoreTextColor();
 restoreViewPrefs();
 initFoldPersist();
 renderViewSeg();
