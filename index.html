@@ -10,9 +10,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@master/nanumsquare.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&family=Nanum+Gothic:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg:#f8fafc; --card:#ffffff; --surface:#f1f5f9; --border:#cbd5e1; --border-strong:#94a3b8;
@@ -213,11 +215,12 @@
   :root[data-theme="butter"] { --primary:#e8a32c;--grad1:#ffd777;--deep:#b9801a;--soft:#fff2c9;--line2:#ffe39a;--line3:#ffedb8;--tint:#fff8e1;--tint2:#fffcf0;--tint3:#fffef8;--head:#fff3cf;--th-text:#98763a;--border:#f5e6bd;--border-strong:#e8cf8a;--surface:#fff8e6;--bg1:#fffbe9;--bg2:#fff5ee;--bg3:#f0fbf3;--chip:#fff4d4;--text:#54472f;--muted:#968766;--primary-soft:#fff2c9; }
   :root { --font-head:'Jua','Noto Sans KR',sans-serif; --font-body:'Noto Sans KR','Pretendard','Malgun Gothic',sans-serif; --sat:#5b8def; --sun:#ef6b8a; --card:#ffffff; }
   :root[data-font="cute"] { --font-head:'Jua','Gowun Dodum',sans-serif; --font-body:'Gowun Dodum','Noto Sans KR',sans-serif; }
-  :root[data-font="nanumgothic"] { --font-head:'Nanum Gothic','Malgun Gothic',sans-serif; --font-body:'Nanum Gothic','Malgun Gothic',sans-serif; }
-  :root[data-font="myeongjo"] { --font-head:'Nanum Myeongjo','Batang','Noto Serif KR',serif; --font-body:'Nanum Myeongjo','Batang','Noto Serif KR',serif; }
-  :root[data-font="gaegu"] { --font-head:'Gaegu','Jua',cursive; --font-body:'Gaegu','Gowun Dodum','Noto Sans KR',sans-serif; }
-  :root[data-font="gaegu"] body { font-size:16px; }
-  :root[data-font="round"] { --font-head:'Gowun Dodum','Noto Sans KR',sans-serif; --font-body:'Gowun Dodum','Noto Sans KR',sans-serif; }
+  :root[data-font="pretendard"] { --font-head:'Pretendard','Noto Sans KR',sans-serif; --font-body:'Pretendard','Noto Sans KR',sans-serif; }
+  :root[data-font="nanumsquare"] { --font-head:'NanumSquare','Noto Sans KR',sans-serif; --font-body:'NanumSquare','Noto Sans KR',sans-serif; }
+  :root[data-font="plex"] { --font-head:'IBM Plex Sans KR','Noto Sans KR',sans-serif; --font-body:'IBM Plex Sans KR','Noto Sans KR',sans-serif; }
+  :root[data-font="pretendard"] .app-title, :root[data-font="pretendard"] .nav-tab-btn, :root[data-font="pretendard"] .box-head strong, :root[data-font="pretendard"] .modal-head strong, :root[data-font="pretendard"] .sub-tab,
+  :root[data-font="nanumsquare"] .app-title, :root[data-font="nanumsquare"] .nav-tab-btn, :root[data-font="nanumsquare"] .box-head strong, :root[data-font="nanumsquare"] .modal-head strong, :root[data-font="nanumsquare"] .sub-tab,
+  :root[data-font="plex"] .app-title, :root[data-font="plex"] .nav-tab-btn, :root[data-font="plex"] .box-head strong, :root[data-font="plex"] .modal-head strong, :root[data-font="plex"] .sub-tab { font-weight:700; letter-spacing:0; }
   .theme-dots { display:inline-flex; gap:5px; align-items:center; padding:3px 8px; background:#fff; border:2px solid var(--line3); border-radius:999px; }
   .theme-dot { width:18px; height:18px; padding:0; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1.5px var(--border-strong); }
   .theme-dot.active { box-shadow:0 0 0 2.5px var(--text); transform:scale(1.12); }
@@ -608,6 +611,26 @@
   .ai-src { flex:1 1 100%; font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ai-badge { font-size:10.5px; background:#fef3c7; color:#92400e; border-radius:999px; padding:0 8px; }
   .ai-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; position:sticky; bottom:-16px; background:#fff; padding:9px 0 2px; border-top:1.5px solid var(--line2); }
+  .dd-chip { cursor:pointer; transition:padding .12s, font-size .12s; }
+  .dd-chip.work { padding:5px 15px; font-size:14px; border-color:#34d399; background:#ecfdf5; box-shadow:0 2px 8px rgba(16,185,129,.28); }
+  .dd-chip.work .dd-n { font-size:19px; color:#047857; }
+  .dd-chip.work.warm .dd-n { color:#c2410c; } .dd-chip.work.hot .dd-n { color:#dc2626; } .dd-chip.work.past .dd-n { color:#64748b; }
+  .dd-chip.work.folded { padding:4px 12px; }
+  .dd-wk { font-size:11px; font-weight:800; background:#10b981; color:#fff; border-radius:999px; padding:0 8px; line-height:1.6; }
+  .trip-addr label { display:block; font-size:11.5px; font-weight:800; margin:5px 0 2px; }
+  .trip-addr small { font-weight:400; color:var(--muted); }
+  tr.tp-trip input { background:#e0f2fe !important; color:#075985; font-weight:700; }
+  .tp-autosum { font-size:11.5px; color:#075985; background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:3px 8px; margin-top:6px; }
+  .td-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:8px 10px; border:1.5px solid var(--line2); border-radius:12px; background:#fff; }
+  .td-row.off { opacity:.5; }
+  .td-row .td-f { display:flex; flex-wrap:wrap; align-items:center; gap:5px; flex:1 1 100%; font-size:12px; }
+  .td-row .td-f > label { font-weight:800; font-size:11.5px; min-width:44px; }
+  .trip-big { position:fixed; inset:0; z-index:200; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; }
+  .trip-big .tb-name { font-size:22px; font-weight:800; }
+  .trip-big .tb-local { font-size:30px; font-weight:800; line-height:1.4; word-break:break-word; max-width:900px; }
+  .trip-big .tb-ko { font-size:17px; color:#475569; }
+  .trip-toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#111827; color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; z-index:300; }
+  .multi-hint { display:none; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:6px 10px; font-size:12px; color:#1e3a8a; margin-bottom:8px; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -717,9 +740,11 @@
         <div>
           <strong>선택된 날짜 (<span id="multi-count">0</span>일):</strong>
           <span id="multi-dates-preview" style="color:#1e3a8a;"></span>
+          <div style="font-size:11.5px; color:#475569; margin-top:2px;">💡 이 상태에서 <b>할 일 · 일정 · 업무 · 메모 · 일정변동</b>을 입력하면 <b>선택한 모든 날짜</b>에 들어가요.</div>
         </div>
         <div class="row">
           <button class="sm primary" onclick="openBatchEventModal()">+ 선택일 일괄 일정</button>
+          <button class="sm" onclick="batchTodoPrompt()">+ 선택일 일괄 할 일</button>
           <button class="sm" onclick="applyMultiDatesToAttendance()">출결 기간에 반영</button>
           <button class="sm" onclick="clearMultiDates()">선택 해제</button>
         </div>
@@ -775,6 +800,7 @@
         </div>
 
         <div id="spanel-todo" style="display:none; padding:12px 14px;">
+          <div class="multi-hint"></div>
           <div class="row" style="margin-bottom:8px;">
             <input type="text" id="todo-input" placeholder="새 할 일 입력..." style="flex:1;" onkeydown="if(event.key==='Enter') addTodo()" />
             <button class="sm primary" onclick="addTodo()">추가</button>
@@ -812,6 +838,7 @@
         </div>
         <div style="padding:14px; display:flex; flex-direction:column; gap:12px;">
           <div class="card" style="padding:12px; background:var(--surface);">
+            <div class="multi-hint"></div>
             <div class="fgrid">
               <div class="field"><label>날짜 (반복 시 시작일)</label><input type="date" id="wm-date" /></div>
               <div class="field">
@@ -908,6 +935,7 @@
         </div>
         <div style="padding:14px; display:flex; flex-direction:column; gap:12px;">
           <div class="card" style="padding:12px; background:var(--surface);">
+            <div class="multi-hint"></div>
             <div style="font-size:12px; font-weight:700; margin-bottom:6px;">내용 (여러 개 추가 가능 · 시간을 넣고 🔔을 체크하면 그날 그 시간에 알림)</div>
             <div id="memo-form-items" style="display:flex; flex-direction:column; gap:6px;"></div>
             <div class="row" style="margin-top:6px;"><button class="sm" onclick="memoFormAddItem()">+ 내용 추가</button></div>
@@ -1044,6 +1072,7 @@
               <div class="field">
                 <label>날짜 (달력 클릭 자동반영)</label>
                 <input type="date" id="sub-form-date" />
+                <div class="multi-hint" style="flex:1 1 100%;"></div>
               </div>
               <div class="field">
                 <label>사유 (선택 또는 직접적기)</label>
@@ -1664,6 +1693,7 @@
       <button class="sm" onclick="closeModal('modal-event')">✕</button>
     </div>
     <input type="hidden" id="ev-edit-id" />
+    <div class="multi-hint" data-noedit="ev"></div>
     <div class="fgrid">
       <div class="field"><label>시작일</label><input type="date" id="ev-start" /></div>
       <div class="field"><label>종료일</label><input type="date" id="ev-end" /></div>
@@ -1853,6 +1883,43 @@
   </div>
 </div>
 
+<!-- 모달: D-day 추가 -->
+<div class="modal-bg" id="modal-dday">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head"><strong>⏳ D-day 추가</strong><button class="sm" onclick="closeModal('modal-dday')">✕</button></div>
+    <div class="fgrid">
+      <div class="field full"><label>이름</label><input type="text" id="dday-title" placeholder="예: 기말고사, 여름방학식" onkeydown="if(event.key==='Enter') saveDdayModal()" /></div>
+      <div class="field full"><label>날짜</label><input type="date" id="dday-date" /></div>
+      <div class="field full"><label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="dday-work" style="width:auto;" /> 근무일 기준으로 세기 <span style="color:var(--muted); font-size:12px;">(주말·공휴일·휴업일·방학 제외)</span></label></div>
+    </div>
+    <div style="font-size:11.5px; color:var(--muted);">만든 뒤에는 D-day 카드를 <b>누르면</b> 일반 ↔ 근무일 기준이 바뀝니다.</div>
+    <div class="row" style="justify-content:flex-end; margin-top:8px; gap:6px;"><button class="sm" onclick="closeModal('modal-dday')">취소</button><button class="sm primary" onclick="saveDdayModal()">추가</button></div>
+  </div>
+</div>
+
+<!-- 모달: 항공권·숙소 문서 등록 -->
+<div class="modal-bg" id="modal-trip-doc">
+  <div class="modal" style="max-width:860px;">
+    <div class="modal-head"><strong id="td-title">📷 문서로 등록</strong><button class="sm" onclick="closeModal('modal-trip-doc')">✕</button></div>
+    <div class="row" style="gap:8px;">
+      <button class="sm btn-accent" onclick="document.getElementById('file-trip-doc').click()">📁 사진·PDF 올리기</button>
+      <span id="td-status" style="font-size:12.5px; color:var(--muted); flex:1; min-width:200px;"></span>
+    </div>
+    <img id="td-preview" alt="올린 사진" style="display:none; max-width:100%; max-height:240px; object-fit:contain; border-radius:10px; border:1.5px solid var(--line2);" />
+    <details id="td-paste" class="ai-paste">
+      <summary class="fold-sum">📋 예약 메일·문자 내용을 붙여넣어 분석하기</summary>
+      <textarea id="td-text" rows="5" style="width:100%;" placeholder="항공권·예약 확인서의 글을 복사해서 붙여넣으세요"></textarea>
+      <div class="row" style="justify-content:flex-end; margin-top:5px;"><button class="sm primary" onclick="tripDocPaste()">분석하기</button></div>
+    </details>
+    <div id="td-body" style="display:flex; flex-direction:column; gap:8px;"></div>
+    <div class="ai-foot">
+      <button class="sm" onclick="tdAddBlank()">+ 직접 입력 칸 추가</button>
+      <div class="row" style="gap:6px;"><button class="sm" onclick="closeModal('modal-trip-doc')">취소</button><button class="sm primary" id="td-apply-btn" onclick="tdApply()">✅ 등록</button></div>
+    </div>
+  </div>
+</div>
+<input type="file" id="file-trip-doc" accept="image/*,.pdf,.txt" style="display:none;" onchange="handleTripDocFile(event)" />
+
 <!-- 모달 7: 사용 설명서 -->
 <div class="modal-bg" id="modal-guide">
   <div class="modal">
@@ -1870,22 +1937,23 @@
       <p><strong>7. 학부모상담:</strong> 엑셀을 올리면 <b>학생명이 있는 행만</b> 불러오며 신청날짜→상담일, 신청자명→학부모, 전화번호→연락처, 상담방법→방문/전화로 들어갑니다(머리글 이름으로 열을 찾음). 비고에 상담 내용을 간단히 적고, 미루기는 삭제 옆 <code>미루기 ▸</code>에서 +1일/+7일로 옮깁니다. 완료되지 않은 상담은 <b>달력과 오늘 일정</b>에 표시되고(방문상담은 강조), <code>✔ 상담완료</code>를 누르면 달력에서 사라집니다(상담 탭에는 완료로 남음). 달력에서 <code>삭제</code>하면 상담 목록에서도 지워집니다.</p>
       <p><strong>8. 학사일정 감축기·전담 시수종료:</strong> 여름·겨울 감축은 시작일만 정하면 종료일이 방학 시작 전날로 자동 설정됩니다. <b>전담수업 시수종료</b>는 과목(영어·과학·체육·직접적기)을 고르고 시작일(클릭한 날짜)·종료일(방학 전날 자동)과 매일/매주·요일 체크로 표시할 날만 정하면 달력에 투명줄로 반영됩니다. 여러 과목은 줄을 추가하세요. <b>방학 중 출근일</b>(내 것·배우자 것)을 등록하면 달력에 🏢 띠로 표시되고 그날 일정에도 나타납니다. <b>🚫 휴업일</b>(재량휴업일·개교기념일 등)을 등록하면 달력에 회색 띠로 표시되며, 일반 일정의 구분이 '휴업'·'휴일'이거나 제목에 '휴업'이 들어가도 휴업일로 봅니다. <b>🏫 학교 행사</b>는 휴업일 아래에서 체육대회(해당 학년 내용 입력)·학부모 공개수업·꿈끼 발표회·소방훈련 버튼으로 바로 추가하거나 <code>+ 직접 입력</code>으로 수기 입력하며, 달력에는 🏫 보라색으로 따로 표시됩니다.</p>
       <p><strong>9. 학년 전담 시간표 & 강사 조율:</strong> 학년 전체 시간표(PDF/엑셀)를 불러오면 반별로 인식합니다(글자가 들어 있는 PDF만 가능, 스캔본·사진은 불가). 전담과목을 일괄 선택하고 칸을 눌러 예외를 고친 뒤, 제외 요일·교시·블록을 피해 강사 수만큼 동시 배정합니다. 반별 배정 시수는 <b>1·2·3시간</b>(3시간은 2시간 묶음 + 1시간)이며, 강사별 시수 계산과 엑셀·한글용 문서·인쇄 배포를 지원합니다. <code>↩ 되돌리기</code>로 직전 자동배정을 취소할 수 있습니다(새로고침하면 기록 사라짐). 배우자 시간표에서도 전담 시간을 같은 방식으로 표시합니다. 처음에는 <b>강사 시간 넣기</b> 칸이 접혀 있어 학년 시간표가 바로 보이며, 눌러서 펼쳐 수정할 수 있습니다.</p>
-      <p><strong>10. D-day와 출근일 계산:</strong> 맨 위 <code>+ D-day 추가</code>에서 날짜를 넣고 <b>출근일만 계산</b>을 고르면 주말·공휴일·휴업일·방학을 뺀 남은 출근일 수로 표시됩니다(방학 중 출근일로 등록한 날은 포함). 칩의 <code>출근일만</code>/<code>일반</code> 표시를 눌러 계산 방식을 언제든 바꿀 수 있습니다.</p>
+      <p><strong>10. D-day와 출근일 계산:</strong> 맨 위 <code>+ D-day 추가</code>에서 날짜를 넣고 <b>근무일 기준으로 세기</b>를 체크하면 주말·공휴일·휴업일·방학을 뺀 남은 출근일 수로 표시됩니다(방학 중 출근일로 등록한 날은 포함). D-day 카드를 <b>누르면</b> 일반 날짜 ↔ <b>근무일 기준</b>이 바뀝니다(근무일 기준일 때는 카드가 커지고 초록색 <code>근무일</code> 표시). 한 번 더 누르면 원래대로 돌아옵니다.</p>
       <p><strong>11. 학년 설정:</strong> ⚙️ 설정의 <b>학년</b>을 바꾸고 저장하면 담당 학급, 학년시간표의 반 이름, 배우자 전담 기본 표시(예: 3-1 전담), 일정변동 대상 기본값이 모두 그 학년으로 바뀝니다. 맨 위 왼쪽의 학년·학급 표시를 누르면 설정에서 바꾸라는 안내가 나옵니다. 호칭(자녀·배우자 이름)도 같은 설정에서 바꿉니다.</p>
       <p><strong>12. 시간 입력:</strong> 업무·일정·상담·방과후·시정표의 시간 칸은 <b>숫자만 입력</b>하면 자동으로 <code>:</code>와 <code>~</code>가 들어갑니다(예: 15301620 → 15:30~16:20, 9301020 → 09:30~10:20). 중요 메모·항공편·여행 일정의 시간은 한 개 시각만 들어갑니다(예: 0930 → 09:30).</p>
       <p><strong>13. 화면 모드:</strong> 맨 위 <b>🎨 화면설정</b>의 <b>화면 꾸미기</b> <code>기본</code> / <code>이모티콘 😊</code>으로 화면 느낌을 고릅니다(누른 버튼을 다시 누르면 기본으로 돌아옵니다). 두 모드 모두 D-day가 카드형(큰 숫자)으로, 중요 메모가 노란 카드로, 시간표 과목이 과목별 파스텔 색으로 보입니다. <b>이모티콘 모드</b>에서는 일정 종류(업무 💼·회의 👥·행사 🎉·시험 📝 등)와 D-day 종류(방학 🏖️·시험 📝·여행 ✈️ 등)에 맞는 이모티콘이 붙고, 오늘 날짜 ⭐·완료 ✅·중요 일정 🔥 같은 꾸밈이 더해집니다. 선택은 이 기기에 기억되며 인쇄에는 영향이 없습니다.</p>
       <p><strong>14. 업무·회의 입력:</strong> 장소는 <code>회의실·시청각실·교실·기타(직접입력)</code> 중에서 고르고, 내용은 기본으로 <code>회의</code>가 적혀 있으며 바꿀 수 있습니다.</p>
       <p><strong>15. 중요 메모:</strong> 내용만 입력합니다(제목·분류·고정 구분은 없어졌습니다). <code>+ 내용 추가</code>로 여러 줄을 넣고, 줄마다 시간(숫자만)과 🔔을 체크하면 그날 그 시간에 알림이 나옵니다(브라우저 알림 허용 필요). 아래 <code>반복</code>에서 매일·매주·요일(월~일)을 체크하면 해당 날마다 알림이 나옵니다. 예전에 쓴 메모는 내용 줄로 자동 이전됩니다.</p>
-      <p><strong>16. 여행 계획:</strong> 여행 위쪽에 <b>호텔(이름·주소·체크인/아웃 날짜, 추가·수정·삭제)</b>과 <b>비행기 정보</b>를 적고, 아래 일차별 큰 틀 일정에서 <b>일차 버튼</b>을 누르면 시간대별 세부 일정 화면이 열립니다. 왼쪽 시간, 장소, 내용 순이며 기본은 1시간 칸(30분 단위 선택 가능)입니다. 일정 시작·마침 시간을 넣으면 그 밖의 시간은 😴 수면으로, 8시 🍳 아침·13시 🍱 점심·18시 🍽️ 저녁이 각 1시간씩 채워지고 모두 고칠 수 있습니다. <code>+ 시간 직접 추가</code>로 원하는 시각 칸도 넣을 수 있습니다.</p>
+      <p><strong>16. 여행 계획:</strong> 여행 위쪽에 <b>🏨 숙소</b>(호텔명 · <b>현지어 주소</b>와 <b>한국어 주소</b> 두 가지 · 체크인/아웃 날짜·시간, 주소 옆 <code>📋 복사</code>, <code>📱 크게 보기</code>로 기사님께 보여 주기)와 <b>✈️ 비행기 정보</b>를 적습니다. 두 곳의 <code>📷 사진·PDF로 등록</code>에 항공권·예약 확인서의 <b>PDF나 사진</b>을 올리거나 메일·문자를 붙여넣으면 내용을 자동으로 읽어 확인 화면에 보여 주고, 맞는지 확인·수정한 뒤 등록합니다(수기 입력도 그대로 가능). 사진은 글자를 잘못 읽을 수 있고 처음 한 번 인식 파일을 내려받느라 시간이 걸리며 인터넷 연결이 필요합니다. 항공편은 <b>출발일을 넣으면 도착일이 같은 날로 자동</b> 들어가고(날짜가 다르면 바꾸세요), 가는 편은 여행 시작일·오는 편은 종료일이 기본으로 들어갑니다. 등록한 <b>항공편 출발·도착, 호텔 체크인·체크아웃</b>은 해당 일차의 세부 일정에 <b>하늘색 칸으로 자동 입력</b>됩니다. 아래 일차별 큰 틀 일정에서 <b>일차 버튼</b>을 누르면 시간대별 세부 일정 화면이 열리며, 왼쪽 시간·장소·내용, 기본 1시간 칸(30분 선택 가능), 시작·마침 밖은 😴 수면, 8시 🍳 · 13시 🍱 · 18시 🍽️ 식사가 기본입니다. <code>+ 시간 직접 추가</code>로 원하는 시각 칸도 넣을 수 있습니다.</p>
       <p><strong>17. 오늘날짜·보기·학사 항목 수정:</strong> 달력 위 <code>📍 오늘날짜</code> 버튼을 누르면 오늘로 이동합니다. <code>👁 표시 항목</code>의 체크, <code>보기 방식(달력형/목록형)</code>은 바꾸면 저장되어 나갔다 들어와도 그대로 유지됩니다. 달력에서 <b>날짜를 두 번 누르면</b> 열리는 상세 창의 <b>학사·방학 항목</b>에서 여름·겨울방학, 감축, 영어 등 전담 시수종료, 출근일, 휴업일, 학교 행사의 날짜를 고치거나 삭제할 수 있습니다.</p>
       <p><strong>18. 자녀 시간표 과목 입력:</strong> 자녀 탭과 학년 시간표 탭의 시간표 위에서 <b>과목</b>(국어·수학·사회·과학·음악·미술·체육·실과·도덕·영어·점심·방과후·기타)을 누르고 <b>시간표 칸</b>을 누르면 그 과목이 들어갑니다. 계속 누르면 계속 채워지고, <code>기타(직접입력)</code>은 과목명을 적어 쓰며, <code>🧽 지우기</code>는 칸을 비웁니다. 선택한 과목을 다시 누르면 해제되어 칸에 직접 입력할 수 있습니다.</p>
       <p><strong>19. 방과후·학원 · 오늘 일정 강조 · 글씨 크기:</strong> 방과후·학원은 한 줄(시간·활동·메모·요일)로 보이고, <code>🔁 반복일정 설정</code>을 누르면 요일·매주 반복 체크 칸이 나타나며 다시 누르면 숨겨집니다. 메모는 오늘 일정에 <code>*메모</code>처럼 앞에 *가 붙어 표시됩니다. 오늘 일정의 자녀·배우자 줄 옆 <code>✨ 강조</code>를 누르면 <b>붉게·굵게·밑줄</b>을 골라 강조할 수 있습니다. <b>🎨 화면설정</b>의 <b>글씨 크기</b> <code>가</code> 버튼 5개(왼쪽 두 개는 작게, 오른쪽 두 개는 크게)로 글씨를 2단계씩 바꿀 수 있고(누른 버튼을 다시 누르면 기본 크기), ⚙️ 설정의 <b>글씨 크기</b>에서 처음 열 때의 크기를 정합니다.</p>
       <p><strong>20. 화면설정 · 버튼 정리:</strong> 맨 위의 <code>🎨 화면설정</code>을 누르면 <b>색상 · 요일별 색 · 글꼴 · 글씨 크기 · 글씨 진하기 · 글자 색 · 달력 크기 · 화면 꾸미기</b> 버튼이 펼쳐지고, 다시 누르거나 <code>▲ 접기</code>를 누르면 닫힙니다. 인쇄(주간표·월간표), 되돌리기, 설명서, 설정은 맨 위 줄에 있습니다. 달력 위는 두 줄로 정리되어 있습니다. 첫 줄은 <b>◀ 달 ▶ · 📍 오늘날짜 · ☑️ 여러 날 선택</b>, 둘째 줄은 <b>보기 방식(🗓️ 달력형 / 📋 목록형) · 👁 표시 항목</b>(왼쪽)과 <b>↩ 되돌리기 · 🗑 이번 달 일정 삭제</b>(오른쪽)입니다. 업무·출결 같은 구분은 <b>👁 표시 항목</b>에서 고릅니다. 켜고 끄는 버튼(화면 꾸미기·글꼴·글씨 크기·보기 방식·요일별 색·여러 날·반복일정 설정)은 <b>같은 버튼을 다시 누르면 원래 모습</b>으로 돌아옵니다. 전담 과목은 달력에 <code>영어 (시수종료)</code>처럼 표시됩니다.</p>
       <p><strong>21. D-day 줄 · 글자 색 · 강조 일괄선택:</strong> 맨 위 D-day는 <b>한 줄</b>로 <code>제목 D-숫자</code> 모양이며 임박할수록 주황·빨강으로 눈에 띄고 지난 날은 흐리게 보입니다. <code>⚙ 관리</code>를 누르면 카드에 체크칸·접기(▾)·삭제(×)·계산 방식(출근일만/일반)이 나타나고, 체크한 카드는 <code>선택 숨기기</code>·<code>선택 접기</code>, 전체는 <code>일괄 접기</code>로 정리합니다(숨긴 D-day는 <code>숨긴 N개 보기</code> 또는 관리 모드에서 다시 보이게 할 수 있음). <code>▴ 접기</code>로 D-day 줄 전체를 접고 펼 수 있으며 접은 상태는 저장됩니다. <code>🎨 화면설정</code>의 <b>글자 색</b>에서 기본 글자 색을 바꿀 수 있고(같은 색을 다시 누르거나 <code>기본</code>을 누르면 원래대로), 🎨 아이콘으로 원하는 색을 직접 고를 수도 있습니다. 오늘 일정의 <code>✨ 강조</code>에서는 붉게·굵게·밑줄을 함께 체크할 수 있고, <code>모두</code>를 체크하면 세 가지가 한꺼번에 적용됩니다.</p>
-      <p><strong>22. 글꼴 · 반복 일정에서 주말·공휴일 제외:</strong> <code>🎨 화면설정</code>의 글꼴에 <code>나눔고딕</code>·<code>나눔명조</code>·<code>손글씨</code>가 추가되었습니다(글꼴은 인터넷에 연결되어 있을 때 불러옵니다). 일정을 반복으로 등록할 때 <b>🔁 반복할 때 주말·공휴일 제외</b>를 체크하면 토·일·공휴일에는 반복 일정이 들어가지 않습니다(처음 지정한 날짜는 그대로 표시). 업무 반복에는 <code>주말 제외</code>·<code>공휴일·방학 제외</code>, 중요 메모 반복에는 <code>주말·공휴일 제외</code> 체크가 있습니다.</p>
+      <p><strong>22. 글꼴 · 반복 일정에서 주말·공휴일 제외:</strong> <code>🎨 화면설정</code>의 글꼴은 <code>기본 · 귀여운 · 프리텐다드 · 나눔스퀘어 · IBM 플렉스</code> 중에서 고릅니다(글꼴은 인터넷에 연결되어 있을 때 불러오며, 연결이 없으면 기본 글꼴로 보입니다). 일정을 반복으로 등록할 때 <b>🔁 반복할 때 주말·공휴일 제외</b>를 체크하면 토·일·공휴일에는 반복 일정이 들어가지 않습니다(처음 지정한 날짜는 그대로 표시). 업무 반복에는 <code>주말 제외</code>·<code>공휴일·방학 제외</code>, 중요 메모 반복에는 <code>주말·공휴일 제외</code> 체크가 있습니다.</p>
       <p><strong>23. 과목 추가 · 접기/펼치기 · 글씨 진하기:</strong> 과목 탭 맨 끝의 <code>+ 과목 추가</code>로 나만의 과목(예: 창체, 한자)을 쉼표로 여러 개 한꺼번에 추가할 수 있고, 추가한 과목 옆 <code>×</code>로 삭제합니다(자녀·학년 시간표에서 함께 쓰입니다). 학년 시간표도 과목을 고른 뒤 칸을 누르면 연속으로 들어가며, 엑셀·PDF 업로드는 그대로 쓸 수 있습니다. 과목을 선택하지 않으면 기존 칸 클릭 방식(전담/과목수정/강사배정)대로 동작합니다. 자녀 탭에서는 <b>한눈에 보기</b>만 항상 보이고 <b>시정표 자동 설정 · 방학 기간 · 시간표 · 방과후</b> 설정은 제목을 눌러 접고 펼 수 있으며(맨 위 <code>⚙️ 설정 모두 접기</code>로 한꺼번에), 접은 상태는 저장됩니다. <code>🎨 화면설정</code>의 <b>글씨 진하기</b>(기본/진하게/더 진하게)는 흐린 글씨도 또렷하게 보이게 하며 다시 누르면 기본으로 돌아옵니다.</p>
       <p><strong>24. 학사일정 파일 자동 인식:</strong> 학사일정 탭의 <code>📤 업로드 엑셀</code>(엑셀·CSV·텍스트)·<code>📤 업로드 PDF</code>로 파일을 올리거나 <code>📋 붙여넣기</code>로 글을 붙여넣으면, <b>여름방학·겨울방학·감축기·휴업일·학교 행사(체육대회·학부모 공개수업·꿈끼 발표회·소방훈련·현장체험학습 등)</b>를 자동으로 찾아 체크 화면으로 보여줍니다. 날짜·내용은 화면에서 고칠 수 있고, <b>체크한 항목만</b> <code>✅ 선택한 N개 달력에 반영</code>을 눌러 한꺼번에 반영합니다(↩ 되돌리기 가능). 방학은 하나만 선택되며, 방학식·개학식 날짜만 있으면 방학 기간을 계산해 <code>계산됨</code>으로 제안합니다. 입학식·종업식 같은 의식 행사는 기본으로 체크되어 있지 않습니다. 사진·스캔 PDF는 글자를 읽을 수 없으니 엑셀이나 텍스트로 올려 주세요.</p>
-      <p><strong>25. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
+      <p><strong>25. 여러 날 선택으로 한꺼번에 입력:</strong> 달력 위 <code>☑️ 여러 날 선택</code>을 켜고 날짜를 여러 개 누른 뒤 <b>할 일 · 일정(＋ 일정) · 업무 · 중요 메모 · 일정변동</b>을 입력하면 <b>선택한 모든 날짜</b>에 한꺼번에 들어가고 달력에도 바로 반영됩니다. 입력 칸 위에 <code>📌 여러 날 선택 중</code> 안내가 보일 때만 적용되는 것이며, 이때 반복 설정은 적용되지 않고 날짜마다 하나씩 들어갑니다(여러 날에 걸친 일정은 기간이 날짜마다 똑같이 유지됨). 끝나면 <code>선택 해제</code>를 누르거나 여러 날 선택을 꺼 주세요. 선택 바의 <code>+ 선택일 일괄 할 일</code>로도 바로 넣을 수 있습니다.</p>
+      <p><strong>26. 상단 탭 관리:</strong> 탭 옆 ✎로 이름을 바꾸고 드래그하거나 <code>↔ 순서</code> 버튼으로 순서를 바꿉니다. ⚙️ 설정에서 탭을 <b>삭제(숨김)</b>하거나 복원하고, 직접 이름을 정해 <b>새 탭(자유 메모장)</b>을 추가할 수 있습니다. 숨긴 기본 탭의 데이터는 지워지지 않습니다.</p>
     </div>
   </div>
 </div>
@@ -2703,14 +2771,14 @@ function renderTopDdays(){
     else diff = Math.round((parseYMD(d.date)-t0)/86400000);
     const lbl = d.date===today ? 'D-Day' : (diff===0 && d.workOnly ? (d.date>today?'D-0':'D+0') : (diff>0 ? `D-${diff}` : (diff===0 ? 'D-Day' : `D+${Math.abs(diff)}`)));
     const urg = d.date===today ? 'hot' : (diff<0 ? 'past' : (diff<=3 ? 'hot' : (diff<=7 ? 'warm' : '')));
-    const tag = `<button type="button" class="dd-tag" title="계산 방식 바꾸기 (출근일만 ↔ 일반 날짜)" onclick="toggleDdayMode('${d.id}')">${d.workOnly?'출근일만':'일반'}</button>`;
-    return `<div class="dd-chip ${urg} ${d.folded?'folded':''} ${d.hidden?'is-hidden':''}" data-id="${d.id}" title="${escapeHtml(d.title)} · ${escapeHtml(d.date)}${d.workOnly?' · 출근일만 계산':''}">
-      <input type="checkbox" class="dd-chk" ${ddSel.has(d.id)?'checked':''} onchange="ddToggleSel('${d.id}',this.checked)" />
+    const wk = d.workOnly ? '<span class="dd-wk">근무일</span>' : '';
+    return `<div class="dd-chip ${urg} ${d.workOnly?'work':''} ${d.folded?'folded':''} ${d.hidden?'is-hidden':''}" data-id="${d.id}" onclick="toggleDdayMode('${d.id}')" title="${escapeHtml(d.title)} · ${escapeHtml(d.date)} — ${d.workOnly?'근무일 기준 (주말·공휴일·휴업일·방학 제외). 한 번 더 누르면 일반 날짜로':'누르면 근무일 기준으로 세요 (주말·공휴일·휴업일·방학 제외)'}">
+      <input type="checkbox" class="dd-chk" ${ddSel.has(d.id)?'checked':''} onclick="event.stopPropagation()" onchange="ddToggleSel('${d.id}',this.checked)" />
       <span class="dd-t">${ddIcon(d.title)}${escapeHtml(d.title)}</span>
       <b class="dd-n">${lbl}</b>
-      ${tag}
-      <button type="button" class="dd-mini" onclick="ddFoldOne('${d.id}')" title="${d.folded?'펼치기':'접기 (D-숫자만 표시)'}">${d.folded?'▸':'▾'}</button>
-      <button type="button" class="dd-mini dd-del" onclick="removeDday('${d.id}')" title="삭제">×</button>
+      ${wk}
+      <button type="button" class="dd-mini" onclick="event.stopPropagation(); ddFoldOne('${d.id}')" title="${d.folded?'펼치기':'접기 (D-숫자만 표시)'}">${d.folded?'▸':'▾'}</button>
+      <button type="button" class="dd-mini dd-del" onclick="event.stopPropagation(); removeDday('${d.id}')" title="삭제">×</button>
     </div>`;
   }).join('') + ((hiddenN && !ddManage) ? `<button type="button" class="dd-more" onclick="toggleDdayHiddenView()">${ddShowHidden ? '숨긴 항목 가리기' : `숨긴 ${hiddenN}개 보기`}</button>` : '');
   ddSyncButtons();
@@ -2733,6 +2801,22 @@ function ddSyncButtons(){
   if(wrap) wrap.style.display = barFolded ? 'none' : '';
   if(mg) mg.style.display = (ddManage && !barFolded) ? 'flex' : 'none';
   if(bt) bt.textContent = barFolded ? '▾ 펼치기' : '▴ 접기';
+}
+function promptAddDday(){
+  document.getElementById('dday-title').value = '';
+  document.getElementById('dday-date').value = selectedDate;
+  document.getElementById('dday-work').checked = false;
+  document.getElementById('modal-dday').classList.add('open');
+  setTimeout(()=>document.getElementById('dday-title').focus(), 50);
+}
+function saveDdayModal(){
+  const title = document.getElementById('dday-title').value.trim();
+  const date = document.getElementById('dday-date').value;
+  if(!title) return alert('D-day 이름을 입력해 주세요.');
+  if(!date) return alert('날짜를 골라 주세요.');
+  pushUndoSnapshot();
+  state.ddays.push({id:'dd_'+Date.now(), title, date, workOnly: document.getElementById('dday-work').checked});
+  persistState(); closeModal('modal-dday'); renderTopDdays(); renderCalendar();
 }
 function toggleDdayManage(){ ddManage = !ddManage; if(!ddManage) ddSel = new Set(); renderTopDdays(); }
 function toggleDdayHiddenView(){ ddShowHidden = !ddShowHidden; renderTopDdays(); }
@@ -3012,6 +3096,30 @@ function getVacationInfoOnDate(ymd){
   };
 }
 
+/* 여러 날 선택 중이면(2일 이상) 입력한 내용을 선택한 모든 날짜에 넣는다 */
+function multiActive(){ return multiSelectMode && multiSelectedDates.length > 1; }
+function multiDates(){ return [...multiSelectedDates].sort(); }
+function renderMultiHints(){
+  const on = multiActive();
+  document.querySelectorAll('.multi-hint').forEach(el=>{
+    let show = on;
+    if(show && el.dataset.noedit === 'ev' && document.getElementById('ev-edit-id').value) show = false;   // 일정 '수정' 창에서는 숨김
+    el.style.display = show ? 'block' : 'none';
+    if(show){
+      const ds = multiDates();
+      el.innerHTML = `📌 <b>여러 날 선택 중</b> — 선택한 <b>${ds.length}일</b>(${ds.slice(0,6).map(toMDKo).join(', ')}${ds.length>6?' …':''}) <b>모두에 한꺼번에</b> 입력돼요. <span style="color:var(--muted);">반복 설정은 적용되지 않고 날짜마다 하나씩 들어가요 · 끄려면 달력 위 <b>선택 해제</b></span>`;
+    }
+  });
+}
+function batchTodoPrompt(){
+  if(!multiSelectedDates.length) return alert('먼저 달력에서 여러 날을 선택해주세요.');
+  const ds = multiDates();
+  const t = prompt(`선택한 ${ds.length}일 모두에 넣을 할 일을 입력하세요`); if(!t || !t.trim()) return;
+  pushUndoSnapshot();
+  ds.forEach((d,i)=>{ if(!state.todos[d]) state.todos[d] = []; state.todos[d].push({id:'td_'+Date.now()+'_'+i, text:t.trim(), done:false, repeat:'none'}); });
+  persistState(); renderTodos(); renderDayPanel(); renderCalendar();
+  tdToast(`${ds.length}일에 할 일을 넣었어요 ✅`);
+}
 function toggleMultiSelectMode(){
   multiSelectMode = !multiSelectMode;
   document.getElementById('btn-multi-mode').classList.toggle('active', multiSelectMode);
@@ -3023,6 +3131,7 @@ function clearMultiDates(){ multiSelectedDates = []; renderMultiSelectBar(); ren
 function renderMultiSelectBar(){
   document.getElementById('multi-count').textContent = multiSelectedDates.length;
   document.getElementById('multi-dates-preview').textContent = multiSelectedDates.map(d=>toMDKo(d)).join(', ') || '달력 날짜를 클릭하세요';
+  renderMultiHints();
 }
 function applyMultiDatesToAttendance(){
   if(!multiSelectedDates.length) return alert('먼저 달력에서 여러 날을 선택해주세요.');
@@ -3522,6 +3631,7 @@ function quickAddEvent(){
   renderCalendar(); renderDayPanel();
 }
 function openModal(id){
+  setTimeout(()=>{ try{ renderMultiHints(); }catch(e){} }, 0);
   if(id==='modal-settings'){ openSettingsModal(); return; }
   if(id==='modal-event' && !document.getElementById('ev-edit-id').value){
     document.getElementById('ev-modal-title').textContent = '일정 등록';
@@ -3565,10 +3675,12 @@ function openEditEvent(id){
 }
 function saveEventModal(){
   const title = document.getElementById('ev-title').value.trim();
-  const startDate = document.getElementById('ev-start').value;
+  const editId = document.getElementById('ev-edit-id').value;
+  const multiEv = !editId && multiActive();
+  const mDates = multiEv ? multiDates() : [];
+  const startDate = document.getElementById('ev-start').value || (multiEv ? mDates[0] : '');
   if(!title || !startDate) return alert('일정명과 시작일을 입력하세요.');
   const endDate = document.getElementById('ev-end').value || startDate;
-  const editId = document.getElementById('ev-edit-id').value;
   pushUndoSnapshot();
   const payload = {
     startDate, endDate, title,
@@ -3585,11 +3697,17 @@ function saveEventModal(){
   if(editId){
     const idx = state.events.findIndex(x=>x.id===editId);
     if(idx>=0) state.events[idx] = {...state.events[idx], ...payload};
+  } else if(multiEv){
+    const span = Math.max(0, Math.round((parseYMD(endDate) - parseYMD(startDate)) / 86400000));
+    mDates.forEach((d,i)=>{
+      state.events.push({id:'ev_'+Date.now()+'_'+i, ...payload, startDate:d, endDate:addDaysYMD(d, span), repeat:'none', repeatUntil:''});
+    });
   } else {
     state.events.push({id:'ev_'+Date.now(), ...payload});
   }
   persistState();
   closeModal('modal-event');
+  if(multiEv) tdToast(`${mDates.length}일에 일정을 넣었어요 ✅`);
   renderCalendar(); renderDayPanel();
 }
 function deleteEvent(id){
@@ -3653,12 +3771,16 @@ function addTodo(){
   const inp = document.getElementById('todo-input');
   const text = inp.value.trim();
   if(!text) return;
-  const rep = document.querySelector('input[name="t-rep"]:checked')?.value || 'none';
+  const dates = multiActive() ? multiDates() : [selectedDate];
+  const rep = dates.length > 1 ? 'none' : (document.querySelector('input[name="t-rep"]:checked')?.value || 'none');
   pushUndoSnapshot();
-  if(!state.todos[selectedDate]) state.todos[selectedDate] = [];
-  state.todos[selectedDate].push({id:'td_'+Date.now(), text, done:false, repeat:rep});
+  dates.forEach((d,i)=>{
+    if(!state.todos[d]) state.todos[d] = [];
+    state.todos[d].push({id:'td_'+Date.now()+(dates.length>1?'_'+i:''), text, done:false, repeat:rep});
+  });
   inp.value = '';
-  persistState(); renderTodos(); renderDayPanel();
+  persistState(); renderTodos(); renderDayPanel(); renderCalendar();
+  if(dates.length > 1) tdToast(`${dates.length}일에 할 일을 넣었어요 ✅`);
 }
 function toggleTodo(id){
   pushUndoSnapshot();
@@ -3775,11 +3897,12 @@ function resetWmForm(){
   toggleWmFormRepeat();
 }
 function quickAddWorkMeeting(){
-  const date = document.getElementById('wm-date').value || selectedDate;
+  const dates = multiActive() ? multiDates() : [document.getElementById('wm-date').value || selectedDate];
+  const date = dates[0];
   const title = document.getElementById('wm-title').value.trim();
   if(!title) return alert('회의·업무 내용을 입력하세요.');
   let repeatMode = 'none', days = [], endDate = '', skipOff = false, skipWeekend = false;
-  if(document.getElementById('wm-use-repeat')?.checked){
+  if(document.getElementById('wm-use-repeat')?.checked && dates.length === 1){
     endDate = document.getElementById('wm-end-date')?.value || '';
     if(endDate && endDate < date) endDate = date;
     skipOff = !!document.getElementById('wm-skip-off')?.checked;
@@ -3794,8 +3917,8 @@ function quickAddWorkMeeting(){
   }
   const alarm = !!document.getElementById('wm-alarm')?.checked;
   pushUndoSnapshot();
-  state.workMeetings.push({
-    id:'wm_'+Date.now(), date, type:getWorkFormType(),
+  dates.forEach((date,di)=>state.workMeetings.push({
+    id:'wm_'+Date.now()+(dates.length>1?'_'+di:''), date, type:getWorkFormType(),
     time:document.getElementById('wm-time').value.trim(),
     place:getWmFormPlace(),
     title, memo:'',
@@ -3803,7 +3926,8 @@ function quickAddWorkMeeting(){
     repeatMode, days, endDate, skipOff, skipWeekend,
     alarm, alarmMin: Number(document.getElementById('wm-alarm-min')?.value) || 10,
     important: !!document.getElementById('wm-important')?.checked
-  });
+  }));
+  if(dates.length > 1) tdToast(`${dates.length}일에 업무를 넣었어요 ✅`);
   document.getElementById('wm-title').value = '회의';
   const customInp = document.getElementById('wm-type-custom');
   if(customInp) customInp.value = '';
@@ -4111,7 +4235,8 @@ function memoFormDowChange(){
 function addImportantMemo(){
   const items = memoFormItems.map(x=>({text:(x.text||'').trim(), time:(x.time||'').trim(), alarm:!!x.alarm})).filter(x=>x.text);
   if(!items.length) return alert('메모 내용을 입력하세요.');
-  const date = document.getElementById('memo-date').value || selectedDate;
+  const mDates = multiActive() ? multiDates() : [document.getElementById('memo-date').value || selectedDate];
+  const date = mDates[0];
   let repeatMode = 'none', days = [];
   if(document.getElementById('memo-rep-daily').checked){ repeatMode = 'daily'; days = [...MEMO_DOWS]; }
   else {
@@ -4121,8 +4246,12 @@ function addImportantMemo(){
       if(!days.length){ const dk = getDowKo(date); if(dk) days = [dk]; }
     }
   }
+  if(mDates.length > 1){ repeatMode = 'none'; days = []; }
   pushUndoSnapshot();
-  state.memos.unshift({id:'m_'+Date.now(), items, date, repeatMode, days, skipOff:!!document.getElementById('memo-skip-off')?.checked, updatedAt:toYMD(new Date())});
+  mDates.slice().reverse().forEach((d,di)=>{
+    state.memos.unshift({id:'m_'+Date.now()+(mDates.length>1?'_'+di:''), items:JSON.parse(JSON.stringify(items)), date:d, repeatMode, days, skipOff:!!document.getElementById('memo-skip-off')?.checked, updatedAt:toYMD(new Date())});
+  });
+  if(mDates.length > 1) tdToast(`${mDates.length}일에 메모를 넣었어요 ✅`);
   const _sk = document.getElementById('memo-skip-off'); if(_sk) _sk.checked = false;
   memoFormItems = [{text:'', time:'', alarm:false}];
   document.getElementById('memo-rep-daily').checked = false;
@@ -4497,12 +4626,17 @@ function addSubstituteFromForm(){
     }
   }
   pushUndoSnapshot();
-  state.substitutes.push({
-    id:'sub_'+Date.now(), startDate, endDate, reason,
-    repeatMode:repMode, weeklyRepeat:repMode==='weekly',
-    days, period, target, note,
-    important: !!document.getElementById('sub-form-important')?.checked
+  const _sDates = multiActive() ? multiDates() : [startDate];
+  _sDates.forEach((sd,di)=>{
+    const mul = _sDates.length > 1;
+    state.substitutes.push({
+      id:'sub_'+Date.now()+(mul?'_'+di:''), startDate:sd, endDate: mul ? sd : endDate, reason,
+      repeatMode: mul ? 'none' : repMode, weeklyRepeat: mul ? false : repMode==='weekly',
+      days: mul ? [getDowKo(sd)].filter(Boolean) : days, period, target, note,
+      important: !!document.getElementById('sub-form-important')?.checked
+    });
   });
+  if(_sDates.length > 1) tdToast(`${_sDates.length}일에 일정변동을 넣었어요 ✅`);
   const noteInp = document.getElementById('sub-form-note');
   if(noteInp) noteInp.value = '';
   const impInp = document.getElementById('sub-form-important');
@@ -4951,6 +5085,7 @@ const AI_EVENT_RULES = [
   [/꿈\s*[·ㆍ.\s]?\s*끼|학예\s*(회|발표)|발표회/, '꿈끼 발표회'],
   [/소방\s*훈련|대피\s*훈련|화재\s*대피|재난\s*대피|안전\s*훈련/, '소방훈련']
 ];
+const AI_KIND_STRIP = /체육\s*(대회|한마당)|운동회|학부모|공개\s*수업|수업\s*공개|꿈\s*[·ㆍ.\s]?\s*끼|학예\s*(회|발표)|발표회|소방|대피|훈련|화재|재난|안전|[\/·ㆍ&]|및/g;
 const AI_ETC_RE = /현장\s*체험|체험\s*학습|소풍|수학\s*여행|학부모\s*(총회|상담|연수)|상담\s*주간|학교\s*설명회|안전\s*교육|독서\s*(행사|주간)|과학\s*(행사|의\s*날)|축제|기초\s*학력|학업\s*성취도|입학식|시업식|종업식|개학식|방학식|졸업식/;
 const AI_CEREMONY_RE = /입학식|시업식|종업식|개학식|방학식|졸업식/;
 const AI_CLOSED_RE = /휴업\s*일|재량\s*휴(업|일)|임시\s*휴업|개교\s*기념일|학교장\s*재량/;
@@ -4967,7 +5102,7 @@ function aiSchoolYear(text){
 }
 function aiCellText(v){
   if(v === null || v === undefined) return '';
-  if(v instanceof Date){ const t = new Date(v.getTime() + 12*3600*1000); return `${t.getFullYear()}-${pad2(t.getMonth()+1)}-${pad2(t.getDate())}`; }
+  if(Object.prototype.toString.call(v) === '[object Date]'){ const t = new Date(v.getTime() + 12*3600*1000); return `${t.getFullYear()}-${pad2(t.getMonth()+1)}-${pad2(t.getDate())}`; }
   if(typeof v === 'number'){
     if(v > 30000 && v < 80000){ const d = new Date(Math.round((v-25569)*86400000)); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth()+1)}-${pad2(d.getUTCDate())}`; }
     return String(v);
@@ -5049,7 +5184,9 @@ function parseAcadLines(lines, sy){
     for(let k = 0; k < toks.length; k++){
       const a = toks[k]; let end = null, x = a.e;
       const nxt = toks[k+1];
-      if(nxt && /^[\s.]*(?:[~∼～–—\-]|부터)[\s.]*$/.test(line.slice(a.e, nxt.i))){ end = nxt; x = nxt.e; k++; }
+      const gap = nxt ? line.slice(a.e, nxt.i) : '';
+      const ymdOf = t=>aiYmd(t.y || curYear || aiYearOf(t.mo, sy), t.mo, t.d);
+      if(nxt && (/^[\s.]*(?:[~∼～–—\-]|부터)[\s.]*$/.test(gap) || (/^[\s.]*$/.test(gap) && ymdOf(nxt) >= ymdOf(a) && line.slice(nxt.e).replace(/[\s.]/g,'')))){ end = nxt; x = nxt.e; k++; }
       else {
         const tail = line.slice(a.e).match(/^[\s.]*[~∼～–—\-][\s.]*(\d{1,2})\s*일(?![\d:])/);
         if(tail){ end = {y:a.y, mo:a.mo, d:+tail[1]}; x = a.e + tail[0].length; }
@@ -5088,7 +5225,8 @@ function parseAcadLines(lines, sy){
       AI_EVENT_RULES.forEach(([re, kind])=>{
         if(re.test(text)){
           any = true;
-          const note = text.replace(re,' ').replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);
+          let note = text.replace(AI_KIND_STRIP,' ').replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);
+          if(note.length < 2) note = '';
           out.push({group:'event', start, end:end, kind, note, src});
         }
       });
@@ -5396,13 +5534,32 @@ function exportCounselExcel(){
 /* 여행 */
 let currentTripId = null;
 let tripDayOpen = null;
+const TRIP_AIRLINES = ['KE','OZ','7C','LJ','TW','BX','ZE','RS','YP','MM','NH','JL','CX','SQ','TG','VN','VJ','QH','CI','BR','MU','CA','CZ','AA','UA','DL','QR','EK','EY','TK','LH','AF','BA','KL','QF','NZ','PR','5J','D7','AK','FD','3K','TR','JQ','HX','KA','GA','OD','MH','SL','PG','VZ','HO','MF','FM','GK','BC','IT','VJ'];
+const TRIP_AIRPORTS = {ICN:'인천',GMP:'김포',PUS:'부산',CJU:'제주',TAE:'대구',NRT:'도쿄 나리타',HND:'도쿄 하네다',KIX:'오사카 간사이',ITM:'오사카 이타미',FUK:'후쿠오카',CTS:'삿포로',OKA:'오키나와',NGO:'나고야',BKK:'방콕 수완나품',DMK:'방콕 돈므앙',HKT:'푸켓',CNX:'치앙마이',SGN:'호치민',HAN:'하노이',DAD:'다낭',CXR:'나트랑',PQC:'푸꾸옥',MNL:'마닐라',CEB:'세부',KUL:'쿠알라룸푸르',SIN:'싱가포르',DPS:'발리',HKG:'홍콩',TPE:'타이베이',PVG:'상하이 푸둥',PEK:'베이징',CAN:'광저우',LAX:'로스앤젤레스',SFO:'샌프란시스코',JFK:'뉴욕',SEA:'시애틀',HNL:'호놀룰루',GUM:'괌',SPN:'사이판',SYD:'시드니',MEL:'멜버른',AKL:'오클랜드',LHR:'런던',CDG:'파리',FRA:'프랑크푸르트',FCO:'로마',BCN:'바르셀로나',MAD:'마드리드',AMS:'암스테르담',IST:'이스탄불',DXB:'두바이',MFM:'마카오',VTE:'비엔티안',REP:'시엠립',PNH:'프놈펜',RGN:'양곤',KTM:'카트만두',DEL:'델리',BOM:'뭄바이',CMB:'콜롬보',MLE:'말레'};
+const TRIP_KO_AIRPORT = [[/인천/,'ICN'],[/김포/,'GMP'],[/제주/,'CJU'],[/부산|김해/,'PUS'],[/나리타/,'NRT'],[/하네다/,'HND'],[/간사이/,'KIX'],[/후쿠오카/,'FUK'],[/신치토세|삿포로/,'CTS'],[/나하|오키나와/,'OKA'],[/수완나품/,'BKK'],[/다낭/,'DAD'],[/하노이|노이바이/,'HAN'],[/호치민|탄손낫/,'SGN'],[/깜란|나트랑/,'CXR'],[/푸꾸옥/,'PQC'],[/세부|막탄/,'CEB'],[/마닐라/,'MNL'],[/쿠알라룸푸르/,'KUL'],[/싱가포르|창이/,'SIN'],[/덴파사르|발리/,'DPS'],[/홍콩/,'HKG'],[/타오위안|타이베이/,'TPE'],[/푸둥|상하이/,'PVG'],[/괌/,'GUM'],[/사이판/,'SPN'],[/시드니/,'SYD'],[/히드로|런던/,'LHR'],[/샤를드골|파리/,'CDG'],[/피우미치노|로마/,'FCO'],[/바르셀로나/,'BCN'],[/호놀룰루/,'HNL'],[/푸켓/,'HKT']];
+const TRIP_MONTHS = {JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+const TRIP_MON_RE = '(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:T(?:EMBER)?)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)';
+
+function tripAirportLabel(code){ const ko = TRIP_AIRPORTS[code]; return ko ? `${ko}(${code})` : code; }
 function ensureTripShape(t){
   if(!Array.isArray(t.hotels)){
-    t.hotels = (t.hotel || t.address) ? [{name:t.hotel||'', address:t.address||'', checkin:'', checkout:''}] : [{name:'', address:'', checkin:'', checkout:''}];
+    t.hotels = (t.hotel || t.address) ? [{name:t.hotel||'', addressKo:t.address||''}] : [{}];
   }
   delete t.hotel; delete t.address;
+  t.hotels.forEach(h=>{
+    if(h.addressKo === undefined) h.addressKo = h.address || '';
+    delete h.address;
+    ['name','addressLocal','addressKo','checkin','checkout','checkinTime','checkoutTime','booking'].forEach(k=>{ if(h[k] === undefined) h[k] = ''; });
+  });
   if(!Array.isArray(t.flights)) t.flights = [];
   if(!Array.isArray(t.days) || !t.days.length) t.days = [{dayNo:1, schedule:'', memo:''}];
+}
+function tripDiffDays(a, b){ return Math.round((parseYMD(b) - parseYMD(a)) / 86400000); }
+function ensureTripDays(t){
+  if(!t.startDate || !t.endDate) return;
+  const n = tripDiffDays(t.startDate, t.endDate) + 1;
+  if(!(n >= 1 && n <= 60)) return;
+  while(t.days.length < n) t.days.push({dayNo:t.days.length + 1, schedule:'', memo:''});
 }
 function tripDayDate(t, i){
   return (t.startDate && /^\d{4}-\d{2}-\d{2}$/.test(t.startDate)) ? addDaysYMD(t.startDate, i) : '';
@@ -5416,6 +5573,22 @@ function tpAuto(m, p){
   const st = tpToMin(p.start), en = tpToMin(p.end);
   if(st !== null && en !== null && (m < st || m >= en)) return {t:'😴 수면', k:'sleep'};
   return {t:'', k:''};
+}
+/* 항공편·숙소 정보에서 그날의 출발/도착/체크인/체크아웃을 자동으로 뽑아 세부 일정에 넣는다 */
+function tripAutoItems(trip, ymd){
+  const out = []; if(!ymd) return out;
+  (trip.flights || []).forEach(f=>{
+    const no = f.flightNo || '비행기';
+    if(f.depDate === ymd && tpToMin(f.depTime) !== null) out.push({m:tpToMin(f.depTime), time:f.depTime, text:`✈️ ${no} 출발${f.arrPlace ? ' → ' + f.arrPlace : ''}`, place:f.depPlace || ''});
+    if(f.arrDate === ymd && tpToMin(f.arrTime) !== null) out.push({m:tpToMin(f.arrTime), time:f.arrTime, text:`✈️ ${no} 도착${f.depPlace ? ' (' + f.depPlace + '에서)' : ''}`, place:f.arrPlace || ''});
+  });
+  (trip.hotels || []).forEach(h=>{
+    if(!(h.name || h.addressLocal || h.addressKo)) return;
+    const nm = h.name || '숙소', addr = h.addressLocal || h.addressKo || '';
+    if(h.checkin === ymd){ const tm = h.checkinTime || '15:00'; out.push({m:tpToMin(tm), time:tm, text:`🏨 ${nm} 체크인`, place:addr}); }
+    if(h.checkout === ymd){ const tm = h.checkoutTime || '11:00'; out.push({m:tpToMin(tm), time:tm, text:`🏨 ${nm} 체크아웃`, place:addr}); }
+  });
+  return out.filter(x=>x.m !== null).sort((a,b)=>a.m - b.m);
 }
 function tripDayPlan(d){
   if(!d.plan) d.plan = {};
@@ -5431,9 +5604,28 @@ function tripPlanCount(d){
   const p = d.plan; if(!p || !p.rows) return 0;
   return Object.values(p.rows).filter(r=>(r.place||'').trim() || ((r.content||'').trim() && !/^(😴|🍳|🍱|🍽️)/.test(r.content))).length;
 }
+function tdToast(msg){
+  const e = document.createElement('div'); e.className = 'trip-toast'; e.textContent = msg; document.body.appendChild(e);
+  setTimeout(()=>e.remove(), 1700);
+}
+function tdCopy(text){
+  const fb = ()=>{ const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); tdToast('복사했어요 📋'); }catch(e){ prompt('아래 글을 복사하세요', text); } ta.remove(); };
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(()=>tdToast('복사했어요 📋'), fb); else fb();
+}
+function tripCopyAddr(i, k){ const t = _curTrip(); const v = (t && t.hotels[i] && t.hotels[i][k]) || ''; if(!v) return alert('복사할 주소가 비어 있어요.'); tdCopy(v); }
+function tripShowBig(i){
+  const t = _curTrip(); const h = t && t.hotels[i]; if(!h) return;
+  if(!(h.addressLocal || h.addressKo)) return alert('주소를 먼저 입력해 주세요.');
+  const o = document.createElement('div'); o.className = 'trip-big'; o.onclick = ()=>o.remove();
+  o.innerHTML = `<div class="tb-name">🏨 ${escapeHtml(h.name||'숙소')}</div>
+    ${h.addressLocal ? `<div class="tb-local">${escapeHtml(h.addressLocal)}</div>` : ''}
+    ${h.addressKo ? `<div class="tb-ko">${escapeHtml(h.addressKo)}</div>` : ''}
+    <div style="font-size:12px; color:#94a3b8;">화면을 누르면 닫혀요 · 기사님께 보여 주세요</div>`;
+  document.body.appendChild(o);
+}
 function renderTripTab(){
   const sel = document.getElementById('trip-select');
-  if(!state.trips.length) state.trips = [{id:'trip_'+Date.now(), title:'새 여행', startDate:selectedDate, endDate:selectedDate, hotels:[{name:'',address:'',checkin:'',checkout:''}], flights:[], tips:'', days:[{dayNo:1,schedule:'',memo:''}]}];
+  if(!state.trips.length) state.trips = [{id:'trip_'+Date.now(), title:'새 여행', startDate:selectedDate, endDate:selectedDate, hotels:[{}], flights:[], tips:'', days:[{dayNo:1,schedule:'',memo:''}]}];
   if(!currentTripId || !state.trips.some(t=>t.id===currentTripId)) currentTripId = state.trips[0].id;
   sel.innerHTML = state.trips.map(t=>`<option value="${t.id}" ${t.id===currentTripId?'selected':''}>${escapeHtml(t.title)}</option>`).join('');
   const trip = state.trips.find(t=>t.id===currentTripId);
@@ -5441,16 +5633,22 @@ function renderTripTab(){
   const wrap = document.getElementById('trip-detail-wrap');
   if(tripDayOpen !== null && trip.days[tripDayOpen]){ wrap.innerHTML = renderTripDayDetail(trip, tripDayOpen); return; }
   tripDayOpen = null;
+  const tm = (v, ph, oc)=>`<input type="text" data-timemask="single" value="${escapeHtml(v||'')}" placeholder="${ph}" style="width:70px;" onchange="${oc}" />`;
 
   const hotelsHtml = trip.hotels.map((h,i)=>`<div class="card" style="padding:9px 10px; background:var(--surface);">
-    <div class="row" style="justify-content:space-between; margin-bottom:5px;"><strong style="font-size:12.5px;">🏨 호텔 ${i+1}</strong><button class="sm danger" onclick="delTripHotel(${i})">삭제</button></div>
-    <div class="row" style="gap:6px;">
-      <input type="text" value="${escapeHtml(h.name||'')}" placeholder="호텔명" style="flex:1; min-width:130px;" onchange="tripHotelSet(${i},'name',this.value)" />
-      <input type="text" value="${escapeHtml(h.address||'')}" placeholder="주소 (내비/지도 검색용)" style="flex:2; min-width:180px;" onchange="tripHotelSet(${i},'address',this.value)" />
+    <div class="row" style="justify-content:space-between; margin-bottom:4px;">
+      <strong style="font-size:12.5px;">🏨 호텔 ${i+1}</strong>
+      <div class="row" style="gap:5px;"><button class="sm" onclick="tripShowBig(${i})" title="기사님께 보여 줄 큰 글씨 화면">📱 크게 보기</button><button class="sm danger" onclick="delTripHotel(${i})">삭제</button></div>
     </div>
-    <div class="row" style="gap:6px; margin-top:5px; font-size:12px;">
-      <label>체크인</label><input type="date" value="${escapeHtml(h.checkin||'')}" onchange="tripHotelSet(${i},'checkin',this.value)" />
-      <label>체크아웃</label><input type="date" value="${escapeHtml(h.checkout||'')}" onchange="tripHotelSet(${i},'checkout',this.value)" />
+    <input type="text" value="${escapeHtml(h.name||'')}" placeholder="호텔명" style="width:100%;" onchange="tripHotelSet(${i},'name',this.value)" />
+    <div class="trip-addr"><label>📍 현지어 주소 <small>(그랩·택시에서 보여 줄 주소 · 그 나라 글자 그대로)</small></label>
+      <div class="row" style="gap:5px;"><input type="text" value="${escapeHtml(h.addressLocal||'')}" placeholder="예: 1-1-1 Nishishinjuku, Shinjuku-ku, Tokyo 160-0023" style="flex:1; min-width:160px;" onchange="tripHotelSet(${i},'addressLocal',this.value)" /><button class="sm" onclick="tripCopyAddr(${i},'addressLocal')">📋 복사</button></div></div>
+    <div class="trip-addr"><label>🇰🇷 한국어 주소</label>
+      <div class="row" style="gap:5px;"><input type="text" value="${escapeHtml(h.addressKo||'')}" placeholder="예: 도쿄 신주쿠구 니시신주쿠 1-1-1" style="flex:1; min-width:160px;" onchange="tripHotelSet(${i},'addressKo',this.value)" /><button class="sm" onclick="tripCopyAddr(${i},'addressKo')">📋 복사</button></div></div>
+    <div class="row" style="gap:6px; margin-top:6px; font-size:12px;">
+      <label>체크인</label><input type="date" value="${escapeHtml(h.checkin||'')}" onchange="tripHotelSet(${i},'checkin',this.value)" />${tm(h.checkinTime,'15:00',`tripHotelSet(${i},'checkinTime',this.value)`)}
+      <label>체크아웃</label><input type="date" value="${escapeHtml(h.checkout||'')}" onchange="tripHotelSet(${i},'checkout',this.value)" />${tm(h.checkoutTime,'11:00',`tripHotelSet(${i},'checkoutTime',this.value)`)}
+      <label>예약번호</label><input type="text" value="${escapeHtml(h.booking||'')}" style="width:110px;" onchange="tripHotelSet(${i},'booking',this.value)" />
     </div>
   </div>`).join('');
 
@@ -5468,19 +5666,20 @@ function renderTripTab(){
     </div>
     <div class="row" style="gap:6px; margin-top:5px; font-size:12px;">
       <label>출발</label><input type="date" value="${escapeHtml(f.depDate||'')}" onchange="tripFlightSet(${i},'depDate',this.value)" />
-      <input type="text" data-timemask="single" value="${escapeHtml(f.depTime||'')}" placeholder="시간" style="width:72px;" onchange="tripFlightSet(${i},'depTime',this.value)" />
+      ${tm(f.depTime,'시간',`tripFlightSet(${i},'depTime',this.value)`)}
       <input type="text" value="${escapeHtml(f.depPlace||'')}" placeholder="출발 공항" style="flex:1; min-width:90px;" onchange="tripFlightSet(${i},'depPlace',this.value)" />
     </div>
     <div class="row" style="gap:6px; margin-top:5px; font-size:12px;">
       <label>도착</label><input type="date" value="${escapeHtml(f.arrDate||'')}" onchange="tripFlightSet(${i},'arrDate',this.value)" />
-      <input type="text" data-timemask="single" value="${escapeHtml(f.arrTime||'')}" placeholder="시간" style="width:72px;" onchange="tripFlightSet(${i},'arrTime',this.value)" />
+      ${tm(f.arrTime,'시간',`tripFlightSet(${i},'arrTime',this.value)`)}
       <input type="text" value="${escapeHtml(f.arrPlace||'')}" placeholder="도착 공항" style="flex:1; min-width:90px;" onchange="tripFlightSet(${i},'arrPlace',this.value)" />
     </div>
-  </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">등록된 항공편이 없습니다. (국내 여행이면 비워 두세요)</div>';
+  </div>`).join('') : '<div style="font-size:12px; color:var(--muted);">등록된 항공편이 없습니다. 위의 📷 버튼으로 항공권 사진·PDF를 올리거나 직접 추가하세요. (국내 여행이면 비워 두세요)</div>';
 
   const daysHtml = trip.days.map((d,i)=>{
     const dt = tripDayDate(trip, i);
-    const cnt = tripPlanCount(d);
+    const au = tripAutoItems(trip, dt);
+    const cnt = tripPlanCount(d) + au.length;
     return `<div class="card" style="padding:9px 10px; background:#fff;">
       <div class="row" style="justify-content:space-between;">
         <button type="button" class="sm primary" onclick="openTripDay(${i})" title="눌러서 이 날의 시간대별 세부 일정을 짭니다">${d.dayNo||i+1}일차${dt?' · '+escapeHtml(toMDKo(dt)):''} ▶ 세부 일정${cnt?` (${cnt}건)`:''}</button>
@@ -5490,20 +5689,23 @@ function renderTripTab(){
         <input class="left-align" type="text" value="${escapeHtml(d.schedule||'')}" placeholder="이 날의 큰 틀 일정 (예: 이동 → 체크인 → 시내 관광)" style="flex:2; min-width:180px;" onchange="updateTripDay(${i},'schedule',this.value)" />
         <input class="left-align" type="text" value="${escapeHtml(d.memo||'')}" placeholder="메모" style="flex:1; min-width:100px;" onchange="updateTripDay(${i},'memo',this.value)" />
       </div>
+      ${au.length ? `<div class="tp-autosum">자동 등록: ${au.map(a=>`${escapeHtml(a.time)} ${escapeHtml(a.text)}`).join(' · ')}</div>` : ''}
     </div>`;
   }).join('');
 
   wrap.innerHTML = `<div class="fgrid">
     <div class="field"><label>여행 제목</label><input type="text" value="${escapeHtml(trip.title)}" onchange="updateTripField('title',this.value)" /></div>
-    <div class="field"><label>시작일</label><input type="date" value="${escapeHtml(trip.startDate||'')}" onchange="updateTripField('startDate',this.value); renderTripTab();" /></div>
+    <div class="field"><label>시작일</label><input type="date" value="${escapeHtml(trip.startDate||'')}" onchange="updateTripField('startDate',this.value)" /></div>
     <div class="field"><label>종료일</label><input type="date" value="${escapeHtml(trip.endDate||'')}" onchange="updateTripField('endDate',this.value)" /></div>
     <div class="field full"><label>여행 팁 / 준비물</label><textarea rows="2" onchange="updateTripField('tips',this.value)">${escapeHtml(trip.tips||'')}</textarea></div>
   </div>
-  <div class="row" style="justify-content:space-between;"><strong>🏨 숙소 (호텔 주소·날짜)</strong><button class="sm" onclick="addTripHotel()">+ 호텔 추가</button></div>
+  <div class="row" style="justify-content:space-between;"><strong>🏨 숙소 (주소는 현지어·한국어 두 가지로)</strong>
+    <div class="row" style="gap:5px;"><button class="sm btn-accent" onclick="openTripDoc('hotel')" title="예약 확인서 사진·PDF로 자동 등록">📷 사진·PDF로 등록</button><button class="sm" onclick="addTripHotel()">+ 호텔 추가</button></div></div>
   ${hotelsHtml}
-  <div class="row" style="justify-content:space-between; margin-top:4px;"><strong>✈️ 비행기 정보</strong><button class="sm" onclick="addTripFlight()">+ 항공편 추가</button></div>
+  <div class="row" style="justify-content:space-between; margin-top:4px;"><strong>✈️ 비행기 정보</strong>
+    <div class="row" style="gap:5px;"><button class="sm btn-accent" onclick="openTripDoc('flight')" title="항공권 사진·PDF로 자동 등록">📷 사진·PDF로 등록</button><button class="sm" onclick="addTripFlight()">+ 항공편 추가</button></div></div>
   ${flightsHtml}
-  <div class="row" style="justify-content:space-between; margin-top:4px;"><strong>🗓️ 일차별 일정 (일차를 누르면 세부 일정)</strong><button class="sm" onclick="addTripDay()">+ 일차 추가</button></div>
+  <div class="row" style="justify-content:space-between; margin-top:4px;"><strong>🗓️ 일차별 일정 (일차를 누르면 세부 일정 · 비행기/숙소는 자동 등록)</strong><button class="sm" onclick="addTripDay()">+ 일차 추가</button></div>
   ${daysHtml}`;
 }
 function renderTripDayDetail(trip, i){
@@ -5514,16 +5716,20 @@ function renderTripDayDetail(trip, i){
   for(let m=0; m<1440; m+=step) keys.push({m, key:tpFromMin(m), custom:false});
   p.custom.forEach(k=>{ const m = tpToMin(k); if(m !== null && !keys.some(x=>x.key===k)) keys.push({m, key:k, custom:true}); });
   keys.sort((a,b)=>a.m-b.m);
+  const autoBySlot = {};
+  tripAutoItems(trip, dt).forEach(a=>{ const k = tpFromMin(Math.floor(a.m/step)*step); (autoBySlot[k] = autoBySlot[k] || []).push(a); });
   const rows = keys.map(x=>{
     const r = p.rows[x.key] || {};
     const auto = tpAuto(x.m, p);
-    const hasC = ('content' in r);
-    const content = hasC ? r.content : auto.t;
-    const kind = hasC ? '' : auto.k;
+    const au = autoBySlot[x.key];
+    const hasC = ('content' in r), hasP = ('place' in r);
+    const content = hasC ? r.content : (au ? au.map(a=>`${a.time} ${a.text}`).join(' / ') : auto.t);
+    const place = hasP ? r.place : (au ? (au.find(a=>a.place) || {}).place || '' : '');
+    const kind = hasC ? '' : (au ? 'trip' : auto.k);
     const label = x.custom ? x.key : `${x.key}~${tpFromMin(Math.min(1440, x.m+step)===1440?0:x.m+step)}`;
     return `<tr class="tp-${kind}">
       <td class="tp-time">${label}</td>
-      <td><input class="left-align" type="text" value="${escapeHtml(r.place||'')}" placeholder="장소" onchange="tripPlanSet(${i},'${x.key}','place',this.value)" /></td>
+      <td><input class="left-align" type="text" value="${escapeHtml(place||'')}" placeholder="장소" onchange="tripPlanSet(${i},'${x.key}','place',this.value)" /></td>
       <td><input class="left-align" type="text" value="${escapeHtml(content||'')}" placeholder="내용" onchange="tripPlanSet(${i},'${x.key}','content',this.value)" /></td>
       <td>${x.custom ? `<button class="sm danger" onclick="tripPlanDelTime(${i},'${x.key}')">×</button>` : ''}</td>
     </tr>`;
@@ -5540,7 +5746,7 @@ function renderTripDayDetail(trip, i){
         <label><b>칸 단위</b></label>
         <select onchange="tripPlanCfg(${i},'step',this.value)"><option value="60" ${step===60?'selected':''}>1시간</option><option value="30" ${step===30?'selected':''}>30분</option></select>
       </div>
-      <div style="font-size:11.5px; color:var(--muted); margin-top:5px;">시작·마침 밖의 시간은 😴 수면으로 채워지고, 8시 🍳 아침 · 13시 🍱 점심 · 18시 🍽️ 저녁(각 1시간)이 기본 들어갑니다. 모든 칸은 직접 고칠 수 있어요.</div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:5px;">시작·마침 밖의 시간은 😴 수면, 8시 🍳 아침 · 13시 🍱 점심 · 18시 🍽️ 저녁이 기본입니다. <b style="color:#075985;">하늘색 칸</b>은 등록한 <b>항공편 출발·도착, 호텔 체크인·체크아웃</b>이 자동으로 들어간 곳이에요. 모든 칸은 직접 고칠 수 있어요.</div>
       <div class="row" style="margin-top:6px;">
         <button class="sm" onclick="tripPlanAddTime(${i})">+ 시간 직접 추가</button>
         <button class="sm danger" onclick="tripPlanReset(${i})">이 날 세부 일정 초기화</button>
@@ -5588,16 +5794,276 @@ function tripPlanReset(i){
   pushUndoSnapshot(); d.plan = null; tripDayPlan(d);
   persistState(); renderTripTab();
 }
-function addTripHotel(){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.hotels.push({name:'',address:'',checkin:'',checkout:''}); persistState(); renderTripTab(); }
+function addTripHotel(){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.hotels.push({}); ensureTripShape(t); persistState(); renderTripTab(); }
 function delTripHotel(i){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.hotels.splice(i,1); persistState(); renderTripTab(); }
-function tripHotelSet(i,k,v){ const t=_curTrip(); if(!t||!t.hotels[i]) return; pushUndoSnapshot(); t.hotels[i][k]=v.trim?v.trim():v; persistState(); }
-function addTripFlight(){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.flights.push({kind:t.flights.length?'오는 편':'가는 편', flightNo:'', booking:'', depDate:t.startDate||'', depTime:'', depPlace:'', arrDate:'', arrTime:'', arrPlace:''}); persistState(); renderTripTab(); }
+function tripHotelSet(i,k,v){
+  const t=_curTrip(); if(!t||!t.hotels[i]) return; pushUndoSnapshot();
+  t.hotels[i][k] = v.trim ? v.trim() : v;
+  persistState();
+  if(k==='checkin' || k==='checkout' || k==='checkinTime' || k==='checkoutTime' || k==='name') renderTripTab();
+}
+function tripDefaultFlightDate(t, kind){ return kind==='오는 편' ? (t.endDate || t.startDate || '') : (t.startDate || t.endDate || ''); }
+function addTripFlight(){
+  const t=_curTrip(); if(!t) return; pushUndoSnapshot();
+  const kind = t.flights.length === 0 ? '가는 편' : (t.flights.length === 1 ? '오는 편' : '경유·기타');
+  const d = tripDefaultFlightDate(t, kind);
+  t.flights.push({kind, flightNo:'', booking:'', depDate:d, depTime:'', depPlace:'', arrDate:d, arrTime:'', arrPlace:''});
+  persistState(); renderTripTab();
+}
 function delTripFlight(i){ const t=_curTrip(); if(!t) return; pushUndoSnapshot(); t.flights.splice(i,1); persistState(); renderTripTab(); }
-function tripFlightSet(i,k,v){ const t=_curTrip(); if(!t||!t.flights[i]) return; pushUndoSnapshot(); t.flights[i][k]=v.trim?v.trim():v; persistState(); }
+function tripFlightSet(i,k,v){
+  const t=_curTrip(); if(!t||!t.flights[i]) return; pushUndoSnapshot();
+  const f = t.flights[i], old = f[k];
+  f[k] = v.trim ? v.trim() : v;
+  let rerender = false;
+  if(k === 'depDate'){                                    // 출발일을 넣으면 도착일도 같은 날로 (이미 다른 날로 바꿨다면 그대로)
+    if(!f.arrDate || f.arrDate === old){ f.arrDate = f[k]; rerender = true; }
+    if(f.kind === '가는 편' && !t.startDate){ t.startDate = f[k]; ensureTripDays(t); rerender = true; }
+  }
+  if(k === 'arrDate' && f.kind === '오는 편' && !t.endDate){ t.endDate = f[k]; ensureTripDays(t); rerender = true; }
+  if(k === 'kind' && !f.depDate){ f.depDate = tripDefaultFlightDate(t, f[k]); if(!f.arrDate) f.arrDate = f.depDate; rerender = true; }
+  persistState();
+  if(rerender || k === 'depTime' || k === 'arrTime') renderTripTab();
+}
+
+/* ===== 항공권·숙소 예약 문서(사진·PDF·붙여넣기)로 자동 등록 ===== */
+let tripDocKind = 'flight', tripDocItems = [], tripDocSeq = 0;
+function tdFindDates(str, defYear){
+  const out = [], cover = [];
+  const add = (idx, len, y, m, d)=>{
+    if(!aiValid(y, m, d)) return;
+    if(cover.some(c=>idx < c[1] && idx + len > c[0])) return;
+    cover.push([idx, idx + len]); out.push({ymd:aiYmd(y,m,d), i:idx});
+  };
+  let m;
+  const r1 = /(20\d{2})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})/g;
+  while((m = r1.exec(str))) add(m.index, m[0].length, +m[1], +m[2], +m[3]);
+  const yr = x=>x ? (x.length === 2 ? 2000 + (+x) : +x) : defYear;
+  const r2 = new RegExp('(\\d{1,2})\\s*(' + TRIP_MON_RE + ')\\b\\.?,?\\s*(20\\d{2}|\\d{2})?(?!\\d)', 'gi');
+  while((m = r2.exec(str))) add(m.index, m[0].length, yr(m[3]), TRIP_MONTHS[m[2].slice(0,3).toUpperCase()], +m[1]);
+  const r3 = new RegExp('\\b(' + TRIP_MON_RE + ')\\b\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)(?:,?\\s*(20\\d{2}))?', 'gi');
+  while((m = r3.exec(str))) add(m.index, m[0].length, m[3] ? +m[3] : defYear, TRIP_MONTHS[m[1].slice(0,3).toUpperCase()], +m[2]);
+  const r4 = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/g;
+  while((m = r4.exec(str))) add(m.index, m[0].length, defYear, +m[1], +m[2]);
+  return out.sort((a,b)=>a.i - b.i);
+}
+function tdFindTimes(str){
+  const out = []; const re = /(?:^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g; let m;
+  while((m = re.exec(str))){
+    const idx = m.index + m[0].indexOf(m[1] + ':' + m[2]);
+    let h = +m[1];
+    const before = str.slice(Math.max(0, idx - 4), idx), after = str.slice(idx, idx + 14);
+    if(/오후|PM/i.test(before + after.slice(5, 9)) && h < 12) h += 12;
+    if(/오전|AM/i.test(before + after.slice(5, 9)) && h === 12) h = 0;
+    const plus = /^[^\n]{5,9}?\(?\+\s*(\d)\)?/.exec(after);
+    out.push({t:pad2(h) + ':' + m[2], i:idx, plus: plus ? +plus[1] : 0});
+  }
+  return out;
+}
+function tdFindCodes(str){
+  const hits = [];
+  const re = /(^|[^A-Za-z])([A-Z]{3})(?![A-Za-z])/g; let m;
+  while((m = re.exec(str))){ if(TRIP_AIRPORTS[m[2]]) hits.push({c:m[2], i:m.index + m[1].length}); }
+  TRIP_KO_AIRPORT.forEach(([r,c])=>{ const mm = r.exec(str); if(mm) hits.push({c, i:mm.index}); });
+  hits.sort((a,b)=>a.i - b.i);
+  const out = [];
+  hits.forEach(h=>{ const last = out[out.length-1]; if(last && last.c === h.c && h.i - last.i < 12) return; out.push(h); });
+  return out;
+}
+function tripParseFlights(text, ctx){
+  const clean = String(text).replace(/\u00a0/g,' ');
+  const defYear = ctx.year;
+  const re = new RegExp('(^|[^A-Za-z0-9])(' + TRIP_AIRLINES.join('|') + ')\\s?-?(\\d{2,4})(?!\\d)', 'g');
+  const hits = []; let m;
+  while((m = re.exec(clean))) hits.push({fn:m[2] + m[3], idx:m.index + m[1].length, end:m.index + m[0].length});
+  const bk = clean.match(/(?:예약\s*번호|예약\s*코드|PNR|Booking\s*(?:Ref(?:erence)?|Code|No\.?|Number)|Confirmation\s*(?:No\.?|Code|Number)|Record\s*Locator)\s*[:：#]?\s*([A-Z0-9]{5,8})/i);
+  const flights = [], seen = new Set();
+  hits.forEach((h,k)=>{
+    const from = k ? Math.max(hits[k-1].end, h.idx - 40) : Math.max(0, h.idx - 80);
+    const to = hits[k+1] ? Math.max(h.end + 30, hits[k+1].idx - 40) : Math.min(clean.length, h.end + 360);
+    const win = clean.slice(from, to);
+    const dates = tdFindDates(win, defYear), times = tdFindTimes(win), codes = tdFindCodes(win);
+    const dep = times[0], arr = times[1];
+    const depCode = codes[0] ? codes[0].c : '';
+    const arrCode = (codes.find(c=>c.c !== depCode) || {}).c || '';
+    let depDate = dates[0] ? dates[0].ymd : '', arrDate = dates[1] ? dates[1].ymd : depDate;
+    if(arr && arr.plus && depDate && arrDate === depDate) arrDate = addDaysYMD(depDate, arr.plus);
+    if(depDate && arrDate && arrDate < depDate) arrDate = depDate;
+    const key = h.fn + '|' + depDate;
+    if(seen.has(key)) return; seen.add(key);
+    flights.push({flightNo:h.fn, booking:bk ? bk[1].toUpperCase() : '', depDate, depTime:dep ? dep.t : '', depPlace:depCode ? tripAirportLabel(depCode) : '', arrDate, arrTime:arr ? arr.t : '', arrPlace:arrCode ? tripAirportLabel(arrCode) : ''});
+  });
+  flights.sort((a,b)=>((a.depDate + a.depTime) > (b.depDate + b.depTime)) ? 1 : -1);
+  flights.forEach((f,i)=>{
+    if(i === 0) f.kind = '가는 편';
+    else if(f.depDate && flights[0].depDate && tripDiffDays(flights[0].depDate, f.depDate) >= 2) f.kind = '오는 편';
+    else f.kind = '경유·기타';
+  });
+  return flights;
+}
+const TD_HOTEL_RE = /(호텔|리조트|Hotel|Resort|Hostel|Inn\b|Villa|Suites?|Residence|Guest\s*house|게스트하우스|펜션|민박|Ryokan|료칸|Apartments?)/i;
+function tripParseHotels(text, ctx){
+  const lines = String(text).split(/\r?\n/).map(l=>l.replace(/\u00a0/g,' ').trim()).filter(Boolean);
+  const all = lines.join('\n'), defYear = ctx.year;
+  const hasKo = s=>/[가-힣]/.test(s);
+  let name = '';
+  for(const l of lines){
+    const v = l.replace(/^(호텔명|숙소명|숙박\s*시설|시설명|Hotel(?:\s*Name)?|Property(?:\s*Name)?|Accommodation)\s*[:：]\s*/i, '').trim();
+    if(TD_HOTEL_RE.test(v) && v.length <= 70 && !/(체크인|체크아웃|Check-?\s?(in|out)|예약|Booking|Confirmation|주소|Address)/i.test(v)){ name = v; break; }
+  }
+  const addrs = [];
+  lines.forEach((l,i)=>{
+    const m = l.match(/^(?:.*?)(주소|Address|Addr\.?)\s*[:：]?\s*(.*)$/i);
+    if(!m || l.length > 200 || /e-?mail|이메일/i.test(l)) return;
+    let v = (m[2] || '').trim();
+    if(!v && lines[i+1] && !/^(주소|Address|체크|Check|예약|Booking|전화|Tel|Phone)/i.test(lines[i+1])) v = lines[i+1];
+    if(v) addrs.push(v);
+  });
+  if(!addrs.length){ const a = lines.find(l=>/\d/.test(l) && /(Road|Rd\.?|Street|St\.|Soi|Jalan|Jl\.|Avenue|Ave|Blvd|Lane|District|Ward|로\s?\d|길\s?\d|동\s?\d|-\d)/i.test(l) && l.length < 160 && l !== name); if(a) addrs.push(a); }
+  const addressLocal = addrs.find(a=>!hasKo(a)) || '';
+  const addressKo = addrs.find(a=>hasKo(a)) || '';
+  const grab = (re)=>{ const m = re.exec(all); if(!m) return {d:'', t:''}; const seg = all.slice(m.index + m[0].length, m.index + m[0].length + 90); const ds = tdFindDates(seg, defYear); const ts = tdFindTimes(seg); return {d:ds[0] ? ds[0].ymd : '', t:ts[0] ? ts[0].t : ''}; };
+  let ci = grab(/(체크\s*인|Check-?\s?in|Arrival|도착일|입실)/i), co = grab(/(체크\s*아웃|Check-?\s?out|Departure|출발일|퇴실)/i);
+  if(!ci.d && !co.d){ const ds = tdFindDates(all, defYear); if(ds[0]) ci.d = ds[0].ymd; if(ds[1]) co.d = ds[1].ymd; }
+  const bk = all.match(/(?:예약\s*번호|예약\s*코드|Booking\s*(?:Ref(?:erence)?|Code|No\.?|Number)|Confirmation\s*(?:No\.?|Code|Number)|Reservation\s*(?:No\.?|Number))\s*[:：#]?\s*([A-Z0-9-]{5,16})/i);
+  if(!(name || addressLocal || addressKo || ci.d)) return [];
+  return [{name, addressLocal, addressKo, checkin:ci.d, checkout:co.d, checkinTime:ci.t, checkoutTime:co.t, booking:bk ? bk[1] : ''}];
+}
+function openTripDoc(kind){
+  const t = _curTrip(); if(!t) return alert('여행을 먼저 만들어 주세요.');
+  tripDocKind = kind; tripDocItems = [];
+  document.getElementById('td-title').textContent = kind === 'flight' ? '📷 항공권 사진·PDF로 비행기 정보 등록' : '📷 숙소 예약 확인서 사진·PDF로 숙소 등록';
+  document.getElementById('td-status').textContent = '항공권/예약 확인서의 사진 또는 PDF를 올리거나, 메일·문자 내용을 붙여넣어 보세요.';
+  const pv = document.getElementById('td-preview'); pv.style.display = 'none'; pv.removeAttribute('src');
+  document.getElementById('td-paste').open = false;
+  tdRender();
+  document.getElementById('modal-trip-doc').classList.add('open');
+}
+function tdLoadScript(url){
+  return new Promise((res, rej)=>{ const s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = ()=>rej(new Error('인식 도구를 불러오지 못했어요')); document.head.appendChild(s); });
+}
+async function tdDownscale(file){
+  try{
+    const bmp = await createImageBitmap(file); const max = 2000, sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b || file), 'image/jpeg', 0.9));
+  }catch(e){ return file; }
+}
+async function tdOcrImage(file){
+  const st = document.getElementById('td-status');
+  st.textContent = '사진 글자를 읽는 준비 중… (처음 한 번은 인식 파일을 내려받느라 1~2분 걸릴 수 있어요)';
+  if(!window.Tesseract) await tdLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  const blob = await tdDownscale(file);
+  const res = await Tesseract.recognize(blob, 'kor+eng', {logger:m=>{ if(m && m.status && typeof m.progress === 'number') st.textContent = `사진 글자를 읽는 중… ${m.status} ${Math.round(m.progress*100)}%`; }});
+  return (res && res.data && res.data.text) || '';
+}
+async function handleTripDocFile(ev){
+  const f = ev.target.files[0]; ev.target.value = ''; if(!f) return;
+  const st = document.getElementById('td-status');
+  const isImg = /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name);
+  const pv = document.getElementById('td-preview');
+  if(isImg){ pv.src = URL.createObjectURL(f); pv.style.display = 'block'; } else pv.style.display = 'none';
+  tripDocItems = []; tdRender();
+  try{
+    let text = '';
+    if(isImg) text = await tdOcrImage(f);
+    else if(/\.pdf$/i.test(f.name)) text = (await aiReadPdfLines(f)).join('\n');
+    else text = await f.text();
+    tdAnalyze(text, f.name, isImg);
+  }catch(e){
+    st.innerHTML = '글자를 자동으로 읽지 못했어요: ' + escapeHtml(e && e.message ? e.message : String(e)) + '<br>인터넷 연결을 확인하거나 <b>PDF·붙여넣기</b>를 써 보세요. 아래 칸에 <b>직접 입력</b>해도 됩니다.';
+    if(!tripDocItems.length) tdAddBlank();
+  }
+}
+function tripDocPaste(){
+  const t = document.getElementById('td-text').value;
+  if(!t.trim()) return alert('분석할 글을 붙여넣어 주세요.');
+  tdAnalyze(t, '붙여넣은 글', false);
+}
+function tdAnalyze(text, label, isImg){
+  const tr = _curTrip();
+  const year = (parseYMD((tr && tr.startDate) || selectedDate) || new Date()).getFullYear();
+  const found = tripDocKind === 'flight' ? tripParseFlights(text, {year}) : tripParseHotels(text, {year});
+  tripDocItems = found.map(x=>Object.assign({id:'td' + (++tripDocSeq), checked:true}, x));
+  const st = document.getElementById('td-status');
+  if(!tripDocItems.length){
+    st.innerHTML = `「${escapeHtml(label)}」에서 ${tripDocKind==='flight'?'항공편':'숙소'} 정보를 찾지 못했어요.${isImg ? ' 사진이 흐리거나 글자가 작으면 인식이 어려워요. 위 사진을 보며 아래에 직접 입력하거나, PDF·붙여넣기를 써 보세요.' : ' 아래에 직접 입력할 수 있어요.'}`;
+    tdAddBlank(); return;
+  }
+  st.innerHTML = `「${escapeHtml(label)}」에서 <b>${tripDocItems.length}개</b>를 찾았어요. <b>내용이 맞는지 확인·수정</b>한 뒤 등록하세요. (사진은 글자를 잘못 읽을 수 있어요)`;
+  tdRender();
+}
+function tdAddBlank(){
+  const base = tripDocKind === 'flight' ? {kind:'가는 편', flightNo:'', booking:'', depDate:'', depTime:'', depPlace:'', arrDate:'', arrTime:'', arrPlace:''} : {name:'', addressLocal:'', addressKo:'', checkin:'', checkout:'', checkinTime:'', checkoutTime:'', booking:''};
+  tripDocItems.push(Object.assign({id:'td' + (++tripDocSeq), checked:true}, base)); tdRender();
+}
+function tdRowHtml(it){
+  const id = it.id;
+  const inp = (f, ph, w, cls)=>`<input type="text" value="${escapeHtml(it[f]||'')}" placeholder="${ph}" style="${w}" onchange="tdSet('${id}','${f}',this.value)" />`;
+  const dt = f=>`<input type="date" value="${escapeHtml(it[f]||'')}" onchange="tdSet('${id}','${f}',this.value)" />`;
+  const tm = f=>`<input type="text" data-timemask="single" value="${escapeHtml(it[f]||'')}" placeholder="시간" style="width:70px;" onchange="tdSet('${id}','${f}',this.value)" />`;
+  let body = '';
+  if(tripDocKind === 'flight'){
+    body = `<div class="td-f"><label>구분</label><select onchange="tdSet('${id}','kind',this.value)">${['가는 편','오는 편','경유·기타'].map(k=>`<option ${it.kind===k?'selected':''}>${k}</option>`).join('')}</select>${inp('flightNo','편명 (KE123)','width:120px;')}${inp('booking','예약번호','width:110px;')}</div>
+      <div class="td-f"><label>출발</label>${dt('depDate')}${tm('depTime')}${inp('depPlace','출발 공항','flex:1; min-width:110px;')}</div>
+      <div class="td-f"><label>도착</label>${dt('arrDate')}${tm('arrTime')}${inp('arrPlace','도착 공항','flex:1; min-width:110px;')}</div>`;
+  } else {
+    body = `<div class="td-f"><label>호텔명</label>${inp('name','호텔명','flex:1; min-width:180px;')}${inp('booking','예약번호','width:110px;')}</div>
+      <div class="td-f"><label>현지어 주소</label>${inp('addressLocal','그랩에 보여 줄 주소 (현지 글자)','flex:1; min-width:220px;')}</div>
+      <div class="td-f"><label>한국어 주소</label>${inp('addressKo','한국어 주소','flex:1; min-width:220px;')}</div>
+      <div class="td-f"><label>체크인</label>${dt('checkin')}${tm('checkinTime')}<label>체크아웃</label>${dt('checkout')}${tm('checkoutTime')}</div>`;
+  }
+  return `<div class="td-row ${it.checked?'':'off'}" data-id="${id}"><div class="row" style="width:100%; justify-content:space-between;"><label style="font-weight:800; font-size:12.5px;"><input type="checkbox" ${it.checked?'checked':''} onchange="tdToggle('${id}',this.checked)" /> 등록하기</label><button class="sm danger" onclick="tdDel('${id}')">×</button></div>${body}</div>`;
+}
+function tdRender(){
+  const b = document.getElementById('td-body'); if(!b) return;
+  b.innerHTML = tripDocItems.map(tdRowHtml).join('');
+  const n = tripDocItems.filter(x=>x.checked).length, btn = document.getElementById('td-apply-btn');
+  if(btn){ btn.textContent = `✅ 선택한 ${n}개 등록`; btn.disabled = n === 0; }
+}
+function tdSet(id, f, v){
+  const it = tripDocItems.find(x=>x.id===id); if(!it) return;
+  const old = it[f]; it[f] = v;
+  if(f === 'depDate' && (!it.arrDate || it.arrDate === old)){ it.arrDate = v; tdRender(); }
+}
+function tdToggle(id, c){ const it = tripDocItems.find(x=>x.id===id); if(it) it.checked = c; const r = document.querySelector(`.td-row[data-id="${id}"]`); if(r) r.classList.toggle('off', !c); const n = tripDocItems.filter(x=>x.checked).length, btn = document.getElementById('td-apply-btn'); if(btn){ btn.textContent = `✅ 선택한 ${n}개 등록`; btn.disabled = n === 0; } }
+function tdDel(id){ tripDocItems = tripDocItems.filter(x=>x.id !== id); tdRender(); }
+function tdApply(){
+  const t = _curTrip(); if(!t) return;
+  const sel = tripDocItems.filter(x=>x.checked); if(!sel.length) return;
+  pushUndoSnapshot(); ensureTripShape(t);
+  let added = 0;
+  if(tripDocKind === 'flight'){
+    sel.forEach(it=>{
+      if(!(it.flightNo || it.depPlace || it.depDate)) return;
+      if(t.flights.some(f=>f.flightNo && f.flightNo === it.flightNo && f.depDate === it.depDate)) return;
+      t.flights.push({kind:it.kind||'가는 편', flightNo:it.flightNo||'', booking:it.booking||'', depDate:it.depDate||'', depTime:it.depTime||'', depPlace:it.depPlace||'', arrDate:it.arrDate||it.depDate||'', arrTime:it.arrTime||'', arrPlace:it.arrPlace||''});
+      added++;
+    });
+    const deps = t.flights.map(f=>f.depDate).filter(Boolean).sort(), arrs = t.flights.map(f=>f.arrDate || f.depDate).filter(Boolean).sort();
+    if(!t.startDate && deps.length) t.startDate = deps[0];
+    if(!t.endDate && arrs.length) t.endDate = arrs[arrs.length-1];
+  } else {
+    sel.forEach(it=>{
+      if(!(it.name || it.addressLocal || it.addressKo)) return;
+      const blank = t.hotels.findIndex(h=>!(h.name || h.addressLocal || h.addressKo || h.checkin));
+      const rec = {name:it.name||'', addressLocal:it.addressLocal||'', addressKo:it.addressKo||'', checkin:it.checkin||'', checkout:it.checkout||'', checkinTime:it.checkinTime||'', checkoutTime:it.checkoutTime||'', booking:it.booking||''};
+      if(blank >= 0) t.hotels[blank] = rec; else t.hotels.push(rec);
+      added++;
+    });
+    const ins = t.hotels.map(h=>h.checkin).filter(Boolean).sort(), outs = t.hotels.map(h=>h.checkout).filter(Boolean).sort();
+    if(!t.startDate && ins.length) t.startDate = ins[0];
+    if(!t.endDate && outs.length) t.endDate = outs[outs.length-1];
+  }
+  ensureTripDays(t);
+  persistState(); closeModal('modal-trip-doc'); renderTripTab();
+  tdToast(added ? `${tripDocKind==='flight'?'항공편':'숙소'} ${added}개를 등록했어요 ✅ (세부 일정에 자동 반영)` : '이미 같은 정보가 등록되어 있어요');
+}
 function selectTrip(id){ currentTripId = id; tripDayOpen = null; renderTripTab(); }
 function createNewTrip(){
   pushUndoSnapshot();
-  const nt = {id:'trip_'+Date.now(), title:'새 여행', startDate:selectedDate, endDate:selectedDate, hotels:[{name:'',address:'',checkin:'',checkout:''}], flights:[], tips:'', days:[{dayNo:1,schedule:'',memo:''}]};
+  const nt = {id:'trip_'+Date.now(), title:'새 여행', startDate:selectedDate, endDate:selectedDate, hotels:[{}], flights:[], tips:'', days:[{dayNo:1,schedule:'',memo:''}]};
   tripDayOpen = null;
   state.trips.push(nt); currentTripId = nt.id; persistState(); renderTripTab();
 }
@@ -5614,7 +6080,7 @@ function deleteCurrentTrip(){
   currentTripId = state.trips[0]?.id || null;
   persistState(); renderTripTab();
 }
-function updateTripField(k,v){ pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t){ t[k]=v; persistState(); if(k==='title') renderTripTab(); } }
+function updateTripField(k,v){ pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t){ t[k]=v; if(k==='startDate' || k==='endDate'){ ensureTripShape(t); ensureTripDays(t); } persistState(); if(k==='title' || k==='startDate' || k==='endDate') renderTripTab(); } }
 function addTripDay(){ pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t){ t.days.push({dayNo:t.days.length+1,schedule:'',memo:''}); persistState(); renderTripTab(); } }
 function updateTripDay(i,k,v){ pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t && t.days[i]){ t.days[i][k]=v; persistState(); } }
 function deleteTripDay(i){ tripDayOpen = null; pushUndoSnapshot(); const t=state.trips.find(x=>x.id===currentTripId); if(t){ t.days.splice(i,1); t.days.forEach((d,idx)=>d.dayNo=idx+1); persistState(); renderTripTab(); } }
@@ -7423,7 +7889,7 @@ function restoreFontLevel(){
   if(v === null){ const sv = state.settings && state.settings.fontLevel; if(FS_LEVELS.includes(Number(sv))) document.documentElement.dataset.fs = String(Number(sv)); }
   renderFsSeg();
 }
-const FONT_MODES = [{id:'clear',name:'기본'},{id:'cute',name:'귀여운'},{id:'round',name:'둥근'},{id:'nanumgothic',name:'나눔고딕'},{id:'myeongjo',name:'나눔명조'},{id:'gaegu',name:'손글씨'}];
+const FONT_MODES = [{id:'clear',name:'기본'},{id:'cute',name:'귀여운'},{id:'pretendard',name:'프리텐다드'},{id:'nanumsquare',name:'나눔스퀘어'},{id:'plex',name:'IBM 플렉스'}];
 function currentFont(){ return document.documentElement.dataset.font || 'clear'; }
 function setFont(id){
   if(id === currentFont() && id !== 'clear') id = 'clear';   // 다시 누르면 기본 글꼴
@@ -7444,6 +7910,7 @@ function toggleDisplayPanel(force){
 }
 function renderFontBtn(){
   const el = document.getElementById('font-seg'); if(!el) return;
+  if(!FONT_MODES.some(m=>m.id===currentFont())){ document.documentElement.dataset.font = 'clear'; try{ localStorage.setItem('cal_font','clear'); }catch(e){} }   // 예전에 고른(없어진) 글꼴은 기본으로
   el.innerHTML = FONT_MODES.map(m=>`<button type="button" class="${m.id===currentFont()?'active':''}" title="${m.name} 글꼴${m.id===currentFont()&&m.id!=='clear'?' · 다시 누르면 기본':''}" onclick="setFont('${m.id}')">${m.name}</button>`).join('');
 }
 
