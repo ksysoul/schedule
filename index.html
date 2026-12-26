@@ -631,6 +631,7 @@
   .trip-big .tb-ko { font-size:17px; color:#475569; }
   .trip-toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#111827; color:#fff; padding:8px 16px; border-radius:999px; font-size:13px; z-index:300; }
   .multi-hint { display:none; background:#eff6ff; border:1.5px solid #93c5fd; border-radius:10px; padding:6px 10px; font-size:12px; color:#1e3a8a; margin-bottom:8px; line-height:1.5; }
+  .td-warn { flex:1 1 100%; font-size:11.5px; color:#92400e; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:3px 8px; }
 </style>
 </head>
 <body>
@@ -1943,7 +1944,7 @@
       <p><strong>13. 화면 모드:</strong> 맨 위 <b>🎨 화면설정</b>의 <b>화면 꾸미기</b> <code>기본</code> / <code>이모티콘 😊</code>으로 화면 느낌을 고릅니다(누른 버튼을 다시 누르면 기본으로 돌아옵니다). 두 모드 모두 D-day가 카드형(큰 숫자)으로, 중요 메모가 노란 카드로, 시간표 과목이 과목별 파스텔 색으로 보입니다. <b>이모티콘 모드</b>에서는 일정 종류(업무 💼·회의 👥·행사 🎉·시험 📝 등)와 D-day 종류(방학 🏖️·시험 📝·여행 ✈️ 등)에 맞는 이모티콘이 붙고, 오늘 날짜 ⭐·완료 ✅·중요 일정 🔥 같은 꾸밈이 더해집니다. 선택은 이 기기에 기억되며 인쇄에는 영향이 없습니다.</p>
       <p><strong>14. 업무·회의 입력:</strong> 장소는 <code>회의실·시청각실·교실·기타(직접입력)</code> 중에서 고르고, 내용은 기본으로 <code>회의</code>가 적혀 있으며 바꿀 수 있습니다.</p>
       <p><strong>15. 중요 메모:</strong> 내용만 입력합니다(제목·분류·고정 구분은 없어졌습니다). <code>+ 내용 추가</code>로 여러 줄을 넣고, 줄마다 시간(숫자만)과 🔔을 체크하면 그날 그 시간에 알림이 나옵니다(브라우저 알림 허용 필요). 아래 <code>반복</code>에서 매일·매주·요일(월~일)을 체크하면 해당 날마다 알림이 나옵니다. 예전에 쓴 메모는 내용 줄로 자동 이전됩니다.</p>
-      <p><strong>16. 여행 계획:</strong> 여행 위쪽에 <b>🏨 숙소</b>(호텔명 · <b>현지어 주소</b>와 <b>한국어 주소</b> 두 가지 · 체크인/아웃 날짜·시간, 주소 옆 <code>📋 복사</code>, <code>📱 크게 보기</code>로 기사님께 보여 주기)와 <b>✈️ 비행기 정보</b>를 적습니다. 두 곳의 <code>📷 사진·PDF로 등록</code>에 항공권·예약 확인서의 <b>PDF나 사진</b>을 올리거나 메일·문자를 붙여넣으면 내용을 자동으로 읽어 확인 화면에 보여 주고, 맞는지 확인·수정한 뒤 등록합니다(수기 입력도 그대로 가능). 사진은 글자를 잘못 읽을 수 있고 처음 한 번 인식 파일을 내려받느라 시간이 걸리며 인터넷 연결이 필요합니다. 항공편은 <b>출발일을 넣으면 도착일이 같은 날로 자동</b> 들어가고(날짜가 다르면 바꾸세요), 가는 편은 여행 시작일·오는 편은 종료일이 기본으로 들어갑니다. 등록한 <b>항공편 출발·도착, 호텔 체크인·체크아웃</b>은 해당 일차의 세부 일정에 <b>하늘색 칸으로 자동 입력</b>됩니다. 아래 일차별 큰 틀 일정에서 <b>일차 버튼</b>을 누르면 시간대별 세부 일정 화면이 열리며, 왼쪽 시간·장소·내용, 기본 1시간 칸(30분 선택 가능), 시작·마침 밖은 😴 수면, 8시 🍳 · 13시 🍱 · 18시 🍽️ 식사가 기본입니다. <code>+ 시간 직접 추가</code>로 원하는 시각 칸도 넣을 수 있습니다.</p>
+      <p><strong>16. 여행 계획:</strong> 여행 위쪽에 <b>🏨 숙소</b>(호텔명 · <b>현지어 주소</b>와 <b>한국어 주소</b> 두 가지 · 체크인/아웃 날짜·시간, 주소 옆 <code>📋 복사</code>, <code>📱 크게 보기</code>로 기사님께 보여 주기)와 <b>✈️ 비행기 정보</b>를 적습니다. 두 곳의 <code>📷 사진·PDF로 등록</code>에 항공권·예약 확인서의 <b>PDF나 사진</b>(항공사 앱의 예약 조회·예약 목록 화면 캡처도 가능)을 올리거나 메일·문자를 붙여넣으면 내용을 자동으로 읽어 확인 화면에 보여 주고, 맞는지 확인·수정한 뒤 등록합니다(수기 입력도 그대로 가능). 사진은 글자를 잘못 읽을 수 있고 처음 한 번 인식 파일을 내려받느라 시간이 걸리며 인터넷 연결이 필요합니다. 항공편은 <b>출발일을 넣으면 도착일이 같은 날로 자동</b> 들어가고(날짜가 다르면 바꾸세요), 가는 편은 여행 시작일·오는 편은 종료일이 기본으로 들어갑니다. 등록한 <b>항공편 출발·도착, 호텔 체크인·체크아웃</b>은 해당 일차의 세부 일정에 <b>하늘색 칸으로 자동 입력</b>됩니다. 아래 일차별 큰 틀 일정에서 <b>일차 버튼</b>을 누르면 시간대별 세부 일정 화면이 열리며, 왼쪽 시간·장소·내용, 기본 1시간 칸(30분 선택 가능), 시작·마침 밖은 😴 수면, 8시 🍳 · 13시 🍱 · 18시 🍽️ 식사가 기본입니다. <code>+ 시간 직접 추가</code>로 원하는 시각 칸도 넣을 수 있습니다.</p>
       <p><strong>17. 오늘날짜·보기·학사 항목 수정:</strong> 달력 위 <code>📍 오늘날짜</code> 버튼을 누르면 오늘로 이동합니다. <code>👁 표시 항목</code>의 체크, <code>보기 방식(달력형/목록형)</code>은 바꾸면 저장되어 나갔다 들어와도 그대로 유지됩니다. 달력에서 <b>날짜를 두 번 누르면</b> 열리는 상세 창의 <b>학사·방학 항목</b>에서 여름·겨울방학, 감축, 영어 등 전담 시수종료, 출근일, 휴업일, 학교 행사의 날짜를 고치거나 삭제할 수 있습니다.</p>
       <p><strong>18. 자녀 시간표 과목 입력:</strong> 자녀 탭과 학년 시간표 탭의 시간표 위에서 <b>과목</b>(국어·수학·사회·과학·음악·미술·체육·실과·도덕·영어·점심·방과후·기타)을 누르고 <b>시간표 칸</b>을 누르면 그 과목이 들어갑니다. 계속 누르면 계속 채워지고, <code>기타(직접입력)</code>은 과목명을 적어 쓰며, <code>🧽 지우기</code>는 칸을 비웁니다. 선택한 과목을 다시 누르면 해제되어 칸에 직접 입력할 수 있습니다.</p>
       <p><strong>19. 방과후·학원 · 오늘 일정 강조 · 글씨 크기:</strong> 방과후·학원은 한 줄(시간·활동·메모·요일)로 보이고, <code>🔁 반복일정 설정</code>을 누르면 요일·매주 반복 체크 칸이 나타나며 다시 누르면 숨겨집니다. 메모는 오늘 일정에 <code>*메모</code>처럼 앞에 *가 붙어 표시됩니다. 오늘 일정의 자녀·배우자 줄 옆 <code>✨ 강조</code>를 누르면 <b>붉게·굵게·밑줄</b>을 골라 강조할 수 있습니다. <b>🎨 화면설정</b>의 <b>글씨 크기</b> <code>가</code> 버튼 5개(왼쪽 두 개는 작게, 오른쪽 두 개는 크게)로 글씨를 2단계씩 바꿀 수 있고(누른 버튼을 다시 누르면 기본 크기), ⚙️ 설정의 <b>글씨 크기</b>에서 처음 열 때의 크기를 정합니다.</p>
@@ -5536,7 +5537,7 @@ let currentTripId = null;
 let tripDayOpen = null;
 const TRIP_AIRLINES = ['KE','OZ','7C','LJ','TW','BX','ZE','RS','YP','MM','NH','JL','CX','SQ','TG','VN','VJ','QH','CI','BR','MU','CA','CZ','AA','UA','DL','QR','EK','EY','TK','LH','AF','BA','KL','QF','NZ','PR','5J','D7','AK','FD','3K','TR','JQ','HX','KA','GA','OD','MH','SL','PG','VZ','HO','MF','FM','GK','BC','IT','VJ'];
 const TRIP_AIRPORTS = {ICN:'인천',GMP:'김포',PUS:'부산',CJU:'제주',TAE:'대구',NRT:'도쿄 나리타',HND:'도쿄 하네다',KIX:'오사카 간사이',ITM:'오사카 이타미',FUK:'후쿠오카',CTS:'삿포로',OKA:'오키나와',NGO:'나고야',BKK:'방콕 수완나품',DMK:'방콕 돈므앙',HKT:'푸켓',CNX:'치앙마이',SGN:'호치민',HAN:'하노이',DAD:'다낭',CXR:'나트랑',PQC:'푸꾸옥',MNL:'마닐라',CEB:'세부',KUL:'쿠알라룸푸르',SIN:'싱가포르',DPS:'발리',HKG:'홍콩',TPE:'타이베이',PVG:'상하이 푸둥',PEK:'베이징',CAN:'광저우',LAX:'로스앤젤레스',SFO:'샌프란시스코',JFK:'뉴욕',SEA:'시애틀',HNL:'호놀룰루',GUM:'괌',SPN:'사이판',SYD:'시드니',MEL:'멜버른',AKL:'오클랜드',LHR:'런던',CDG:'파리',FRA:'프랑크푸르트',FCO:'로마',BCN:'바르셀로나',MAD:'마드리드',AMS:'암스테르담',IST:'이스탄불',DXB:'두바이',MFM:'마카오',VTE:'비엔티안',REP:'시엠립',PNH:'프놈펜',RGN:'양곤',KTM:'카트만두',DEL:'델리',BOM:'뭄바이',CMB:'콜롬보',MLE:'말레'};
-const TRIP_KO_AIRPORT = [[/인천/,'ICN'],[/김포/,'GMP'],[/제주/,'CJU'],[/부산|김해/,'PUS'],[/나리타/,'NRT'],[/하네다/,'HND'],[/간사이/,'KIX'],[/후쿠오카/,'FUK'],[/신치토세|삿포로/,'CTS'],[/나하|오키나와/,'OKA'],[/수완나품/,'BKK'],[/다낭/,'DAD'],[/하노이|노이바이/,'HAN'],[/호치민|탄손낫/,'SGN'],[/깜란|나트랑/,'CXR'],[/푸꾸옥/,'PQC'],[/세부|막탄/,'CEB'],[/마닐라/,'MNL'],[/쿠알라룸푸르/,'KUL'],[/싱가포르|창이/,'SIN'],[/덴파사르|발리/,'DPS'],[/홍콩/,'HKG'],[/타오위안|타이베이/,'TPE'],[/푸둥|상하이/,'PVG'],[/괌/,'GUM'],[/사이판/,'SPN'],[/시드니/,'SYD'],[/히드로|런던/,'LHR'],[/샤를드골|파리/,'CDG'],[/피우미치노|로마/,'FCO'],[/바르셀로나/,'BCN'],[/호놀룰루/,'HNL'],[/푸켓/,'HKT']];
+const TRIP_KO_AIRPORT = [[/인천/,'ICN'],[/김포/,'GMP'],[/제주/,'CJU'],[/부산|김해/,'PUS'],[/나리타/,'NRT'],[/하네다/,'HND'],[/간사이/,'KIX'],[/후쿠오카/,'FUK'],[/신치토세|삿포로/,'CTS'],[/나하|오키나와/,'OKA'],[/수완나품/,'BKK'],[/다낭/,'DAD'],[/하노이|노이바이/,'HAN'],[/호찌민|호치민|탄손낫/,'SGN'],[/깜란|나트랑/,'CXR'],[/푸꾸옥/,'PQC'],[/세부|막탄/,'CEB'],[/마닐라/,'MNL'],[/쿠알라룸푸르/,'KUL'],[/싱가포르|창이/,'SIN'],[/덴파사르|발리/,'DPS'],[/홍콩/,'HKG'],[/타오위안|타이베이/,'TPE'],[/푸둥|상하이/,'PVG'],[/괌/,'GUM'],[/사이판/,'SPN'],[/시드니/,'SYD'],[/히드로|런던/,'LHR'],[/샤를드골|파리/,'CDG'],[/피우미치노|로마/,'FCO'],[/바르셀로나/,'BCN'],[/호놀룰루/,'HNL'],[/푸켓/,'HKT']];
 const TRIP_MONTHS = {JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
 const TRIP_MON_RE = '(?:JAN(?:UARY)?|FEB(?:RUARY)?|MAR(?:CH)?|APR(?:IL)?|MAY|JUN(?:E)?|JUL(?:Y)?|AUG(?:UST)?|SEP(?:T(?:EMBER)?)?|OCT(?:OBER)?|NOV(?:EMBER)?|DEC(?:EMBER)?)';
 
@@ -5848,17 +5849,28 @@ function tdFindDates(str, defYear){
   return out.sort((a,b)=>a.i - b.i);
 }
 function tdFindTimes(str){
-  const out = []; const re = /(?:^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?!\d)/g; let m;
+  const out = []; const re = /(?:^|[^\d:])([01]?\d|2[0-3])\s?:\s?([0-5]\d)(?!\d)/g; let m;
   while((m = re.exec(str))){
-    const idx = m.index + m[0].indexOf(m[1] + ':' + m[2]);
+    const lead = /^[^\d]/.test(m[0]) ? 1 : 0;
+    const idx = m.index + lead;
     let h = +m[1];
-    const before = str.slice(Math.max(0, idx - 4), idx), after = str.slice(idx, idx + 14);
-    if(/오후|PM/i.test(before + after.slice(5, 9)) && h < 12) h += 12;
-    if(/오전|AM/i.test(before + after.slice(5, 9)) && h === 12) h = 0;
+    const before = str.slice(Math.max(0, idx - 4), idx), after = str.slice(idx, idx + 16);
+    if(/오후|PM/i.test(before + after.slice(5, 10)) && h < 12) h += 12;
+    if(/오전|AM/i.test(before + after.slice(5, 10)) && h === 12) h = 0;
     const plus = /^[^\n]{5,9}?\(?\+\s*(\d)\)?/.exec(after);
     out.push({t:pad2(h) + ':' + m[2], i:idx, plus: plus ? +plus[1] : 0});
   }
   return out;
+}
+/* OCR이 '2027년 01월 19일'을 '202714 01% 192'처럼 깨뜨려 읽어도 날짜를 복구 */
+function tdFuzzyDate(line){
+  const m = line.match(/(?:^|\D)(20[2-3]\d)\d{0,2}\D{0,3}\s*(\d{1,2})\s*\D{0,2}\s*(\d{1,3})(?!\d)/);
+  if(!m) return null;
+  const y = +m[1], mo = +m[2]; let d = m[3];
+  if(d.length === 3) d = d.slice(0, 2);
+  let dd = +d; if(dd > 31) dd = +d.slice(0, 1);
+  if(!aiValid(y, mo, dd)) return null;
+  return {ymd:aiYmd(y, mo, dd), fuzzy:true};
 }
 function tdFindCodes(str){
   const hits = [];
@@ -5870,13 +5882,57 @@ function tdFindCodes(str){
   hits.forEach(h=>{ const last = out[out.length-1]; if(last && last.c === h.c && h.i - last.i < 12) return; out.push(h); });
   return out;
 }
-function tripParseFlights(text, ctx){
+const TRIP_PLACES = [[/인천/,'인천','ICN'],[/김포/,'김포','GMP'],[/제주/,'제주','CJU'],[/부산|김해/,'부산','PUS'],[/호찌민|호치민|탄손낫/,'호찌민','SGN'],[/하노이/,'하노이','HAN'],[/다낭/,'다낭','DAD'],[/나트랑|냐짱|깜란/,'나트랑','CXR'],[/푸꾸옥/,'푸꾸옥','PQC'],[/방콕|수완나품/,'방콕','BKK'],[/푸켓/,'푸켓','HKT'],[/치앙마이/,'치앙마이','CNX'],[/후쿠오카/,'후쿠오카','FUK'],[/삿포로|신치토세/,'삿포로','CTS'],[/오키나와|나하/,'오키나와','OKA'],[/나고야/,'나고야','NGO'],[/오사카|간사이/,'오사카 간사이','KIX'],[/나리타/,'도쿄 나리타','NRT'],[/하네다/,'도쿄 하네다','HND'],[/도쿄|동경/,'도쿄',''],[/세부|막탄/,'세부','CEB'],[/마닐라/,'마닐라','MNL'],[/쿠알라룸푸르/,'쿠알라룸푸르','KUL'],[/싱가포르|창이/,'싱가포르','SIN'],[/발리|덴파사르/,'발리','DPS'],[/홍콩/,'홍콩','HKG'],[/타이베이|타이페이|타오위안/,'타이베이','TPE'],[/상하이|푸둥/,'상하이','PVG'],[/베이징/,'베이징','PEK'],[/괌/,'괌','GUM'],[/사이판/,'사이판','SPN'],[/시드니/,'시드니','SYD'],[/런던|히드로/,'런던','LHR'],[/파리|샤를드골/,'파리','CDG'],[/로마|피우미치노/,'로마','FCO'],[/바르셀로나/,'바르셀로나','BCN'],[/호놀룰루/,'호놀룰루','HNL'],[/서울/,'서울','']];
+function tdPlaceTokens(line){
+  const hits = [];
+  TRIP_PLACES.forEach(([re,name,code])=>{ const g = new RegExp(re.source, 'g'); let m; while((m = g.exec(line))) hits.push({i:m.index, name, code}); });
+  const cr = /(^|[^A-Za-z])([A-Z]{3})(?![A-Za-z])/g; let m;
+  while((m = cr.exec(line))){ if(TRIP_AIRPORTS[m[2]]) hits.push({i:m.index + m[1].length, name:TRIP_AIRPORTS[m[2]], code:m[2]}); }
+  hits.sort((a,b)=>a.i - b.i);
+  const hasAirportKo = hits.some(h=>h.code==='ICN' || h.code==='GMP');
+  const out = [];
+  hits.forEach(h=>{
+    if(h.name === '서울' && hasAirportKo) return;
+    const last = out[out.length-1];
+    if(last && ((h.code && last.code === h.code) || last.name === h.name) && h.i - last.i < 14) return;
+    out.push(h);
+  });
+  return out;
+}
+function tdPlaceLabel(h, terminal){
+  if(!h) return '';
+  const nm = h.code ? (TRIP_AIRPORTS[h.code] && /[A-Z]/.test(h.name) ? TRIP_AIRPORTS[h.code] : h.name) : h.name;
+  return (h.code ? `${nm}(${h.code})` : nm) + (terminal ? ' ' + terminal : '');
+}
+function tdTerminalNear(info, idx){
+  for(let d = 0; d <= 1; d++){ const x = info[idx + d]; if(!x) break; const m = x.line.match(/터미널\s*(\d)/); if(m) return 'T' + m[1]; }
+  return '';
+}
+function tdFlightNos(line){
+  const re = new RegExp('(^|[^A-Za-z0-9])(' + TRIP_AIRLINES.join('|') + ')\\s?-?(\\d{2,4})(?!\\d)', 'g'); const out = []; let m;
+  while((m = re.exec(line))) out.push(m[2] + m[3]);
+  return out;
+}
+const TD_BOOK_RE = /(?:예약\s*번호|예약\s*코드|PNR|Booking\s*(?:Ref(?:erence)?|Code|No\.?|Number)|Confirmation\s*(?:No\.?|Code|Number)|Record\s*Locator)\s*[:：#]?\s*([A-Z0-9]{5,8})/i;
+function tdLineInfo(raw, year){
+  const line = String(raw).replace(/\u00a0/g,' ').trim();
+  const rg = line.match(/(\d{1,2})\s?:\s?(\d{2})\s*[~∼～\-–—]\s*(\d{1,2})\s?:\s?(\d{2})(?:\s*\(?\+\s*(\d)\)?)?/);
+  const bk = line.match(TD_BOOK_RE);
+  return {
+    line, dates: tdFindDates(line, year), fz: tdFuzzyDate(line),
+    times: rg ? [] : tdFindTimes(line),
+    range: rg ? {dep:pad2(+rg[1]) + ':' + rg[2], arr:pad2(+rg[3]) + ':' + rg[4], plus:rg[5] ? +rg[5] : 0} : null,
+    places: tdPlaceTokens(line), fno: tdFlightNos(line), book: bk ? bk[1].toUpperCase() : ''
+  };
+}
+/* 한 줄 범위(19:25~22:50) · 시간+공항 줄 · 편명 주변 — 세 가지 화면 형식을 모두 읽는다 */
+function tripParseFlightsByNo(text, ctx){
   const clean = String(text).replace(/\u00a0/g,' ');
   const defYear = ctx.year;
   const re = new RegExp('(^|[^A-Za-z0-9])(' + TRIP_AIRLINES.join('|') + ')\\s?-?(\\d{2,4})(?!\\d)', 'g');
   const hits = []; let m;
   while((m = re.exec(clean))) hits.push({fn:m[2] + m[3], idx:m.index + m[1].length, end:m.index + m[0].length});
-  const bk = clean.match(/(?:예약\s*번호|예약\s*코드|PNR|Booking\s*(?:Ref(?:erence)?|Code|No\.?|Number)|Confirmation\s*(?:No\.?|Code|Number)|Record\s*Locator)\s*[:：#]?\s*([A-Z0-9]{5,8})/i);
+  const bk = clean.match(TD_BOOK_RE);
   const flights = [], seen = new Set();
   hits.forEach((h,k)=>{
     const from = k ? Math.max(hits[k-1].end, h.idx - 40) : Math.max(0, h.idx - 80);
@@ -5893,13 +5949,88 @@ function tripParseFlights(text, ctx){
     if(seen.has(key)) return; seen.add(key);
     flights.push({flightNo:h.fn, booking:bk ? bk[1].toUpperCase() : '', depDate, depTime:dep ? dep.t : '', depPlace:depCode ? tripAirportLabel(depCode) : '', arrDate, arrTime:arr ? arr.t : '', arrPlace:arrCode ? tripAirportLabel(arrCode) : ''});
   });
-  flights.sort((a,b)=>((a.depDate + a.depTime) > (b.depDate + b.depTime)) ? 1 : -1);
-  flights.forEach((f,i)=>{
+  return flights;
+}
+function tripParseFlights(text, ctx){
+  const info = String(text).split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>tdLineInfo(l, ctx.year));
+  const n = info.length;
+  const dateAt = (idx, back, fwd)=>{
+    for(let d = 0; d <= back; d++){ const x = info[idx - d]; if(!x) break; if(x.dates[0]) return {ymd:x.dates[0].ymd, fuzzy:false}; if(x.fz) return {ymd:x.fz.ymd, fuzzy:true}; }
+    for(let d = 1; d <= fwd; d++){ const x = info[idx + d]; if(!x) break; if(x.dates[0]) return {ymd:x.dates[0].ymd, fuzzy:false}; if(x.fz) return {ymd:x.fz.ymd, fuzzy:true}; }
+    return null;
+  };
+  const bookAt = idx=>{ for(let d = 0; d <= 14; d++){ const x = info[idx - d]; if(!x) break; if(x.book) return x.book; } for(let d = 1; d <= 3; d++){ const x = info[idx + d]; if(x && x.book) return x.book; } return ''; };
+  const fnoIn = (a, b)=>{ for(let j = Math.max(0, a); j <= Math.min(n - 1, b); j++) if(info[j].fno.length) return info[j].fno[0]; return ''; };
+  const legs = [];
+  /* (1) '2027년 01월 12일 (화) 19:25~22:50' 처럼 출발~도착이 한 줄 */
+  info.forEach((x, idx)=>{
+    if(!x.range) return;
+    const dd = dateAt(idx, 3, 1);
+    let route = null;
+    for(let d = 0; d <= 5 && !route; d++){ const y = info[idx - d]; if(!y || y.range) continue; if(y.times.length) continue; if(y.places.length >= 2) route = y.places; }
+    let arrDate = dd ? dd.ymd : '';
+    if(arrDate && x.range.plus) arrDate = addDaysYMD(arrDate, x.range.plus);
+    else if(arrDate && x.range.arr < x.range.dep) arrDate = addDaysYMD(arrDate, 1);
+    legs.push({idx, flightNo:fnoIn(idx - 3, idx + 8), booking:bookAt(idx), depDate:dd ? dd.ymd : '', depTime:x.range.dep, depPlace:route ? tdPlaceLabel(route[0]) : '', arrDate, arrTime:x.range.arr, arrPlace:route ? tdPlaceLabel(route[route.length-1]) : '', warn: dd && dd.fuzzy ? '날짜를 흐리게 읽었어요. 꼭 확인해 주세요.' : ''});
+  });
+  /* (2) '15:10  ICN' / '17:00  KIX' 처럼 시간 + 공항이 따로 있는 상세 화면 */
+  const singles = [];
+  info.forEach((x, idx)=>{ x.times.forEach(t=>singles.push({idx, t:t.t, plus:t.plus})); });
+  singles.forEach(sg=>{
+    for(let d = 0; d <= 3; d++){
+      const x = info[sg.idx + d]; if(!x) break;
+      if(d > 0 && (x.times.length || x.range)) break;
+      if(x.places.length){ sg.pl = x.places[0]; sg.plIdx = sg.idx + d; break; }
+    }
+  });
+  const cand = singles.filter(sg=>sg.pl);
+  for(let k = 0; k + 1 < cand.length; k++){
+    const a = cand[k], b = cand[k+1];
+    if(b.idx - a.idx > 9 || a.t === b.t) continue;
+    if(a.pl.name === b.pl.name) continue;
+    const dd = dateAt(a.idx, 10, 0);
+    let arrDate = dd ? dd.ymd : '';
+    if(arrDate && b.plus) arrDate = addDaysYMD(arrDate, b.plus);
+    else if(arrDate && b.t < a.t) arrDate = addDaysYMD(arrDate, 1);
+    legs.push({idx:a.idx, flightNo:fnoIn(b.idx - 2, b.idx + 8) || fnoIn(a.idx - 8, a.idx), booking:bookAt(a.idx), depDate:dd ? dd.ymd : '', depTime:a.t, depPlace:tdPlaceLabel(a.pl, tdTerminalNear(info, a.plIdx)), arrDate, arrTime:b.t, arrPlace:tdPlaceLabel(b.pl, tdTerminalNear(info, b.plIdx)), warn: dd && dd.fuzzy ? '날짜를 흐리게 읽었어요. 꼭 확인해 주세요.' : ''});
+    k++;
+  }
+  let flights = legs;
+  if(!flights.length) flights = tripParseFlightsByNo(text, ctx);
+  const seen = new Set(), out = [];
+  flights.forEach(f=>{ const key = [f.depDate, f.depTime, f.arrTime, f.flightNo].join('|'); if(seen.has(key)) return; seen.add(key); delete f.idx; out.push(f); });
+  out.sort((a,b)=>((a.depDate + a.depTime) > (b.depDate + b.depTime)) ? 1 : -1);
+  /* 왕복인데 한쪽 경로만 읽혔으면 반대로 추정 */
+  if(out.length === 2){
+    const [p, q] = out;
+    if(p.depPlace && p.arrPlace && !q.depPlace && !q.arrPlace){ q.depPlace = p.arrPlace; q.arrPlace = p.depPlace; q.warn = (q.warn ? q.warn + ' ' : '') + '경로는 왕복이라 추정했어요.'; }
+    else if(q.depPlace && q.arrPlace && !p.depPlace && !p.arrPlace){ p.depPlace = q.arrPlace; p.arrPlace = q.depPlace; p.warn = (p.warn ? p.warn + ' ' : '') + '경로는 왕복이라 추정했어요.'; }
+  }
+  out.forEach((f,i)=>{
     if(i === 0) f.kind = '가는 편';
-    else if(f.depDate && flights[0].depDate && tripDiffDays(flights[0].depDate, f.depDate) >= 2) f.kind = '오는 편';
+    else if(f.depDate && out[0].depDate && tripDiffDays(out[0].depDate, f.depDate) >= 2) f.kind = '오는 편';
     else f.kind = '경유·기타';
   });
-  return flights;
+  return out;
+}
+/* 인식 방식이 다른 여러 결과를 합친다 (한 방식에서 빠진 값을 다른 방식에서 채움) */
+function tdMergeFlights(lists){
+  const score = l=>l.reduce((s,f)=>s + ['depDate','depTime','depPlace','arrTime','arrPlace','flightNo','booking'].filter(k=>f[k]).length, 0);
+  const ls = lists.filter(l=>l.length).sort((a,b)=>score(b) - score(a));
+  if(!ls.length) return [];
+  const base = ls[0].map(f=>Object.assign({}, f));
+  ls.slice(1).forEach(l=>l.forEach(g=>{
+    const f = base.find(x=>x.depTime === g.depTime && x.arrTime === g.arrTime);
+    if(f){ ['depDate','arrDate','depPlace','arrPlace','flightNo','booking'].forEach(k=>{ if(!f[k] && g[k]){ f[k] = g[k]; if(k === 'depDate' || k === 'arrDate') f.warn = ''; } }); }
+    else base.push(Object.assign({}, g));
+  }));
+  base.sort((a,b)=>((a.depDate + a.depTime) > (b.depDate + b.depTime)) ? 1 : -1);
+  base.forEach((f,i)=>{
+    if(i === 0) f.kind = '가는 편';
+    else if(f.depDate && base[0].depDate && tripDiffDays(base[0].depDate, f.depDate) >= 2) f.kind = '오는 편';
+    else f.kind = '경유·기타';
+  });
+  return base;
 }
 const TD_HOTEL_RE = /(호텔|리조트|Hotel|Resort|Hostel|Inn\b|Villa|Suites?|Residence|Guest\s*house|게스트하우스|펜션|민박|Ryokan|료칸|Apartments?)/i;
 function tripParseHotels(text, ctx){
@@ -5955,8 +6086,16 @@ async function tdOcrImage(file){
   st.textContent = '사진 글자를 읽는 준비 중… (처음 한 번은 인식 파일을 내려받느라 1~2분 걸릴 수 있어요)';
   if(!window.Tesseract) await tdLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
   const blob = await tdDownscale(file);
-  const res = await Tesseract.recognize(blob, 'kor+eng', {logger:m=>{ if(m && m.status && typeof m.progress === 'number') st.textContent = `사진 글자를 읽는 중… ${m.status} ${Math.round(m.progress*100)}%`; }});
-  return (res && res.data && res.data.text) || '';
+  const worker = await Tesseract.createWorker('kor+eng', 1, {logger:m=>{ if(m && m.status && typeof m.progress === 'number') st.textContent = `사진 글자를 읽는 중… ${m.status} ${Math.round(m.progress*100)}%`; }});
+  const texts = [];
+  try{
+    for(const psm of ['11','6','3']){
+      await worker.setParameters({tessedit_pageseg_mode:psm, preserve_interword_spaces:'1'});
+      const r = await worker.recognize(blob);
+      texts.push((r && r.data && r.data.text) || '');
+    }
+  } finally { try{ await worker.terminate(); }catch(e){} }
+  return texts;          // 읽는 방식이 다른 3가지 결과를 합쳐서 분석
 }
 async function handleTripDocFile(ev){
   const f = ev.target.files[0]; ev.target.value = ''; if(!f) return;
@@ -5966,7 +6105,7 @@ async function handleTripDocFile(ev){
   if(isImg){ pv.src = URL.createObjectURL(f); pv.style.display = 'block'; } else pv.style.display = 'none';
   tripDocItems = []; tdRender();
   try{
-    let text = '';
+    let text;
     if(isImg) text = await tdOcrImage(f);
     else if(/\.pdf$/i.test(f.name)) text = (await aiReadPdfLines(f)).join('\n');
     else text = await f.text();
@@ -5984,14 +6123,22 @@ function tripDocPaste(){
 function tdAnalyze(text, label, isImg){
   const tr = _curTrip();
   const year = (parseYMD((tr && tr.startDate) || selectedDate) || new Date()).getFullYear();
-  const found = tripDocKind === 'flight' ? tripParseFlights(text, {year}) : tripParseHotels(text, {year});
+  const texts = Array.isArray(text) ? text : [text];
+  let found;
+  if(tripDocKind === 'flight') found = tdMergeFlights(texts.map(t=>tripParseFlights(t, {year})));
+  else {
+    const lists = texts.map(t=>tripParseHotels(t, {year}));
+    const sc = l=>l.length ? Object.values(l[0]).filter(Boolean).length : 0;
+    found = lists.sort((a,b)=>sc(b) - sc(a))[0] || [];
+  }
   tripDocItems = found.map(x=>Object.assign({id:'td' + (++tripDocSeq), checked:true}, x));
   const st = document.getElementById('td-status');
   if(!tripDocItems.length){
     st.innerHTML = `「${escapeHtml(label)}」에서 ${tripDocKind==='flight'?'항공편':'숙소'} 정보를 찾지 못했어요.${isImg ? ' 사진이 흐리거나 글자가 작으면 인식이 어려워요. 위 사진을 보며 아래에 직접 입력하거나, PDF·붙여넣기를 써 보세요.' : ' 아래에 직접 입력할 수 있어요.'}`;
     tdAddBlank(); return;
   }
-  st.innerHTML = `「${escapeHtml(label)}」에서 <b>${tripDocItems.length}개</b>를 찾았어요. <b>내용이 맞는지 확인·수정</b>한 뒤 등록하세요. (사진은 글자를 잘못 읽을 수 있어요)`;
+  const blanks = tripDocItems.filter(x=>tripDocKind==='flight' && (!x.depDate || !x.depPlace || !x.arrPlace)).length;
+  st.innerHTML = `「${escapeHtml(label)}」에서 <b>${tripDocItems.length}개</b>를 찾았어요. <b>내용이 맞는지 확인·수정</b>한 뒤 등록하세요.${isImg ? ' (사진은 글자를 잘못 읽을 수 있어요 — 특히 날짜·예약번호)' : ''}${blanks ? ` <b style="color:#b45309;">비어 있는 칸 ${blanks}곳</b>은 직접 채워 주세요.` : ''}`;
   tdRender();
 }
 function tdAddBlank(){
@@ -6014,7 +6161,7 @@ function tdRowHtml(it){
       <div class="td-f"><label>한국어 주소</label>${inp('addressKo','한국어 주소','flex:1; min-width:220px;')}</div>
       <div class="td-f"><label>체크인</label>${dt('checkin')}${tm('checkinTime')}<label>체크아웃</label>${dt('checkout')}${tm('checkoutTime')}</div>`;
   }
-  return `<div class="td-row ${it.checked?'':'off'}" data-id="${id}"><div class="row" style="width:100%; justify-content:space-between;"><label style="font-weight:800; font-size:12.5px;"><input type="checkbox" ${it.checked?'checked':''} onchange="tdToggle('${id}',this.checked)" /> 등록하기</label><button class="sm danger" onclick="tdDel('${id}')">×</button></div>${body}</div>`;
+  return `<div class="td-row ${it.checked?'':'off'}" data-id="${id}">${it.warn?`<div class="td-warn">⚠️ ${escapeHtml(it.warn)}</div>`:''}<div class="row" style="width:100%; justify-content:space-between;"><label style="font-weight:800; font-size:12.5px;"><input type="checkbox" ${it.checked?'checked':''} onchange="tdToggle('${id}',this.checked)" /> 등록하기</label><button class="sm danger" onclick="tdDel('${id}')">×</button></div>${body}</div>`;
 }
 function tdRender(){
   const b = document.getElementById('td-body'); if(!b) return;
